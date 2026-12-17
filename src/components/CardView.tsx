@@ -145,12 +145,12 @@ export const CardView: React.FC<CardViewProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          borderRadius: isPreview ? 16 : 11,
-          background: '#f7f0de',
-          border: `${isPreview ? 3.5 : 2.5}px solid ${theme.border}`,
+          borderRadius: isPreview ? 16 : 10,
+          background: '#f6efdd',
+          border: `${isPreview ? 3 : 2}px solid ${theme.border}`,
           boxShadow: selected
-            ? `0 10px 24px rgba(0,0,0,0.45), 0 0 0 2px #f2cf66`
-            : `0 4px 10px rgba(24, 16, 12, 0.42), inset 0 0 0 1.5px rgba(255,250,238,0.8)`,
+            ? `0 8px 20px rgba(0,0,0,0.42), 0 0 0 2px #f2cf66`
+            : `0 4px 10px rgba(24, 16, 12, 0.36)`,
         }}
       >
         {/* 顶栏：AT(三进制攻击盘) | NA-TP(象形名印) | LF(三进制生命盘) */}
@@ -161,7 +161,6 @@ export const CardView: React.FC<CardViewProps> = ({
             justifyContent: 'space-between',
             padding: isPreview ? '5px 8px' : isBoard ? '1px 3px' : '2px 4px',
             background: theme.bgTint,
-            borderBottom: `1.5px solid ${theme.border}`,
             minHeight: isPreview ? 36 : isBoard ? (compactBoard ? 17 : 22) : isMobileHand ? 20 : 25,
             gap: 2,
             flexShrink: 0,
@@ -237,8 +236,7 @@ export const CardView: React.FC<CardViewProps> = ({
             flex: isBoard ? '1 1 auto' : isPreview ? '0 0 156px' : isMobileHand ? '0 0 54px' : isMini ? '0 0 62px' : '0 0 74px',
             minHeight: 0,
             overflow: 'hidden',
-            background: '#efe4cc',
-            borderBottom: `1.5px solid ${theme.border}`,
+            background: theme.bgTint,
           }}
         >
           {card.art ? (
@@ -392,7 +390,6 @@ export const CardView: React.FC<CardViewProps> = ({
             padding: isPreview ? '5px 8px' : isBoard ? '1px 2px' : '2px 4px',
             background: theme.badgeBg,
             color: theme.badgeText,
-            borderTop: `1.5px solid ${theme.border}`,
             gap: 2,
             minHeight: isPreview ? 34 : isBoard ? (compactBoard ? 16 : 20) : isMobileHand ? 19 : 23,
             flexShrink: 0,

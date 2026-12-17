@@ -8,127 +8,115 @@ interface Props {
 }
 
 /**
- * 松浦圣风格手绘木刻 / 水粉事件卡插图
+ * 极简松浦圣色块风事件插图：大片纯色块、极少线条、简洁几何造型
  */
 export const EventIllustration: React.FC<Props> = ({ templateId, element }) => {
   const theme = ELEMENT_THEMES[element];
 
-  const renderGlyph = () => {
+  const renderFlatArt = () => {
     switch (templateId) {
-      case 'p_evt1': // 炽伤愈合：温暖火苗包裹嫩芽
+      case 'p_evt1': // 炽伤愈合：大片红焰色块 + 极简嫩绿圆芽
         return (
-          <g stroke="#2a211d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M50 82 C28 76 26 52 38 36 C43 29 50 18 50 18 C50 18 58 30 62 38 C74 53 71 76 50 82Z" fill="#d97252" />
-            <path d="M50 76 C39 71 39 56 46 46 C49 41 50 35 50 35 C50 35 52 42 55 47 C62 56 61 71 50 76Z" fill="#f2ca6b" />
-            <path d="M50 72 L50 52 M50 61 C42 58 40 50 47 50 M50 57 C58 54 60 46 53 46" fill="none" stroke="#4d7a47" strokeWidth="2.8" />
+          <g>
+            <path d="M50 84 C26 78 24 50 38 33 C44 25 50 15 50 15 C50 15 57 26 62 34 C76 50 74 78 50 84 Z" fill="#cf5e3d" />
+            <path d="M50 78 C37 73 37 54 46 43 L50 36 L54 43 C63 54 63 73 50 78 Z" fill="#f2c966" />
+            <circle cx="50" cy="60" r="9" fill="#5e8a58" />
           </g>
         );
-      case 'p_evt2': // 林风采撷：藤编篮与三片飘飞树叶
+      case 'p_evt2': // 林风采撷：三片大色块树叶 + 暖棕圆篮
         return (
-          <g stroke="#2a211d" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 60 Q50 42 78 60" fill="none" stroke="#6d8f66" strokeDasharray="4 4" />
-            <ellipse cx="32" cy="40" rx="11" ry="6" transform="rotate(-28 32 40)" fill="#7ca46f" />
-            <ellipse cx="52" cy="30" rx="12" ry="6.5" transform="rotate(14 52 30)" fill="#98ba85" />
-            <ellipse cx="69" cy="44" rx="10" ry="5.5" transform="rotate(-12 69 44)" fill="#6a9160" />
-            <path d="M28 60 L72 60 L66 80 L34 80 Z" fill="#c7975c" />
-            <path d="M36 60 Q50 45 64 60" fill="none" stroke="#8c6239" strokeWidth="2.8" />
+          <g>
+            <ellipse cx="30" cy="36" rx="14" ry="8" transform="rotate(-24 30 36)" fill="#5e8a58" />
+            <ellipse cx="52" cy="26" rx="15" ry="8.5" transform="rotate(12 52 26)" fill="#7fa86f" />
+            <ellipse cx="70" cy="40" rx="13" ry="7.5" transform="rotate(-14 70 40)" fill="#4b7346" />
+            <path d="M26 56 H74 L67 82 H33 Z" fill="#c28e53" />
           </g>
         );
-      case 'p_evt3': // 水镜援护：手绘铜框水镜与波纹盾
+      case 'p_evt3': // 水镜援护：大椭圆金框 + 纯蓝水镜
         return (
-          <g stroke="#2a211d" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <ellipse cx="50" cy="48" rx="24" ry="30" fill="#c79b52" />
-            <ellipse cx="50" cy="48" rx="18" ry="24" fill="#8bb9cf" />
-            <path d="M38 44 Q50 36 62 44 M36 54 Q50 47 64 54" fill="none" stroke="#f5f1e3" strokeWidth="2.2" />
-            <path d="M44 78 L56 78 L53 88 L47 88 Z" fill="#b3823e" />
-            <circle cx="50" cy="22" r="4" fill="#f2d683" />
+          <g>
+            <ellipse cx="50" cy="50" rx="26" ry="33" fill="#c99b44" />
+            <ellipse cx="50" cy="50" rx="19" ry="26" fill="#6b9ec2" />
+            <ellipse cx="44" cy="40" rx="5" ry="10" transform="rotate(-15 44 40)" fill="#e8f3f8" opacity="0.7" />
           </g>
         );
-      case 'p_evt4': // 清泉窥命：泉水与三张星月小卡
+      case 'p_evt4': // 清泉窥命：三张大色块纸牌 + 蓝半圆泉水
         return (
-          <g stroke="#2a211d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <ellipse cx="50" cy="74" rx="32" ry="11" fill="#7daac2" />
-            <rect x="22" y="26" width="18" height="26" rx="3" transform="rotate(-14 31 39)" fill="#f4ecd8" />
-            <rect x="41" y="20" width="18" height="26" rx="3" fill="#f9f2e1" />
-            <rect x="60" y="26" width="18" height="26" rx="3" transform="rotate(14 69 39)" fill="#f4ecd8" />
-            <circle cx="50" cy="33" r="4" fill="#d9a441" />
+          <g>
+            <rect x="19" y="25" width="20" height="30" rx="4" transform="rotate(-14 29 40)" fill="#d9a441" />
+            <rect x="40" y="18" width="20" height="30" rx="4" fill="#f7f0de" />
+            <rect x="61" y="25" width="20" height="30" rx="4" transform="rotate(14 71 40)" fill="#c4573b" />
+            <path d="M14 76 A36 22 0 0 1 86 76 Z" fill="#4a7b9d" />
           </g>
         );
-      case 'p_evt5': // 疾雷撤阵：号角与金色闪电羽翼
+      case 'p_evt5': // 疾雷撤阵：极简大片金电色块
         return (
-          <g stroke="#2a211d" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M56 16 L34 50 L49 50 L42 84 L68 44 L52 44 Z" fill="#e6be4c" />
-            <path d="M20 66 Q30 56 38 66 M64 28 Q74 20 82 28" fill="none" stroke="#5a6e82" strokeWidth="2.2" />
+          <g>
+            <circle cx="50" cy="50" r="34" fill="#e8d28b" opacity="0.55" />
+            <polygon points="58,12 30,52 48,52 40,88 72,44 53,44" fill="#d99f26" />
           </g>
         );
-      case 'p_evt6': // 余烬漫野：三簇跳动篝火
+      case 'p_evt6': // 余烬漫野：三团扁平火焰色块
         return (
-          <g stroke="#2a211d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M24 72 C17 62 22 46 28 40 C31 48 37 56 32 72 Z" fill="#cf5e3d" />
-            <path d="M50 74 C38 62 43 34 50 22 C58 35 63 60 50 74 Z" fill="#d96b43" />
-            <path d="M50 68 C45 60 47 46 50 40 C54 46 56 60 50 68 Z" fill="#f2ca6b" />
-            <path d="M74 72 C68 62 72 48 76 42 C82 50 83 62 74 72 Z" fill="#cf5e3d" />
-            <line x1="18" y1="76" x2="82" y2="76" stroke="#5c4033" strokeWidth="3.5" />
+          <g>
+            <path d="M23 76 C15 64 20 46 27 38 C32 48 37 64 23 76 Z" fill="#c4573b" />
+            <path d="M50 78 C36 64 42 32 50 18 C59 32 64 64 50 78 Z" fill="#d96b43" />
+            <path d="M50 72 C44 62 46 46 50 38 C54 46 56 62 50 72 Z" fill="#f2ca6b" />
+            <path d="M77 76 C68 64 71 48 76 38 C83 48 85 64 77 76 Z" fill="#c4573b" />
+            <rect x="14" y="76" width="72" height="7" rx="3.5" fill="#594336" />
           </g>
         );
-      case 'p_evt7': // 褪色雾幕：绘本云雾与漂浮画笔
+      case 'p_evt7': // 褪色雾幕：大片柔和白雾圆块
         return (
-          <g stroke="#2a211d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 64 C16 64 14 52 24 50 C25 38 40 34 48 42 C56 34 72 38 73 50 C83 52 82 64 74 64 Z" fill="#e8e2d5" />
-            <path d="M28 74 Q50 68 72 74" fill="none" stroke="#8e8477" strokeWidth="2.4" strokeDasharray="5 4" />
-            <circle cx="50" cy="26" r="6" fill="none" stroke="#8e8477" strokeWidth="2.2" />
+          <g>
+            <circle cx="34" cy="54" r="18" fill="#dfd8c8" />
+            <circle cx="52" cy="46" r="22" fill="#f2ece0" />
+            <circle cx="68" cy="56" r="16" fill="#dfd8c8" />
+            <rect x="24" y="54" width="52" height="18" fill="#eae3d5" />
           </g>
         );
-      case 'p_evt8': // 行囊置换：旅人帆布行囊与双向箭
+      case 'p_evt8': // 行囊置换：扁平帆布袋 + 金扣
         return (
-          <g stroke="#2a211d" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="28" y="34" width="44" height="40" rx="10" fill="#b88856" />
-            <path d="M28 48 L72 48" stroke="#2a211d" />
-            <rect x="44" y="44" width="12" height="12" rx="2" fill="#e6be5c" />
-            <path d="M38 34 C38 22 62 22 62 34" fill="none" stroke="#7d5632" strokeWidth="3" />
+          <g>
+            <path d="M36 34 A14 14 0 0 1 64 34" fill="none" stroke="#7d5632" strokeWidth="6" strokeLinecap="round" />
+            <rect x="24" y="34" width="52" height="44" rx="12" fill="#b88450" />
+            <rect x="24" y="34" width="52" height="16" rx="8" fill="#9c6b3c" />
+            <rect x="43" y="44" width="14" height="14" rx="3" fill="#e6be5c" />
           </g>
         );
-      case 'p_evt9': // 五色回响：五颗彩珠环绕法阵
+      case 'p_evt9': // 五色回响：五枚纯色圆点成环
         return (
-          <g stroke="#2a211d" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="50" cy="50" r="24" fill="none" stroke="#7d6f5d" strokeDasharray="4 3" />
-            <circle cx="50" cy="26" r="7" fill="#d96b43" />
-            <circle cx="73" cy="43" r="7" fill="#6b9cc4" />
-            <circle cx="64" cy="69" r="7" fill="#7aa66d" />
-            <circle cx="36" cy="69" r="7" fill="#e6be4c" />
-            <circle cx="27" cy="43" r="7" fill="#826991" />
-            <circle cx="50" cy="50" r="6" fill="#f7eed7" />
+          <g>
+            <circle cx="50" cy="24" r="10" fill="#cf5e3d" />
+            <circle cx="75" cy="42" r="10" fill="#5e96ba" />
+            <circle cx="65" cy="72" r="10" fill="#638f5b" />
+            <circle cx="35" cy="72" r="10" fill="#d9a441" />
+            <circle cx="25" cy="42" r="10" fill="#705782" />
           </g>
         );
-      case 'e1_evt1': // 黯蚀低语：弯月与折断小剑
+      case 'e1_evt1': // 黯蚀低语：扁平暗紫弯月
         return (
-          <g stroke="#2a211d" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M58 22 A26 26 0 1 0 74 66 A20 20 0 1 1 58 22 Z" fill="#6c567b" />
-            <line x1="34" y1="74" x2="66" y2="42" stroke="#c9b89b" strokeWidth="3.2" />
-            <line x1="45" y1="52" x2="55" y2="62" stroke="#2a211d" strokeWidth="2.5" />
+          <g>
+            <circle cx="50" cy="50" r="34" fill="#c7b8d1" opacity="0.45" />
+            <path d="M60 18 A30 30 0 1 0 76 68 A23 23 0 1 1 60 18 Z" fill="#5f4b6b" />
           </g>
         );
-      case 'e2_evt1': // 后阵窥视：林间猫头鹰眼与望远镜
+      case 'e2_evt1': // 后阵窥视：大椭圆白眼 + 青绿瞳孔
         return (
-          <g stroke="#2a211d" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 50 Q50 24 82 50 Q50 76 18 50 Z" fill="#e9e2cf" />
-            <circle cx="50" cy="50" r="13" fill="#689989" />
-            <circle cx="50" cy="50" r="5" fill="#2a211d" />
-            <circle cx="54" cy="46" r="2.2" fill="#fffaf0" stroke="none" />
+          <g>
+            <path d="M14 50 Q50 18 86 50 Q50 82 14 50 Z" fill="#f7f0de" />
+            <circle cx="50" cy="50" r="16" fill="#5d9483" />
+            <circle cx="50" cy="50" r="7" fill="#2a211d" />
           </g>
         );
-      case 'e2_evt2': // 四重灾厄瓶：四个小药水瓶
+      case 'e2_evt2': // 四重灾厄瓶：四个扁平纯色圆瓶
       default:
         return (
-          <g stroke="#2a211d" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="20" y="42" width="12" height="24" rx="5" fill="#6c9963" />
-            <rect x="36" y="34" width="12" height="32" rx="5" fill="#d16041" />
-            <rect x="52" y="38" width="12" height="28" rx="5" fill="#6da0ba" />
-            <rect x="68" y="44" width="12" height="22" rx="5" fill="#7c638c" />
-            <line x1="22" y1="39" x2="30" y2="39" />
-            <line x1="38" y1="31" x2="46" y2="31" />
-            <line x1="54" y1="35" x2="62" y2="35" />
-            <line x1="70" y1="41" x2="78" y2="41" />
+          <g>
+            <rect x="17" y="40" width="14" height="32" rx="7" fill="#638f5b" />
+            <rect x="35" y="30" width="14" height="42" rx="7" fill="#cf5e3d" />
+            <rect x="53" y="34" width="14" height="38" rx="7" fill="#5e96ba" />
+            <rect x="71" y="42" width="14" height="30" rx="7" fill="#705782" />
           </g>
         );
     }
@@ -141,15 +129,10 @@ export const EventIllustration: React.FC<Props> = ({ templateId, element }) => {
         width: '100%',
         height: '100%',
         display: 'block',
-        background: `radial-gradient(circle at 50% 45%, #fbf6e8 0%, ${theme.bgTint} 78%, ${theme.badgeBg} 100%)`,
+        background: theme.bgTint,
       }}
     >
-      {/* 绘本角落装帧小花纹 */}
-      <path d="M6 16 L6 6 L16 6" fill="none" stroke={theme.border} strokeWidth="1.5" opacity="0.55" />
-      <path d="M94 16 L94 6 L84 6" fill="none" stroke={theme.border} strokeWidth="1.5" opacity="0.55" />
-      <path d="M6 84 L6 94 L16 94" fill="none" stroke={theme.border} strokeWidth="1.5" opacity="0.55" />
-      <path d="M94 84 L94 94 L84 94" fill="none" stroke={theme.border} strokeWidth="1.5" opacity="0.55" />
-      {renderGlyph()}
+      {renderFlatArt()}
     </svg>
   );
 };
