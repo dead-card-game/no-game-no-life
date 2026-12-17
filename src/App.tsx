@@ -3,10 +3,10 @@ import type {
   CardInstance,
   CombatPreview,
   ElementType,
-  FloatingFX,
   GameState,
   GridPos,
   OpponentId,
+  PlayerId,
 } from './game/types';
 import { ALL_TEMPLATES, OPPONENTS } from './game/cards';
 import {
@@ -34,6 +34,9 @@ import {
 import { decideNextAIAction } from './game/ai';
 import { CardView } from './components/CardView';
 import { TargetArrow } from './components/TargetArrow';
+import { TernaryDial } from './components/TernaryDial';
+import { CardSigil, ElementGlyph, KeywordGlyph, UIGlyph } from './components/Glyphs';
+import type { UIGlyphId } from './components/Glyphs';
 import {
   ElementPickModal,
   PaymentModal,
@@ -45,13 +48,21 @@ import {
   ZoneInspectModal,
 } from './components/Modals';
 import { sfx } from './audio/sfx';
-import { BookOpen, RotateCcw, Shield, Sparkles, Swords, Volume2, VolumeX } from 'lucide-react';
 
 type PendingAction =
   | { kind: 'SUMMON_CELL'; card: CardInstance }
   | { kind: 'SUMMON_PAY'; card: CardInstance; dest: GridPos }
   | { kind: 'EVENT_TARGET'; card: CardInstance; maxTargets: number; selectedTargets: string[] }
-  | { kind: 'EVENT_PAY'; card: CardInstance; targetUids?: string[]; chosenElement?: ElementType; scryPlayerOrder?: string[]; scryEnemyOrder?: string[]; swapHandUids?: string[]; swapReserveUids?: string[] }
+  | {
+      kind: 'EVENT_PAY';
+      card: CardInstance;
+      targetUids?: string[];
+      chosenElement?: ElementType;
+      scryPlayerOrder?: string[];
+      scryEnemyOrder?: string[];
+      swapHandUids?: string[];
+      swapReserveUids?: string[];
+    }
   | { kind: 'EVENT_SCRY'; card: CardInstance }
   | { kind: 'EVENT_SWAP'; card: CardInstance }
   | { kind: 'EVENT_ELEM'; card: CardInstance }
@@ -65,32 +76,67 @@ interface DragAim {
   hoveredMove: GridPos | null;
 }
 
+interface SymbolicFX {
+  id: string;
+  targetKey: string;
+  icon: UIGlyphId;
+  value?: number;
+  signed?: 'minus' | 'plus' | 'times' | null;
+  tone: 'damage' | 'super' | 'zero' | 'buff' | 'mill' | 'info';
+}
+
+interface SymbolicLog {
+  id: string;
+  turn: number;
+  actor: PlayerId;
+  action: UIGlyphId;
+  cardTemplateId?: string;
+  value?: number;
+  tone: 'normal' | 'combat' | 'element' | 'event' | 'warning';
+}
+
 export default function App() {
   const [screen, setScreen] = useState<'TITLE' | 'BATTLE'>('TITLE');
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentId>('boss1');
   const [state, setState] = useState<GameState>(() => createInitialGame('boss1'));
 
-  // 交互状态
   const [selectedBoardUid, setSelectedBoardUid] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [dragAim, setDragAim] = useState<DragAim | null>(null);
   const [hoveredCard, setHoveredCard] = useState<CardInstance | null>(null);
   const [hoveredHandIdx, setHoveredHandIdx] = useState<number | null>(null);
   const [showRules, setShowRules] = useState(false);
-  const [inspectZone, setInspectZone] = useState<{ title: string; cards: CardInstance[] } | null>(null);
+  const [inspectZone, setInspectZone] = useState<{ icon: UIGlyphId; cards: CardInstance[] } | null>(null);
   const [muted, setMuted] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toastIcon, setToastIcon] = useState<{ icon: UIGlyphId; value?: number } | null>(null);
 
-  // 动效状态
   const [animMap, setAnimMap] = useState<Record<string, string>>({});
   const [boardShake, setBoardShake] = useState(false);
-  const [floatingFX, setFloatingFX] = useState<FloatingFX[]>([]);
+  const [floatingFX, setFloatingFX] = useState<SymbolicFX[]>([]);
+  const [symLogs, setSymLogs] = useState<SymbolicLog[]>([]);
   const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
+  const pushSymLog = useCallback(
+    (
+      turn: number,
+      actor: PlayerId,
+      action: UIGlyphId,
+      tone: SymbolicLog['tone'] = 'normal',
+      cardTemplateId?: string,
+      value?: number
+    ) => {
+      setSymLogs((prev) => [
+        { id: nextUid('sl'), turn, actor, action, cardTemplateId, value, tone },
+        ...prev.slice(0, 35),
+      ]);
+    },
+    []
+  );
+
+  const showToast = useCallback((icon: UIGlyphId, value?: number) => {
+    setToastIcon({ icon, value });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
+    toastTimerRef.current = window.setTimeout(() => setToastIcon(null), 1800);
   }, []);
 
   const triggerCardAnim = useCallback((uid: string, cls: string, duration = 420) => {
@@ -104,13 +150,22 @@ export default function App() {
     }, duration);
   }, []);
 
-  const spawnFX = useCallback((targetKey: string, text: string, tone: FloatingFX['tone']) => {
-    const id = nextUid('fx');
-    setFloatingFX((prev) => [...prev, { id, targetKey, text, tone, createdAt: Date.now() }]);
-    window.setTimeout(() => {
-      setFloatingFX((prev) => prev.filter((f) => f.id !== id));
-    }, 1100);
-  }, []);
+  const spawnFX = useCallback(
+    (
+      targetKey: string,
+      icon: UIGlyphId,
+      tone: SymbolicFX['tone'],
+      value?: number,
+      signed: SymbolicFX['signed'] = null
+    ) => {
+      const id = nextUid('fx');
+      setFloatingFX((prev) => [...prev, { id, targetKey, icon, value, signed, tone }]);
+      window.setTimeout(() => {
+        setFloatingFX((prev) => prev.filter((f) => f.id !== id));
+      }, 1100);
+    },
+    []
+  );
 
   const triggerBoardShake = useCallback(() => {
     setBoardShake(true);
@@ -125,6 +180,7 @@ export default function App() {
     setPendingAction(null);
     setDragAim(null);
     setHoveredCard(null);
+    setSymLogs([]);
     setScreen('BATTLE');
   };
 
@@ -133,7 +189,6 @@ export default function App() {
     setMuted(!muted);
   };
 
-  // 计算高亮格与合法目标
   const playerFrontline = useMemo(() => getFrontlineRow(state.player), [state.player]);
   const enemyFrontline = useMemo(() => getFrontlineRow(state.enemy), [state.enemy]);
 
@@ -153,13 +208,11 @@ export default function App() {
     return getValidSummonCells(state.player);
   }, [state.player, pendingAction]);
 
-  // 实时战斗预览
   const activePreview: CombatPreview | null = useMemo(() => {
     if (!dragAim || !dragAim.hoveredTarget) return null;
     return computeCombatPreview(state, dragAim.attackerUid, dragAim.hoveredTarget);
   }, [state, dragAim]);
 
-  // 胜负音效
   useEffect(() => {
     if (state.phase === 'GAME_OVER' && state.winner) {
       sfx.playFanfare(state.winner === 'player');
@@ -169,44 +222,51 @@ export default function App() {
   // ======================== 玩家攻击 / 移动执行 ========================
   const executePlayerAttack = useCallback(
     (attackerUid: string, targetUid: string | 'DIRECT') => {
+      const attackerCard = findBoardCard(state, attackerUid)?.card;
       const res = declareAttack(state, attackerUid, targetUid);
       triggerCardAnim(attackerUid, 'anim-lunge-up', 420);
       sfx.playAttack(res.relation);
 
       if (targetUid === 'DIRECT') {
         triggerBoardShake();
-        spawnFX('enemy-deck', `直击弃牌 -${res.actualDamage}!`, 'mill');
+        spawnFX('enemy-deck', 'direct', 'mill', res.actualDamage, 'minus');
+        pushSymLog(state.turn, 'player', 'direct', 'combat', attackerCard?.templateId, res.actualDamage);
       } else {
         triggerCardAnim(targetUid, 'anim-hit', 400);
         if (res.relation === 'strong') {
           triggerBoardShake();
-          spawnFX(targetUid, `-${res.actualDamage}! ×2克制`, 'super');
+          spawnFX(targetUid, 'sword', 'super', res.actualDamage, 'minus');
+          pushSymLog(state.turn, 'player', 'sword', 'element', attackerCard?.templateId, res.actualDamage);
         } else if (res.relation === 'weak') {
-          spawnFX(targetUid, `0 被克制`, 'zero');
+          spawnFX(targetUid, 'cancel', 'zero', 0);
+          pushSymLog(state.turn, 'player', 'sword', 'normal', attackerCard?.templateId, 0);
         } else {
-          spawnFX(targetUid, `-${res.actualDamage}`, 'damage');
+          spawnFX(targetUid, 'sword', 'damage', res.actualDamage, 'minus');
+          pushSymLog(state.turn, 'player', 'sword', 'combat', attackerCard?.templateId, res.actualDamage);
         }
       }
 
       setState(res.state);
       setSelectedBoardUid(null);
     },
-    [state, triggerCardAnim, triggerBoardShake, spawnFX]
+    [state, triggerCardAnim, triggerBoardShake, spawnFX, pushSymLog]
   );
 
   const executePlayerMove = useCallback(
     (cardUid: string, dest: GridPos) => {
+      const card = findBoardCard(state, cardUid)?.card;
       const res = moveCreature(state, cardUid, dest);
       if (res.ok) {
         sfx.playPickup();
+        pushSymLog(state.turn, 'player', 'move', 'normal', card?.templateId);
         setState(res.state);
         setSelectedBoardUid(null);
       }
     },
-    [state]
+    [state, pushSymLog]
   );
 
-  // ======================== 全局拖拽瞄准监听（炉石传说手感） ========================
+  // ======================== 全局拖拽瞄准监听 ========================
   useEffect(() => {
     if (!dragAim) return;
 
@@ -273,23 +333,26 @@ export default function App() {
       const action = decideNextAIAction(state);
       switch (action.type) {
         case 'ATTACK': {
+          const atkCard = findBoardCard(state, action.attackerUid)?.card;
           const res = declareAttack(state, action.attackerUid, action.targetUid);
           triggerCardAnim(action.attackerUid, 'anim-lunge-down', 420);
           if (!res.openedReaction) {
             sfx.playAttack(res.relation);
             if (action.targetUid === 'DIRECT') {
               triggerBoardShake();
-              spawnFX('player-deck', `直击弃牌 -${res.actualDamage}!`, 'mill');
+              spawnFX('player-deck', 'direct', 'mill', res.actualDamage, 'minus');
+              pushSymLog(state.turn, 'enemy', 'direct', 'warning', atkCard?.templateId, res.actualDamage);
             } else {
               triggerCardAnim(action.targetUid, 'anim-hit', 400);
               if (res.relation === 'strong') {
                 triggerBoardShake();
-                spawnFX(action.targetUid, `-${res.actualDamage}! ×2克制`, 'super');
+                spawnFX(action.targetUid, 'sword', 'super', res.actualDamage, 'minus');
               } else if (res.relation === 'weak') {
-                spawnFX(action.targetUid, `0 被克制`, 'zero');
+                spawnFX(action.targetUid, 'cancel', 'zero', 0);
               } else {
-                spawnFX(action.targetUid, `-${res.actualDamage}`, 'damage');
+                spawnFX(action.targetUid, 'sword', 'damage', res.actualDamage, 'minus');
               }
+              pushSymLog(state.turn, 'enemy', 'sword', 'combat', atkCard?.templateId, res.actualDamage);
             }
           } else {
             sfx.playEvent();
@@ -298,14 +361,16 @@ export default function App() {
           break;
         }
         case 'PLAY_EVENT': {
+          const evtCard = state.enemy.hand.find((c) => c.uid === action.cardUid);
           const res = playEventCard(state, 'enemy', action.cardUid, action.paymentUids, {
             targetUids: action.targetUids,
           });
           if (res.ok) {
             sfx.playEvent();
             if (action.targetUids?.[0]) {
-              spawnFX(action.targetUids[0], '事件生效!', 'info');
+              spawnFX(action.targetUids[0], 'event', 'info');
             }
+            pushSymLog(state.turn, 'enemy', 'event', 'event', evtCard?.templateId);
             setState(res.state);
           } else {
             setState(advanceToSummonPhase(state));
@@ -313,9 +378,11 @@ export default function App() {
           break;
         }
         case 'MOVE': {
+          const mvCard = findBoardCard(state, action.cardUid)?.card;
           const res = moveCreature(state, action.cardUid, action.dest);
           if (res.ok) {
             sfx.playPickup();
+            pushSymLog(state.turn, 'enemy', 'move', 'normal', mvCard?.templateId);
             setState(res.state);
           } else {
             setState(advanceToSummonPhase(state));
@@ -327,10 +394,12 @@ export default function App() {
           break;
         }
         case 'SUMMON': {
+          const sumCard = state.enemy.hand.find((c) => c.uid === action.cardUid);
           const res = summonCreature(state, 'enemy', action.cardUid, action.dest, action.paymentUids);
           if (res.ok) {
             sfx.playPlace();
             triggerCardAnim(action.cardUid, 'anim-summon', 400);
+            pushSymLog(state.turn, 'enemy', 'summon', 'event', sumCard?.templateId);
             setState(res.state);
           } else {
             setState(endCurrentTurn(state));
@@ -339,6 +408,7 @@ export default function App() {
         }
         case 'END_TURN': {
           sfx.playClick();
+          pushSymLog(state.turn, 'enemy', 'end_turn', 'normal');
           setState(endCurrentTurn(state));
           break;
         }
@@ -346,7 +416,7 @@ export default function App() {
     }, 760);
 
     return () => window.clearTimeout(timer);
-  }, [screen, state, triggerCardAnim, triggerBoardShake, spawnFX]);
+  }, [screen, state, triggerCardAnim, triggerBoardShake, spawnFX, pushSymLog]);
 
   // ======================== 手牌点击处理 ========================
   const handleHandCardClick = (card: CardInstance) => {
@@ -354,51 +424,46 @@ export default function App() {
       return;
     }
 
-    // 生物卡：允许在 MAIN（自动进 SUMMON）或 SUMMON 阶段选择落点
     if (card.type === '生物') {
       if (card.keywords.includes('备品')) {
-        showToast('【备品】卡牌不能置入战场，只能作为费用使用。');
+        showToast('cancel');
         return;
       }
       if (!canAffordCard(state, 'player', card)) {
-        showToast(`魔力不足：需要 ${card.mana} 点魔力（可用手牌或献祭牌支付）。`);
+        showToast('mana', card.mana);
         return;
       }
       const cells = getValidSummonCells(state.player);
       if (cells.length === 0) {
-        showToast('你的 5×3 战场已满，无法征召新生物！');
+        showToast('board');
         return;
       }
       sfx.playPickup();
       setSelectedBoardUid(null);
       setPendingAction({ kind: 'SUMMON_CELL', card });
-      if (state.phase === 'MAIN') {
-        showToast('请在己方发光格子选择落点（征召后将自动进入征召阶段）');
-      }
       return;
     }
 
-    // 事件卡：仅主要阶段可用
     if (state.phase !== 'MAIN') {
-      showToast('事件卡只能在【主要阶段】使用！');
+      showToast('cancel');
       return;
     }
 
     const tpl = ALL_TEMPLATES[card.templateId];
     if (tpl?.eventTargetType === 'reaction_attack') {
-      showToast('【水镜援护·事件3】在敌方生物发起攻击时自动弹出响应窗口使用！');
+      showToast('stack');
       return;
     }
 
     if (!canAffordCard(state, 'player', card)) {
-      showToast(`魔力不足：需要 ${card.mana} 点魔力！`);
+      showToast('mana', card.mana);
       return;
     }
 
     if (card.templateId === 'p_evt9') {
       const uniqueElems = new Set(state.player.discard.map((c) => c.element));
       if (uniqueElems.size < 5) {
-        showToast(`【五色回响】需要弃牌区至少有 5 种不同元素（当前 ${uniqueElems.size} 种）。`);
+        showToast('discard', 5);
         return;
       }
       sfx.playPickup();
@@ -414,7 +479,7 @@ export default function App() {
 
     if (tpl?.eventTargetType === 'swap_reserve') {
       if (state.player.reserve.length === 0) {
-        showToast('保留区目前没有卡牌可交换！');
+        showToast('reserve');
         return;
       }
       sfx.playPickup();
@@ -425,7 +490,7 @@ export default function App() {
     if (tpl?.eventTargetType === 'any_creature' || tpl?.eventTargetType === 'multi_3_creatures') {
       const allUnits = [...getAllBoardCards(state.player), ...getAllBoardCards(state.enemy)];
       if (allUnits.length === 0) {
-        showToast('战场上目前没有任何生物可作为目标！');
+        showToast('target');
         return;
       }
       sfx.playPickup();
@@ -438,12 +503,12 @@ export default function App() {
       return;
     }
 
-    // 无需目标的事件卡（事件2、事件5、事件7）
     sfx.playPickup();
     if (card.mana <= 0) {
       const res = playEventCard(state, 'player', card.uid, []);
       if (res.ok) {
         sfx.playEvent();
+        pushSymLog(state.turn, 'player', 'event', 'event', card.templateId);
         setState(res.state);
       }
     } else {
@@ -451,9 +516,7 @@ export default function App() {
     }
   };
 
-  // 点击战场生物（用于攻击/选中/事件选目标）
   const handleBoardCardClick = (card: CardInstance) => {
-    // 正在为事件选目标
     if (pendingAction?.kind === 'EVENT_TARGET') {
       sfx.playClick();
       const already = pendingAction.selectedTargets.includes(card.uid);
@@ -470,7 +533,8 @@ export default function App() {
           });
           if (res.ok) {
             sfx.playEvent();
-            spawnFX(nextTargets[0], '事件生效!', 'info');
+            spawnFX(nextTargets[0], 'event', 'info');
+            pushSymLog(state.turn, 'player', 'event', 'event', pendingAction.card.templateId);
             setState(res.state);
           }
           setPendingAction(null);
@@ -485,13 +549,11 @@ export default function App() {
 
     if (state.activePlayer !== 'player' || state.phase !== 'MAIN') return;
 
-    // 若已选中己方生物，且点击的是合法敌方攻击目标 -> 攻击！
     if (selectedBoardUid && card.owner === 'enemy' && validAttackTargets.includes(card.uid)) {
       executePlayerAttack(selectedBoardUid, card.uid);
       return;
     }
 
-    // 点击己方生物 -> 选中/取消选中
     if (card.owner === 'player') {
       sfx.playClick();
       setPendingAction(null);
@@ -499,12 +561,11 @@ export default function App() {
     }
   };
 
-  // 点击空格子（召唤落点或移动）
   const handlePlayerCellClick = (row: number, col: number) => {
     if (pendingAction?.kind === 'SUMMON_CELL') {
       const ok = validSummonCells.some((c) => c.row === row && c.col === col);
       if (!ok) {
-        showToast('规则 4.2：新生物必须放置在与己方已有生物相邻的空格！');
+        showToast('cancel');
         return;
       }
       sfx.playClick();
@@ -513,6 +574,7 @@ export default function App() {
         if (res.ok) {
           sfx.playPlace();
           triggerCardAnim(pendingAction.card.uid, 'anim-summon', 400);
+          pushSymLog(state.turn, 'player', 'summon', 'event', pendingAction.card.templateId);
           setState(res.state);
         }
         setPendingAction(null);
@@ -527,7 +589,6 @@ export default function App() {
     }
   };
 
-  // 开始拖拽己方生物进行瞄准
   const handleBoardPointerDown = (e: React.PointerEvent, card: CardInstance) => {
     if (e.button !== 0) return;
     if (card.owner !== 'player' || state.activePlayer !== 'player' || state.phase !== 'MAIN') return;
@@ -560,12 +621,8 @@ export default function App() {
             left: '50%',
             zIndex: 60,
             pointerEvents: 'none',
-            fontFamily: 'var(--font-serif)',
-            fontWeight: 900,
-            fontSize: f.tone === 'super' ? 19 : 16,
-            whiteSpace: 'nowrap',
-            padding: '2px 8px',
-            borderRadius: 8,
+            padding: '3px 8px',
+            borderRadius: 10,
             border: '2px solid #2a211d',
             background:
               f.tone === 'super'
@@ -576,16 +633,31 @@ export default function App() {
                     ? '#6b4c7a'
                     : f.tone === 'info'
                       ? '#5587a8'
-                      : '#d14b32',
+                      : f.tone === 'buff'
+                        ? '#5e8a58'
+                        : '#d14b32',
             color: f.tone === 'super' ? '#2a211d' : '#fffaf0',
             boxShadow: '0 4px 10px rgba(0,0,0,0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
           }}
         >
-          {f.text}
+          <UIGlyph id={f.icon} size={16} />
+          {f.value !== undefined && (
+            <TernaryDial
+              value={f.value}
+              size={22}
+              fill={f.tone === 'super' ? '#b83b24' : '#fff3cf'}
+              stroke={f.tone === 'super' ? '#2a211d' : '#fffaf0'}
+              signed={f.signed}
+              minRings={f.value >= 3 ? 2 : 1}
+            />
+          )}
         </div>
       ));
 
-  // ======================== 标题选关界面 ========================
+  // ======================== 零文字标题选关界面 ========================
   if (screen === 'TITLE') {
     return (
       <div
@@ -606,41 +678,53 @@ export default function App() {
           style={{
             position: 'relative',
             zIndex: 5,
-            width: 'min(920px, 95vw)',
+            width: 'min(860px, 95vw)',
             padding: '28px 32px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 20,
+            gap: 22,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 2, color: '#9e472d' }}>
-                STORYBOOK TACTICAL CARD PROTOTYPE · 松浦圣绘本风
+          {/* 顶部象形徽记标题 */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div
+                style={{
+                  width: 58,
+                  height: 58,
+                  borderRadius: 14,
+                  background: '#e7dac0',
+                  border: '2.5px solid #2a211d',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <CardSigil templateId="p_bio1" size={28} />
               </div>
-              <h1 style={{ margin: '4px 0 0', fontFamily: 'var(--font-serif)', fontSize: 32, letterSpacing: 1 }}>
-                林野牌谱 · 5×3 前线战棋卡牌
-              </h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <TernaryDial value={5} size={36} fill="#c4573b" outerFill="#d9a441" minRings={2} />
+                <UIGlyph id="board" size={32} color="#2a211d" />
+                <TernaryDial value={3} size={36} fill="#5e8a58" outerFill="#d9a441" minRings={2} />
+              </div>
             </div>
+
             <button
               className="btn-storybook"
-              style={{ padding: '8px 14px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
+              style={{ padding: '9px 16px', display: 'flex', alignItems: 'center', gap: 8 }}
               onClick={() => {
                 sfx.playClick();
                 setShowRules(true);
               }}
             >
-              <BookOpen size={16} /> 元素克制表 & 规则手册
+              <UIGlyph id="codex" size={22} />
+              <ElementGlyph element="火" size={20} />
+              <TernaryDial value={5} size={22} fill="#d9a441" minRings={2} />
             </button>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: 16,
-            }}
-          >
+          {/* 两位 Boss 对手卡片（纯立绘 + 象形特征符号） */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
             {(['boss1', 'boss2'] as OpponentId[]).map((oid) => {
               const opp = OPPONENTS[oid];
               const active = selectedOpponent === oid;
@@ -653,10 +737,11 @@ export default function App() {
                   }}
                   style={{
                     display: 'flex',
-                    gap: 14,
-                    padding: 14,
-                    borderRadius: 12,
-                    border: active ? '3px solid #b84a32' : '2px solid #8c7b6b',
+                    alignItems: 'center',
+                    gap: 16,
+                    padding: 16,
+                    borderRadius: 14,
+                    border: active ? '3.5px solid #b84a32' : '2px solid #8c7b6b',
                     background: active ? '#fbf2dc' : '#f3e8cf',
                     cursor: 'pointer',
                     boxShadow: active ? '0 5px 0 #2a211d' : '0 2px 0 rgba(42,33,29,0.25)',
@@ -665,23 +750,38 @@ export default function App() {
                 >
                   <img
                     src={opp.avatar}
-                    alt={opp.name}
+                    alt=""
                     style={{
-                      width: 96,
-                      height: 96,
-                      borderRadius: 10,
+                      width: 104,
+                      height: 104,
+                      borderRadius: 12,
                       objectFit: 'cover',
-                      border: '2px solid #2a211d',
+                      border: '2.5px solid #2a211d',
                       flexShrink: 0,
                     }}
                   />
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 900, fontSize: 17 }}>
-                      {opp.name}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <CardSigil templateId={oid === 'boss1' ? 'e1_boss' : 'e2_boss'} size={24} />
+                      <KeywordGlyph id="代表" size={20} />
                     </div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#9e472d' }}>{opp.title}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
-                      {opp.description}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      {oid === 'boss1' ? (
+                        <>
+                          <ElementGlyph element="光" size={22} />
+                          <ElementGlyph element="暗" size={22} />
+                          <KeywordGlyph id="嘲讽" size={22} />
+                          <UIGlyph id="draw" size={22} />
+                        </>
+                      ) : (
+                        <>
+                          <KeywordGlyph id="中毒" size={22} />
+                          <KeywordGlyph id="燃烧" size={22} />
+                          <KeywordGlyph id="冻结" size={22} />
+                          <KeywordGlyph id="虚弱" size={22} />
+                          <KeywordGlyph id="引唤" size={22} />
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -689,31 +789,56 @@ export default function App() {
             })}
           </div>
 
+          {/* 四枚零文字核心规则象形石板 */}
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
               gap: 10,
               background: '#eadcc0',
-              borderRadius: 10,
-              padding: '12px 14px',
+              borderRadius: 12,
+              padding: '14px 16px',
               border: '1.5px solid #9c8a75',
-              fontSize: 12.5,
             }}
           >
-            <div><b>👑 代表牌胜负：</b>己方代表牌【绒角守卫】阵亡或被弃置即判负；抽牌不足3张亦判负。</div>
-            <div><b>🧭 5×3 前线推进：</b>新生物须相邻落子；普通攻击只打对方前线，空场可直击弃牌！</div>
-            <div><b>💎 弃牌支付魔力：</b>丢弃手牌或献祭牌凑足魔力；同元素共鸣、满溢洗回成长！</div>
-            <div><b>🔥 10元素克制：</b>克制伤害 ×2，被克制伤害归 0！拖拽瞄准实时预览克制伤害。</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <KeywordGlyph id="代表" size={20} />
+              <UIGlyph id="arrow_r" size={16} />
+              <UIGlyph id="discard" size={20} />
+              <UIGlyph id="arrow_r" size={16} />
+              <UIGlyph id="leaf_fall" size={20} color="#b83b24" />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <UIGlyph id="hand" size={20} />
+              <UIGlyph id="arrow_r" size={16} />
+              <UIGlyph id="mana" size={20} color="#2c3d55" />
+              <UIGlyph id="arrow_r" size={16} />
+              <UIGlyph id="summon" size={20} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <ElementGlyph element="火" size={20} />
+              <UIGlyph id="sword" size={18} />
+              <ElementGlyph element="草" size={20} />
+              <TernaryDial value={2} size={22} fill="#d9a441" signed="times" minRings={1} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <UIGlyph id="direct" size={20} color="#c4573b" />
+              <UIGlyph id="arrow_r" size={16} />
+              <UIGlyph id="deck" size={20} />
+              <UIGlyph id="arrow_r" size={16} />
+              <UIGlyph id="discard" size={20} />
+            </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
+          {/* 开始按钮 */}
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
             <button
               className="btn-storybook btn-terracotta"
-              style={{ padding: '13px 40px', fontSize: 18, letterSpacing: 2 }}
+              style={{ padding: '14px 48px', display: 'flex', alignItems: 'center', gap: 12 }}
               onClick={() => startBattle(selectedOpponent)}
             >
-              ⚔ 翻开绘本 · 开始对局
+              <UIGlyph id="sword" size={26} color="#fffaf0" />
+              <UIGlyph id="play" size={26} color="#fffaf0" />
             </button>
           </div>
         </div>
@@ -723,22 +848,11 @@ export default function App() {
     );
   }
 
-  // ======================== 主战棋牌桌界面 ========================
+  // ======================== 零文字主战棋牌桌界面 ========================
   const isPlayerTurn = state.activePlayer === 'player' && state.phase !== 'GAME_OVER' && state.phase !== 'PREP';
   const selectedBoardCard = selectedBoardUid ? findBoardCard(state, selectedBoardUid)?.card : null;
   const enemyBoardEmpty = getAllBoardCards(state.enemy).length === 0;
   const showDirectBanner = isPlayerTurn && state.phase === 'MAIN' && validAttackTargets.includes('DIRECT');
-
-  const phaseLabel =
-    state.phase === 'PREP'
-      ? '开局准备'
-      : state.phase === 'MAIN'
-        ? '主要阶段 · 攻击 / 移动 / 事件'
-        : state.phase === 'SUMMON'
-          ? '征召阶段 · 弃牌付魔力落场'
-          : state.phase === 'GAME_OVER'
-            ? '对局结束'
-            : '结算中';
 
   return (
     <div
@@ -752,7 +866,7 @@ export default function App() {
         overflow: 'hidden',
       }}
     >
-      {/* 顶部 HUD */}
+      {/* 顶部零文字 HUD */}
       <header
         style={{
           position: 'relative',
@@ -769,35 +883,34 @@ export default function App() {
           gap: 10,
         }}
       >
-        {/* 对手信息与区域 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {/* 对手头像与三进制资源盘 */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <img
             src={OPPONENTS[state.opponentId].avatar}
-            alt={state.enemy.name}
+            alt=""
             style={{ width: 34, height: 34, borderRadius: 8, objectFit: 'cover', border: '2px solid #d9a441' }}
           />
-          <div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 14 }}>
-              {state.enemy.name}
-            </div>
-            <div style={{ fontSize: 11, color: '#d8cbb4', display: 'flex', gap: 8 }}>
-              <span style={{ position: 'relative' }}>
-                牌组 {state.enemy.deck.length}
-                {renderFloatingFXFor('enemy-deck')}
-              </span>
-              <span>手牌 {state.enemy.hand.length}</span>
-              <span
-                style={{ cursor: 'pointer', textDecoration: 'underline' }}
-                onClick={() => setInspectZone({ title: '对手弃牌区 (DR)', cards: state.enemy.discard })}
-              >
-                弃牌 {state.enemy.discard.length}
-              </span>
-              <span>保留 {state.enemy.reserve.length}</span>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <UIGlyph id="deck" size={16} color="#f5d98e" />
+              <TernaryDial value={state.enemy.deck.length} size={22} fill="#f5d98e" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={3} />
+              {renderFloatingFXFor('enemy-deck')}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <UIGlyph id="hand" size={16} color="#d8cbb4" />
+              <TernaryDial value={state.enemy.hand.length} size={22} fill="#d8cbb4" stroke="#d8cbb4" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
+            </span>
+            <span
+              style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              onClick={() => setInspectZone({ icon: 'discard', cards: state.enemy.discard })}
+            >
+              <UIGlyph id="discard" size={16} color="#e69a82" />
+              <TernaryDial value={state.enemy.discard.length} size={22} fill="#e69a82" stroke="#e69a82" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
+            </span>
           </div>
         </div>
 
-        {/* 中央回合与阶段丝带 */}
+        {/* 中央回合与阶段符号丝带 */}
         <div
           style={{
             display: 'flex',
@@ -807,49 +920,55 @@ export default function App() {
             border: `1.5px solid ${isPlayerTurn ? '#8fd186' : '#e38368'}`,
             borderRadius: 999,
             padding: '4px 16px',
-            fontFamily: 'var(--font-serif)',
-            fontSize: 13.5,
-            fontWeight: 700,
           }}
         >
-          <span>第 {state.turn} 回合</span>
-          <span>·</span>
-          <span style={{ color: isPlayerTurn ? '#d6f5c9' : '#ffd5c7' }}>
-            {state.activePlayer === 'player' ? `你的回合 (${phaseLabel})` : '对手行动中...'}
-          </span>
+          <UIGlyph id={state.activePlayer === 'player' ? 'turn_sun' : 'turn_moon'} size={18} color={isPlayerTurn ? '#d6f5c9' : '#ffd5c7'} />
+          <TernaryDial
+            value={state.turn}
+            size={24}
+            fill={isPlayerTurn ? '#d6f5c9' : '#ffd5c7'}
+            stroke="#f7eed7"
+            emptyFill="rgba(255,255,255,0.16)"
+            minRings={2}
+          />
+          <UIGlyph
+            id={state.phase === 'MAIN' ? 'sword' : state.phase === 'SUMMON' ? 'summon' : 'end_turn'}
+            size={18}
+            color="#f5d98e"
+          />
         </div>
 
-        {/* 右侧工具栏 */}
+        {/* 右侧工具图标 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <button
             className="btn-storybook"
-            style={{ padding: '4px 10px', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}
+            style={{ padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 5 }}
             onClick={() => {
               sfx.playClick();
               setShowRules(true);
             }}
           >
-            <BookOpen size={14} /> 克制表/规则
+            <UIGlyph id="codex" size={16} />
+            <ElementGlyph element="火" size={15} />
           </button>
           <button
             className="btn-storybook"
-            style={{ padding: '4px 8px', display: 'flex', alignItems: 'center' }}
+            style={{ padding: '5px 9px', display: 'flex', alignItems: 'center' }}
             onClick={toggleMute}
-            title={muted ? '开启音效' : '静音'}
           >
-            {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            <UIGlyph id={muted ? 'sound_off' : 'sound_on'} size={16} />
           </button>
           <button
             className="btn-storybook"
-            style={{ padding: '4px 10px', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}
+            style={{ padding: '5px 9px', display: 'flex', alignItems: 'center' }}
             onClick={() => setScreen('TITLE')}
           >
-            <RotateCcw size={13} /> 选关
+            <UIGlyph id="home" size={16} />
           </button>
         </div>
       </header>
 
-      {/* 主体区域：左侧留白/预览 + 中央 5×3 双战场 + 右侧阶段钮/日志 */}
+      {/* 主体：左侧高清预览 + 中央 5×3 双战场 + 右侧阶段钮/象形纪要 */}
       <div
         style={{
           position: 'relative',
@@ -857,53 +976,57 @@ export default function App() {
           flex: 1,
           minHeight: 0,
           display: 'grid',
-          gridTemplateColumns: '236px 1fr 250px',
+          gridTemplateColumns: '236px 1fr 240px',
           gap: 10,
           padding: '8px 12px 0',
         }}
       >
-        {/* 左侧：悬浮放大卡面检视器（小丑牌细节预览） */}
+        {/* 左侧：悬浮放大卡面检视器 / 零文字操作图示 */}
         <aside style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           {hoveredCard ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <CardView card={hoveredCard} size="preview" />
-              <div
-                style={{
-                  background: 'rgba(42,33,29,0.85)',
-                  color: '#f4ecd8',
-                  borderRadius: 8,
-                  padding: '4px 10px',
-                  fontSize: 11.5,
-                  textAlign: 'center',
-                  border: '1px solid #8a7356',
-                  maxWidth: 224,
-                }}
-              >
-                {hoveredCard.owner === 'player' ? '己方卡牌' : '敌方卡牌'} · {hoveredCard.rarity} · 元素【{hoveredCard.element}】
-              </div>
-            </div>
+            <CardView card={hoveredCard} size="preview" />
           ) : (
             <div
               style={{
-                width: 210,
-                padding: 14,
+                width: 204,
+                padding: 16,
                 borderRadius: 12,
                 background: 'rgba(42, 33, 29, 0.45)',
                 border: '1.5px dashed rgba(244, 236, 216, 0.35)',
                 color: '#dfd3bc',
-                fontSize: 12,
-                lineHeight: 1.65,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
               }}
             >
-              <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: 14, color: '#f2cf7c', marginBottom: 6 }}>
-                ✨ 操作指引
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <UIGlyph id="hand" size={20} color="#f2cf7c" />
+                <UIGlyph id="arrow_r" size={16} />
+                <UIGlyph id="mana" size={20} color="#8bb9cf" />
+                <UIGlyph id="arrow_r" size={16} />
+                <UIGlyph id="summon" size={20} color="#9de394" />
               </div>
-              <div>• <b>悬停任意卡牌</b>查看高清大图与完整效果。</div>
-              <div>• <b>拖拽己方生物</b>拉出瞄准箭：拖向敌方前线攻击，拖向绿色空格移动！</div>
-              <div>• <b>点击手牌</b>发动事件或征召生物（弃牌付魔力）。</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <UIGlyph id="creature" size={20} color="#9de394" />
+                <UIGlyph id="arrow_r" size={16} />
+                <UIGlyph id="sword" size={20} color="#e69a82" />
+                <UIGlyph id="move" size={20} color="#9de394" />
+              </div>
               {state.diceRoll && (
-                <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.18)', color: '#f5d98e' }}>
-                  🎲 开局掷骰：你 {state.diceRoll.playerRoll} vs 敌 {state.diceRoll.enemyRoll}
+                <div
+                  style={{
+                    paddingTop: 10,
+                    borderTop: '1px solid rgba(255,255,255,0.18)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <UIGlyph id="dice" size={18} color="#f5d98e" />
+                  <TernaryDial value={state.diceRoll.playerRoll} size={24} fill="#9de394" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
+                  <UIGlyph id="sword" size={14} color="#d8cbb4" />
+                  <TernaryDial value={state.diceRoll.enemyRoll} size={24} fill="#e69a82" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
                 </div>
               )}
             </div>
@@ -935,24 +1058,21 @@ export default function App() {
                   inset: 14,
                   zIndex: 25,
                   borderRadius: 14,
-                  background: 'rgba(196, 71, 45, 0.72)',
+                  background: 'rgba(196, 71, 45, 0.76)',
                   border: '3px dashed #ffe08a',
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  gap: 14,
                   color: '#fffaf0',
                   cursor: 'pointer',
-                  fontFamily: 'var(--font-serif)',
-                  fontWeight: 900,
-                  fontSize: 18,
-                  textShadow: '0 2px 6px rgba(0,0,0,0.6)',
                 }}
               >
-                <span>⚡ 敌方空场 · 点击或拖放发动直接攻击！</span>
-                <span style={{ fontSize: 12.5, fontWeight: 500, marginTop: 4 }}>
-                  令对手从牌组顶弃置等同攻击力张数的卡牌
-                </span>
+                <UIGlyph id="direct" size={34} color="#ffe08a" />
+                <UIGlyph id="arrow_r" size={24} />
+                <UIGlyph id="deck" size={34} />
+                <UIGlyph id="arrow_r" size={24} />
+                <UIGlyph id="discard" size={34} />
               </div>
             )}
 
@@ -960,17 +1080,12 @@ export default function App() {
               const isFront = enemyFrontline === r;
               return (
                 <div key={`e-row-${r}`} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div
-                    style={{
-                      width: 44,
-                      fontSize: 10.5,
-                      fontWeight: 800,
-                      textAlign: 'right',
-                      color: isFront ? '#ff9d7e' : 'rgba(244,236,216,0.38)',
-                      fontFamily: 'var(--font-serif)',
-                    }}
-                  >
-                    {isFront ? '敌前线▸' : `后${r + 1}`}
+                  <div style={{ width: 24, display: 'flex', justifyContent: 'center' }}>
+                    {isFront ? (
+                      <KeywordGlyph id="前线" size={20} color="#ff9d7e" />
+                    ) : (
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(244,236,216,0.22)', display: 'block' }} />
+                    )}
                   </div>
                   {[0, 1, 2, 3, 4].map((c) => {
                     const card = state.enemy.grid[r][c];
@@ -992,9 +1107,7 @@ export default function App() {
                           border: isFront
                             ? '1.5px solid rgba(235, 134, 102, 0.55)'
                             : '1.5px dashed rgba(244, 236, 216, 0.2)',
-                          background: isFront
-                            ? 'rgba(186, 74, 50, 0.14)'
-                            : 'rgba(28, 22, 18, 0.22)',
+                          background: isFront ? 'rgba(186, 74, 50, 0.14)' : 'rgba(28, 22, 18, 0.22)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -1025,29 +1138,12 @@ export default function App() {
             })}
           </div>
 
-          {/* 战场中央手绘分割边界 */}
-          <div
-            style={{
-              width: '100%',
-              maxWidth: 660,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '2px 0',
-            }}
-          >
+          {/* 中央手绘战场边界线（零文字） */}
+          <div style={{ width: '100%', maxWidth: 620, display: 'flex', alignItems: 'center', gap: 10, padding: '2px 0' }}>
             <div style={{ flex: 1, height: 2, background: 'linear-gradient(90deg, transparent, #d9a441, transparent)' }} />
-            <span
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 11,
-                letterSpacing: 3,
-                color: '#ebd9b0',
-                opacity: 0.85,
-              }}
-            >
-              ✦ 双方战场边界 ✦
-            </span>
+            <svg width="20" height="14" viewBox="0 0 20 14">
+              <polygon points="10,1 19,7 10,13 1,7" fill="#d9a441" stroke="#2a211d" strokeWidth="1.5" />
+            </svg>
             <div style={{ flex: 1, height: 2, background: 'linear-gradient(90deg, transparent, #d9a441, transparent)' }} />
           </div>
 
@@ -1057,17 +1153,12 @@ export default function App() {
               const isFront = playerFrontline === r;
               return (
                 <div key={`p-row-${r}`} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div
-                    style={{
-                      width: 44,
-                      fontSize: 10.5,
-                      fontWeight: 800,
-                      textAlign: 'right',
-                      color: isFront ? '#9de394' : 'rgba(244,236,216,0.38)',
-                      fontFamily: 'var(--font-serif)',
-                    }}
-                  >
-                    {isFront ? '己前线▸' : `排${r + 1}`}
+                  <div style={{ width: 24, display: 'flex', justifyContent: 'center' }}>
+                    {isFront ? (
+                      <KeywordGlyph id="前线" size={20} color="#9de394" />
+                    ) : (
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(244,236,216,0.22)', display: 'block' }} />
+                    )}
                   </div>
                   {[0, 1, 2, 3, 4].map((c) => {
                     const card = state.player.grid[r][c];
@@ -1121,12 +1212,8 @@ export default function App() {
                           padding: 2,
                         }}
                       >
-                        {!card && isValidSummon && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#ffe599' }}>＋ 征召落点</span>
-                        )}
-                        {!card && isValidMove && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#c4f5bd' }}>🐾 移至此格</span>
-                        )}
+                        {!card && isValidSummon && <UIGlyph id="summon" size={26} color="#ffe599" />}
+                        {!card && isValidMove && <UIGlyph id="move" size={26} color="#c4f5bd" />}
                         {card && (
                           <>
                             <CardView
@@ -1153,14 +1240,13 @@ export default function App() {
           </div>
         </main>
 
-        {/* 右侧：炉石风阶段/回合转盘 + 选中生物快捷操作 + LIFO堆叠 + 战斗日志 */}
+        {/* 右侧：阶段钮 / 逃跑 / LIFO堆叠 / 纯象形战局纪要 */}
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0, paddingBottom: 6 }}>
-          {/* 阶段 & 结束回合大按钮 */}
           <div className="parchment-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {isPlayerTurn && state.phase === 'MAIN' ? (
+            {isPlayerTurn && state.phase === 'MAIN' && (
               <button
                 className="btn-storybook"
-                style={{ padding: '11px 12px', fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                 onClick={() => {
                   sfx.playClick();
                   setSelectedBoardUid(null);
@@ -1168,25 +1254,27 @@ export default function App() {
                   setState(advanceToSummonPhase(state));
                 }}
               >
-                <Sparkles size={16} /> 进入征召阶段
+                <UIGlyph id="arrow_r" size={18} />
+                <UIGlyph id="summon" size={22} />
               </button>
-            ) : null}
+            )}
 
             <button
               className={`btn-storybook ${isPlayerTurn ? 'btn-terracotta' : ''}`}
               disabled={!isPlayerTurn}
-              style={{ padding: '12px 12px', fontSize: 16, letterSpacing: 1 }}
+              style={{ padding: '12px 12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
               onClick={() => {
                 sfx.playClick();
                 setSelectedBoardUid(null);
                 setPendingAction(null);
+                pushSymLog(state.turn, 'player', 'end_turn', 'normal');
                 setState(endCurrentTurn(state));
               }}
             >
-              {isPlayerTurn ? '⏳ 结束我的回合' : '对手思考中...'}
+              <UIGlyph id="end_turn" size={24} color={isPlayerTurn ? '#fffaf0' : '#2a211d'} />
+              <UIGlyph id="arrow_r" size={18} color={isPlayerTurn ? '#fffaf0' : '#2a211d'} />
             </button>
 
-            {/* 选中己方生物时的操作提示条（含逃跑按钮） */}
             {selectedBoardCard && selectedBoardCard.owner === 'player' && isPlayerTurn && state.phase === 'MAIN' && (
               <div
                 style={{
@@ -1194,36 +1282,29 @@ export default function App() {
                   border: '1.5px solid #8a7356',
                   borderRadius: 8,
                   padding: '8px 10px',
-                  fontSize: 12,
                   display: 'flex',
-                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 6,
                 }}
               >
-                <div style={{ fontWeight: 700 }}>
-                  已选中：{selectedBoardCard.name}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--ink-soft)' }}>
-                  可直接点击红色目标攻击，或点击绿色空格移动。
-                </div>
+                <CardSigil templateId={selectedBoardCard.templateId} size={18} />
                 <button
                   className="btn-storybook"
-                  style={{ padding: '4px 8px', fontSize: 11.5 }}
+                  style={{ padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 4 }}
                   onClick={() => {
-                    if (selectedBoardCard.isSelf) {
-                      if (!window.confirm('警告：让代表“自己”的卡牌逃跑将进入弃牌区并直接判负！确定吗？')) return;
-                    }
                     sfx.playClick();
+                    pushSymLog(state.turn, 'player', 'escape', 'warning', selectedBoardCard.templateId);
                     setState(escapeCreature(state, selectedBoardCard.uid));
                     setSelectedBoardUid(null);
                   }}
                 >
-                  💨 逃跑（移入弃牌区）
+                  <UIGlyph id="escape" size={16} />
+                  <UIGlyph id="discard" size={15} />
                 </button>
               </div>
             )}
 
-            {/* 多目标事件确认栏（如事件6：至多选3张燃烧2） */}
             {pendingAction?.kind === 'EVENT_TARGET' && (
               <div
                 style={{
@@ -1231,38 +1312,35 @@ export default function App() {
                   border: '2px solid #c4573b',
                   borderRadius: 8,
                   padding: 8,
-                  fontSize: 12,
                   display: 'flex',
-                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 6,
                 }}
               >
-                <div style={{ fontWeight: 700, color: '#9e2b16' }}>
-                  🎯 为【{pendingAction.card.name}】选择目标（已选 {pendingAction.selectedTargets.length}/{pendingAction.maxTargets}）
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <UIGlyph id="target" size={18} color="#9e2b16" />
+                  <TernaryDial value={pendingAction.selectedTargets.length} size={20} fill="#c4573b" minRings={1} />
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {pendingAction.maxTargets > 1 && (
                     <button
                       className="btn-storybook btn-sage"
-                      style={{ flex: 1, padding: '5px 8px', fontSize: 12 }}
+                      style={{ padding: '5px 10px' }}
                       disabled={pendingAction.selectedTargets.length === 0}
-                      onClick={() => {
+                      onClick={() =>
                         setPendingAction({
                           kind: 'EVENT_PAY',
                           card: pendingAction.card,
                           targetUids: pendingAction.selectedTargets,
-                        });
-                      }}
+                        })
+                      }
                     >
-                      确认目标
+                      <UIGlyph id="check" size={16} color="#fffaf0" />
                     </button>
                   )}
-                  <button
-                    className="btn-storybook"
-                    style={{ padding: '5px 8px', fontSize: 12 }}
-                    onClick={() => setPendingAction(null)}
-                  >
-                    取消
+                  <button className="btn-storybook" style={{ padding: '5px 9px' }} onClick={() => setPendingAction(null)}>
+                    <UIGlyph id="cancel" size={16} />
                   </button>
                 </div>
               </div>
@@ -1274,71 +1352,51 @@ export default function App() {
                   background: '#f7e9c4',
                   border: '2px solid #c99b32',
                   borderRadius: 8,
-                  padding: 8,
-                  fontSize: 12,
+                  padding: '6px 10px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
-                <span>✨ 点击金色格子征召【{pendingAction.card.name}】</span>
-                <button
-                  className="btn-storybook"
-                  style={{ padding: '2px 9px', fontSize: 11, whiteSpace: 'nowrap', flexShrink: 0 }}
-                  onClick={() => setPendingAction(null)}
-                >
-                  取消
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <UIGlyph id="summon" size={18} color="#9e6d12" />
+                  <CardSigil templateId={pendingAction.card.templateId} size={16} />
+                </div>
+                <button className="btn-storybook" style={{ padding: '4px 8px' }} onClick={() => setPendingAction(null)}>
+                  <UIGlyph id="cancel" size={15} />
                 </button>
               </div>
             )}
           </div>
 
-          {/* LIFO 堆叠面板 */}
-          {state.stack.length > 0 && (
-            <div className="parchment-panel" style={{ padding: 10, borderColor: '#4a7b9d' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 13, color: '#1f4966', marginBottom: 4 }}>
-                📚 LIFO 效果堆叠
-              </div>
-              {state.stack.map((item, i) => (
-                <div
-                  key={item.id}
-                  style={{
-                    fontSize: 11.5,
-                    background: '#e3EEF4',
-                    padding: '4px 7px',
-                    borderRadius: 6,
-                    marginTop: 4,
-                    border: '1px solid #4a7b9d',
-                  }}
-                >
-                  #{i + 1} {item.label} — {item.description}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* 战斗日志 */}
+          {/* 纯象形战局纪要 */}
           <div
             className="parchment-panel"
             style={{
               flex: 1,
               minHeight: 0,
-              padding: '10px 12px',
+              padding: '10px 10px',
               display: 'flex',
               flexDirection: 'column',
               gap: 6,
             }}
           >
-            <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <Swords size={14} /> 战局纪要
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, paddingBottom: 4, borderBottom: '1px dashed #b8a88e' }}>
+              <UIGlyph id="stack" size={16} />
+              <UIGlyph id="sword" size={16} />
+              <UIGlyph id="codex" size={16} />
             </div>
-            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 5, fontSize: 11.5, lineHeight: 1.45 }}>
-              {state.logs.map((log) => (
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {symLogs.map((log) => (
                 <div
                   key={log.id}
                   style={{
-                    padding: '4px 6px',
-                    borderRadius: 6,
+                    padding: '4px 7px',
+                    borderRadius: 7,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 5,
                     background:
                       log.tone === 'warning'
                         ? '#f5d7cf'
@@ -1346,7 +1404,7 @@ export default function App() {
                           ? '#f7ebcc'
                           : log.tone === 'event'
                             ? '#e4efe3'
-                            : 'rgba(42,33,29,0.05)',
+                            : 'rgba(42,33,29,0.06)',
                     borderLeft: `3px solid ${
                       log.tone === 'warning'
                         ? '#c4462c'
@@ -1358,8 +1416,15 @@ export default function App() {
                     }`,
                   }}
                 >
-                  <span style={{ opacity: 0.6, marginRight: 4 }}>[T{log.turn}]</span>
-                  {log.text}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <TernaryDial value={log.turn} size={16} fill="#594b42" minRings={1} />
+                    <UIGlyph id={log.actor === 'player' ? 'turn_sun' : 'turn_moon'} size={14} />
+                    <UIGlyph id={log.action} size={15} />
+                    {log.cardTemplateId && <CardSigil templateId={log.cardTemplateId} size={14} />}
+                  </div>
+                  {log.value !== undefined && (
+                    <TernaryDial value={log.value} size={18} fill="#c4573b" minRings={log.value >= 3 ? 2 : 1} />
+                  )}
                 </div>
               ))}
             </div>
@@ -1367,7 +1432,7 @@ export default function App() {
         </aside>
       </div>
 
-      {/* 底部：玩家区域（牌组/保留/弃牌） + 小丑牌/炉石弧形手牌扇 */}
+      {/* 底部：零文字三进制区域盘 + 弧形手牌扇 */}
       <footer
         style={{
           position: 'relative',
@@ -1386,51 +1451,55 @@ export default function App() {
           <div
             style={{
               position: 'relative',
-              width: 78,
-              height: 98,
+              width: 74,
+              height: 96,
               borderRadius: 10,
               background: 'linear-gradient(155deg, #523b2e, #2f221b)',
               border: '2.5px solid #d9a441',
-              color: '#f7eed7',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: 6,
               boxShadow: '0 4px 0 #1c1410, 0 8px 16px rgba(0,0,0,0.45)',
             }}
           >
             {renderFloatingFXFor('player-deck')}
-            <div style={{ fontSize: 10, opacity: 0.8 }}>牌组 DE</div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 900, fontSize: 26, color: state.player.deck.length < 6 ? '#ff8b70' : '#f5d98e' }}>
-              {state.player.deck.length}
-            </div>
-            <div style={{ fontSize: 9, opacity: 0.7 }}>每回合抽3</div>
+            <UIGlyph id="deck" size={22} color="#f5d98e" />
+            <TernaryDial
+              value={state.player.deck.length}
+              size={38}
+              fill={state.player.deck.length < 6 ? '#ff8b70' : '#f5d98e'}
+              outerFill="#d9a441"
+              stroke="#f7eed7"
+              emptyFill="rgba(255,255,255,0.14)"
+              minRings={3}
+            />
           </div>
 
           <button
             className="btn-storybook"
             style={{
-              width: 74,
-              height: 98,
+              width: 72,
+              height: 96,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 3,
+              gap: 6,
               padding: 4,
             }}
             onClick={() => {
               sfx.playClick();
-              setInspectZone({ title: '己方保留区 (EX)', cards: state.player.reserve });
+              setInspectZone({ icon: 'reserve', cards: state.player.reserve });
             }}
           >
-            <span style={{ fontSize: 10 }}>保留 EX</span>
-            <span style={{ fontSize: 22, fontWeight: 900 }}>{state.player.reserve.length}</span>
-            <span style={{ fontSize: 9, color: 'var(--ink-soft)' }}>点击查看</span>
+            <UIGlyph id="reserve" size={22} />
+            <TernaryDial value={state.player.reserve.length} size={34} fill="#5e8a58" minRings={2} />
           </button>
         </div>
 
-        {/* 中央：小丑牌 + 炉石传说弧形手牌扇 */}
+        {/* 中央：小丑牌 + 炉石弧形手牌扇 */}
         <div
           style={{
             flex: 1,
@@ -1460,7 +1529,6 @@ export default function App() {
                     state.phase === 'MAIN' &&
                     ALL_TEMPLATES[card.templateId]?.eventTargetType !== 'reaction_attack'));
 
-              // 相邻卡牌轻柔让位（小丑牌细节）
               let shiftX = 0;
               if (hoveredHandIdx !== null && hoveredHandIdx !== idx) {
                 shiftX = idx < hoveredHandIdx ? -18 : 18;
@@ -1492,11 +1560,7 @@ export default function App() {
                     card={card}
                     size="hand"
                     canAct={playableNow}
-                    selected={
-                      pendingAction !== null &&
-                      'card' in pendingAction &&
-                      pendingAction.card.uid === card.uid
-                    }
+                    selected={pendingAction !== null && 'card' in pendingAction && pendingAction.card.uid === card.uid}
                     onClick={() => handleHandCardClick(card)}
                   />
                 </div>
@@ -1510,60 +1574,54 @@ export default function App() {
           <button
             className="btn-storybook"
             style={{
-              width: 76,
-              height: 98,
+              width: 72,
+              height: 96,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 3,
+              gap: 6,
               padding: 4,
             }}
             onClick={() => {
               sfx.playClick();
-              setInspectZone({ title: '己方弃牌区 (DR)', cards: state.player.discard });
+              setInspectZone({ icon: 'discard', cards: state.player.discard });
             }}
           >
-            <span style={{ fontSize: 10 }}>弃牌 DR</span>
-            <span style={{ fontSize: 22, fontWeight: 900 }}>{state.player.discard.length}</span>
-            <span style={{ fontSize: 9, color: 'var(--ink-soft)' }}>
-              {state.player.graveyardCostElements.length > 0
-                ? `费用:${state.player.graveyardCostElements.join('')}`
-                : '点击查看'}
-            </span>
+            <UIGlyph id="discard" size={22} />
+            <TernaryDial value={state.player.discard.length} size={34} fill="#c4573b" minRings={2} />
           </button>
 
           <button
             className="btn-storybook"
             style={{
               width: 64,
-              height: 98,
+              height: 96,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 3,
+              gap: 6,
               padding: 4,
               background: 'linear-gradient(180deg, #dfd4c3, #c4b59f)',
             }}
             onClick={() => {
               sfx.playClick();
-              setInspectZone({ title: '除外区（已撕毁）', cards: state.player.exiled });
+              setInspectZone({ icon: 'exile', cards: state.player.exiled });
             }}
           >
-            <span style={{ fontSize: 10 }}>除外</span>
-            <span style={{ fontSize: 20, fontWeight: 900 }}>{state.player.exiled.length}</span>
-            <Shield size={12} opacity={0.6} />
+            <UIGlyph id="exile" size={20} />
+            <TernaryDial value={state.player.exiled.length} size={30} fill="#5f4b6b" minRings={2} />
           </button>
         </div>
       </footer>
 
-      {/* 顶部浮提示 Toast */}
-      {toast && (
+      {/* 顶部零文字轻提示 */}
+      {toastIcon && (
         <div
           style={{
             position: 'fixed',
-            top: 62,
+            top: 58,
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 120,
@@ -1571,17 +1629,22 @@ export default function App() {
             color: '#f7e7b4',
             border: '2px solid #d9a441',
             borderRadius: 999,
-            padding: '7px 18px',
-            fontSize: 13,
-            fontWeight: 700,
+            padding: '6px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
             boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
           }}
         >
-          {toast}
+          <UIGlyph id="warning" size={18} color="#f5d98e" />
+          <UIGlyph id={toastIcon.icon} size={18} color="#f7e7b4" />
+          {toastIcon.value !== undefined && (
+            <TernaryDial value={toastIcon.value} size={22} fill="#f5d98e" stroke="#f5d98e" minRings={2} />
+          )}
         </div>
       )}
 
-      {/* 炉石传说动态瞄准箭 */}
+      {/* 动态贝塞尔瞄准箭 */}
       {dragAim && (
         <TargetArrow
           from={dragAim.from}
@@ -1591,12 +1654,14 @@ export default function App() {
         />
       )}
 
-      {/* ======================== 各类弹窗 ======================== */}
+      {/* 零文字弹窗集合 */}
       {state.phase === 'PREP' && (
         <PrepModal
           deck={state.player.deck}
           onConfirm={(fixedUids) => {
-            setState(finishPrepPhase(state, fixedUids));
+            const next = finishPrepPhase(state, fixedUids);
+            setState(next);
+            pushSymLog(1, next.firstPlayer, 'dice', 'event', undefined, next.diceRoll?.playerRoll);
           }}
         />
       )}
@@ -1605,23 +1670,17 @@ export default function App() {
         <PaymentModal
           state={state}
           cardToPlay={pendingAction.card}
-          title={`征召【${pendingAction.card.name}】`}
           onCancel={() => setPendingAction(null)}
           onConfirm={(payUids) => {
-            const res = summonCreature(
-              state,
-              'player',
-              pendingAction.card.uid,
-              pendingAction.dest,
-              payUids
-            );
+            const res = summonCreature(state, 'player', pendingAction.card.uid, pendingAction.dest, payUids);
             if (res.ok) {
               sfx.playPlace();
               triggerCardAnim(pendingAction.card.uid, 'anim-summon', 420);
+              pushSymLog(state.turn, 'player', 'summon', 'event', pendingAction.card.templateId);
               setState(res.state);
               setPendingAction(null);
             } else {
-              showToast(res.error ?? '征召失败');
+              showToast('mana', pendingAction.card.mana);
             }
           }}
         />
@@ -1631,7 +1690,6 @@ export default function App() {
         <PaymentModal
           state={state}
           cardToPlay={pendingAction.card}
-          title={`发动事件【${pendingAction.card.name}】`}
           onCancel={() => setPendingAction(null)}
           onConfirm={(payUids) => {
             const res = playEventCard(state, 'player', pendingAction.card.uid, payUids, {
@@ -1644,11 +1702,12 @@ export default function App() {
             });
             if (res.ok) {
               sfx.playEvent();
-              pendingAction.targetUids?.forEach((tid) => spawnFX(tid, '事件生效!', 'info'));
+              pendingAction.targetUids?.forEach((tid) => spawnFX(tid, 'event', 'info'));
+              pushSymLog(state.turn, 'player', 'event', 'event', pendingAction.card.templateId);
               setState(res.state);
               setPendingAction(null);
             } else {
-              showToast(res.error ?? '事件发动失败');
+              showToast('mana', pendingAction.card.mana);
             }
           }}
         />
@@ -1666,6 +1725,7 @@ export default function App() {
             });
             if (res.ok) {
               sfx.playEvent();
+              pushSymLog(state.turn, 'player', 'eye', 'event', pendingAction.card.templateId);
               setState(res.state);
             }
             setPendingAction(null);
@@ -1716,10 +1776,11 @@ export default function App() {
             const res = playReactionEvent3(state, evtUid, payUids, newTargetUid);
             if (res.ok) {
               sfx.playEvent();
-              spawnFX(newTargetUid, '水镜援护 · 强壮+1!', 'buff');
+              spawnFX(newTargetUid, 'stack', 'buff', 1, 'plus');
+              pushSymLog(state.turn, 'player', 'stack', 'event', 'p_evt3');
               setState(res.state);
             } else {
-              showToast(res.error ?? '无法响应');
+              showToast('mana', 1);
             }
           }}
         />
@@ -1727,14 +1788,10 @@ export default function App() {
 
       {showRules && <RulesCompendiumModal onClose={() => setShowRules(false)} />}
       {inspectZone && (
-        <ZoneInspectModal
-          title={inspectZone.title}
-          cards={inspectZone.cards}
-          onClose={() => setInspectZone(null)}
-        />
+        <ZoneInspectModal icon={inspectZone.icon} cards={inspectZone.cards} onClose={() => setInspectZone(null)} />
       )}
 
-      {/* 胜负结算绘本弹窗 */}
+      {/* 零文字胜负结算弹窗 */}
       {state.phase === 'GAME_OVER' && state.winner && (
         <div
           style={{
@@ -1750,36 +1807,33 @@ export default function App() {
           <div
             className="parchment-panel"
             style={{
-              width: 'min(480px, 92vw)',
-              padding: '28px 24px',
-              textAlign: 'center',
+              width: 'min(380px, 90vw)',
+              padding: '32px 24px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 14,
+              gap: 22,
             }}
           >
-            <div style={{ fontSize: 44 }}>{state.winner === 'player' ? '🏆' : '🍂'}</div>
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 28 }}>
-              {state.winner === 'player' ? '绘本凯旋 · 你获胜了！' : '旅途暂歇 · 你落败了'}
-            </h2>
-            <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.6 }}>
-              {state.winReason}
-            </p>
-            <div style={{ display: 'flex', gap: 12, marginTop: 6 }}>
+            <UIGlyph
+              id={state.winner === 'player' ? 'trophy' : 'leaf_fall'}
+              size={64}
+              color={state.winner === 'player' ? '#c99b32' : '#9c4b36'}
+            />
+            <div style={{ display: 'flex', gap: 16 }}>
               <button
                 className="btn-storybook"
-                style={{ padding: '10px 20px', fontSize: 14 }}
+                style={{ padding: '12px 24px', display: 'flex', alignItems: 'center' }}
                 onClick={() => setScreen('TITLE')}
               >
-                更换对手
+                <UIGlyph id="home" size={24} />
               </button>
               <button
                 className="btn-storybook btn-terracotta"
-                style={{ padding: '10px 24px', fontSize: 15 }}
+                style={{ padding: '12px 32px', display: 'flex', alignItems: 'center' }}
                 onClick={() => startBattle(state.opponentId)}
               >
-                再来一局 ⚔
+                <UIGlyph id="refresh" size={24} color="#fffaf0" />
               </button>
             </div>
           </div>

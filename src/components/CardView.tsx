@@ -3,6 +3,16 @@ import type { CardInstance } from '../game/types';
 import { ELEMENT_THEMES } from '../game/elements';
 import { getEffectiveBaseAttack } from '../game/engine';
 import { EventIllustration } from './EventIllustration';
+import { TernaryDial } from './TernaryDial';
+import {
+  CardCostGlyphs,
+  CardEffectSentence,
+  CardSigil,
+  ElementGlyph,
+  KeywordGlyph,
+  UIGlyph,
+} from './Glyphs';
+import type { KeywordGlyphId } from './Glyphs';
 
 interface CardViewProps {
   card: CardInstance;
@@ -27,17 +37,8 @@ const SIZE_STYLES = {
 };
 
 /**
- * 严格遵循规则文档 2.2 卡面结构：
- * +--+--+--+--+--+
- * |AT|NA-TP   |LF|
- * +--+--+--+--+--+
- * |IM            |
- * +--------------+
- * |EF            |
- * +--------------+
- * |MG|CS         |
- * +--------------+
- * 并搭载《小丑牌》3D透视倾斜高光 + 松浦圣暖色水粉纸质边框
+ * 零文字象形卡牌（严格保留 AT | NA-TP | LF / IM / EF / MG | CS 结构）
+ * 所有数值采用三进制同心圆环+扇形（TernaryDial），所有卡名与关键词采用手绘象形 SVG
  */
 export const CardView: React.FC<CardViewProps> = ({
   card,
@@ -92,16 +93,17 @@ export const CardView: React.FC<CardViewProps> = ({
     onMouseLeave?.();
   };
 
-  const statusChips: { label: string; bg: string; fg: string }[] = [];
-  if (card.statuses.poison) statusChips.push({ label: `毒${card.statuses.poison}`, bg: '#6d4c7d', fg: '#fff' });
-  if (card.statuses.burn) statusChips.push({ label: `燃${card.statuses.burn}`, bg: '#c94c2e', fg: '#fff' });
-  if (card.statuses.freeze) statusChips.push({ label: `冻${card.statuses.freeze}`, bg: '#4682a3', fg: '#fff' });
-  if (card.statuses.strong) statusChips.push({ label: `壮+${card.statuses.strong}`, bg: '#c98a22', fg: '#fff' });
-  if (card.statuses.weak) statusChips.push({ label: `弱-${card.statuses.weak}`, bg: '#6e6560', fg: '#fff' });
-  if (card.statuses.stun) statusChips.push({ label: `晕${card.statuses.stun}`, bg: '#8a7335', fg: '#fff' });
-  if (card.keywords.includes('嘲讽')) statusChips.push({ label: '嘲讽', bg: '#4e5d6c', fg: '#fff7e6' });
-  if (card.keywords.includes('偷袭')) statusChips.push({ label: '偷袭', bg: '#9e7d21', fg: '#fff' });
-  if (card.keywords.includes('怒火')) statusChips.push({ label: '怒火', bg: '#a63329', fg: '#fff' });
+  const statusChips: { id: KeywordGlyphId; val?: number; bg: string }[] = [];
+  if (card.statuses.poison) statusChips.push({ id: '中毒', val: card.statuses.poison, bg: '#6d4c7d' });
+  if (card.statuses.burn) statusChips.push({ id: '燃烧', val: card.statuses.burn, bg: '#c94c2e' });
+  if (card.statuses.freeze) statusChips.push({ id: '冻结', val: card.statuses.freeze, bg: '#4682a3' });
+  if (card.statuses.strong) statusChips.push({ id: '强壮', val: card.statuses.strong, bg: '#c98a22' });
+  if (card.statuses.weak) statusChips.push({ id: '虚弱', val: card.statuses.weak, bg: '#6e6560' });
+  if (card.statuses.stun) statusChips.push({ id: '眩晕', val: card.statuses.stun, bg: '#8a7335' });
+  if (card.keywords.includes('嘲讽')) statusChips.push({ id: '嘲讽', bg: '#4e5d6c' });
+  if (card.keywords.includes('偷袭')) statusChips.push({ id: '偷袭', bg: '#9e7d21' });
+  if (card.keywords.includes('怒火')) statusChips.push({ id: '怒火', bg: '#a63329' });
+  if (card.keywords.includes('固定')) statusChips.push({ id: '固定', bg: '#5e554e' });
 
   const auraClass = isTargetable
     ? 'aura-target'
@@ -110,6 +112,9 @@ export const CardView: React.FC<CardViewProps> = ({
       : canAct
         ? 'aura-ready'
         : '';
+
+  const dialStatSize = isPreview ? 30 : isBoard ? 20 : 22;
+  const dialManaSize = isPreview ? 28 : isBoard ? 18 : 20;
 
   return (
     <div
@@ -144,7 +149,7 @@ export const CardView: React.FC<CardViewProps> = ({
             : `0 4px 10px rgba(24, 16, 12, 0.42), inset 0 0 0 1.5px rgba(255,250,238,0.8)`,
         }}
       >
-        {/* 顶栏：AT | NA-TP | LF */}
+        {/* 顶栏：AT(三进制攻击盘) | NA-TP(象形名印) | LF(三进制生命盘) */}
         <div
           style={{
             display: 'flex',
@@ -153,124 +158,70 @@ export const CardView: React.FC<CardViewProps> = ({
             padding: isPreview ? '5px 8px' : isBoard ? '1px 3px' : '2px 4px',
             background: theme.bgTint,
             borderBottom: `1.5px solid ${theme.border}`,
-            minHeight: isPreview ? 34 : isBoard ? 18 : 22,
+            minHeight: isPreview ? 36 : isBoard ? 22 : 25,
             gap: 2,
             flexShrink: 0,
           }}
         >
-          {/* AT 攻击力 */}
+          {/* AT：生物显示三进制红盘，事件显示卷轴象形 */}
           {card.type === '生物' ? (
-            <div
-              title="攻击力 (AT)"
-              style={{
-                minWidth: isPreview ? 28 : isBoard ? 16 : 18,
-                height: isPreview ? 28 : isBoard ? 16 : 18,
-                borderRadius: 5,
-                background: atkBuffed ? '#c97e24' : atkDebuffed ? '#6e6560' : '#b84a32',
-                color: '#fff9ed',
-                fontFamily: 'var(--font-serif)',
-                fontWeight: 900,
-                fontSize: isPreview ? 15 : isBoard ? 10 : 10.5,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '1.5px solid #2a211d',
-                flexShrink: 0,
-              }}
-            >
-              {effectiveAtk}
-            </div>
+            <TernaryDial
+              value={effectiveAtk}
+              size={dialStatSize}
+              bgFill={atkBuffed ? '#d98f29' : atkDebuffed ? '#6e6560' : '#b84a32'}
+              fill="#fff3cf"
+              outerFill="#f5cc6c"
+              emptyFill="rgba(42,33,29,0.28)"
+              stroke="#2a211d"
+              minRings={2}
+            />
           ) : (
             <div
               style={{
-                minWidth: isPreview ? 26 : 16,
-                height: isPreview ? 24 : 16,
-                borderRadius: 5,
+                width: dialStatSize,
+                height: dialStatSize,
+                borderRadius: 6,
                 background: theme.badgeBg,
-                color: theme.badgeText,
-                fontSize: isPreview ? 12 : 8.5,
-                fontWeight: 700,
+                border: '1.5px solid #2a211d',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '1px solid #2a211d',
                 flexShrink: 0,
               }}
             >
-              事
+              <UIGlyph id="event" size={isPreview ? 18 : 13} color={theme.badgeText} />
             </div>
           )}
 
-          {/* NA-TP 名称与类型 */}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              textAlign: 'center',
-              lineHeight: 1.05,
-              padding: '0 2px',
-            }}
-          >
-            <div
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontWeight: 700,
-                fontSize: isPreview ? 14 : isBoard ? 9.5 : isMini ? 9.5 : 10,
-                color: '#2a211d',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {card.name}
-            </div>
-            {!isBoard && (
-              <div
-                style={{
-                  fontSize: isPreview ? 10 : 7.5,
-                  color: '#6b5b4f',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {card.sheetCode}·{card.type}
-              </div>
-            )}
+          {/* NA-TP：象形卡名印记 */}
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <CardSigil templateId={card.templateId} size={isPreview ? 24 : isBoard ? 14 : 16} color="#2a211d" />
           </div>
 
-          {/* LF 生命值 */}
+          {/* LF：生物显示三进制绿盘，事件显示元素象形 */}
           {card.type === '生物' ? (
-            <div
-              title="生命值 (LF)"
-              style={{
-                minWidth: isPreview ? 28 : isBoard ? 16 : 18,
-                height: isPreview ? 28 : isBoard ? 16 : 18,
-                borderRadius: 5,
-                background: hpDamaged ? '#9c362c' : '#507a4d',
-                color: '#fff9ed',
-                fontFamily: 'var(--font-serif)',
-                fontWeight: 900,
-                fontSize: isPreview ? 15 : isBoard ? 10 : 10.5,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '1.5px solid #2a211d',
-                flexShrink: 0,
-              }}
-            >
-              {card.hp}
-            </div>
+            <TernaryDial
+              value={card.hp}
+              size={dialStatSize}
+              bgFill={hpDamaged ? '#9c362c' : '#4e7a4b'}
+              fill="#eef7e1"
+              outerFill="#b9e39d"
+              emptyFill="rgba(42,33,29,0.28)"
+              stroke="#2a211d"
+              minRings={2}
+            />
           ) : (
             <div
               style={{
-                fontSize: isPreview ? 14 : 10,
-                width: isPreview ? 24 : 15,
-                textAlign: 'center',
+                width: dialStatSize,
+                height: dialStatSize,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              {theme.symbol}
+              <ElementGlyph element={card.element} size={isPreview ? 22 : 16} color="#2a211d" />
             </div>
           )}
         </div>
@@ -279,7 +230,7 @@ export const CardView: React.FC<CardViewProps> = ({
         <div
           style={{
             position: 'relative',
-            flex: isBoard ? '1 1 auto' : isPreview ? '0 0 146px' : isMini ? '0 0 60px' : '0 0 66px',
+            flex: isBoard ? '1 1 auto' : isPreview ? '0 0 156px' : isMini ? '0 0 68px' : '0 0 74px',
             minHeight: 0,
             overflow: 'hidden',
             background: '#efe4cc',
@@ -289,7 +240,7 @@ export const CardView: React.FC<CardViewProps> = ({
           {card.art ? (
             <img
               src={card.art}
-              alt={card.name}
+              alt=""
               draggable={false}
               style={{
                 width: '100%',
@@ -303,7 +254,7 @@ export const CardView: React.FC<CardViewProps> = ({
             <EventIllustration templateId={card.templateId} element={card.element} />
           )}
 
-          {/* 代表“自己”的皇冠徽章 */}
+          {/* 代表“自己”的太阳王冠印记 */}
           {card.isSelf && (
             <div
               style={{
@@ -311,20 +262,17 @@ export const CardView: React.FC<CardViewProps> = ({
                 top: 3,
                 left: 3,
                 background: 'linear-gradient(135deg, #f5d36c, #c98e27)',
-                color: '#2a211d',
                 border: '1.5px solid #2a211d',
                 borderRadius: 6,
-                padding: isPreview ? '2px 6px' : '1px 4px',
-                fontSize: isPreview ? 11 : 8,
-                fontWeight: 800,
+                padding: isPreview ? 3 : 2,
                 boxShadow: '0 2px 4px rgba(0,0,0,0.35)',
               }}
             >
-              👑 代表
+              <KeywordGlyph id="代表" size={isPreview ? 18 : 12} color="#2a211d" />
             </div>
           )}
 
-          {/* 稀有度微标（传说/稀有） */}
+          {/* 稀有度星标（纯几何点，无文字） */}
           {(card.rarity === '传说' || card.rarity === '稀有') && !card.isSelf && (
             <div
               style={{
@@ -332,19 +280,29 @@ export const CardView: React.FC<CardViewProps> = ({
                 top: 3,
                 right: 3,
                 background: card.rarity === '传说' ? '#d9a441' : '#58789e',
-                color: '#fffaf0',
-                border: '1px solid #2a211d',
-                borderRadius: 5,
-                padding: '0 4px',
-                fontSize: isPreview ? 10 : 7.5,
-                fontWeight: 700,
+                border: '1.2px solid #2a211d',
+                borderRadius: 999,
+                padding: '2px 4px',
+                display: 'flex',
+                gap: 2,
               }}
             >
-              {card.rarity}
+              {Array.from({ length: card.rarity === '传说' ? 3 : 2 }).map((_, i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: isPreview ? 5 : 3.5,
+                    height: isPreview ? 5 : 3.5,
+                    borderRadius: '50%',
+                    background: '#fffaf0',
+                    display: 'block',
+                  }}
+                />
+              ))}
             </div>
           )}
 
-          {/* 场上状态标签贴片 */}
+          {/* 状态单符号贴片（符号 + 三进制层数） */}
           {statusChips.length > 0 && (
             <div
               style={{
@@ -362,62 +320,66 @@ export const CardView: React.FC<CardViewProps> = ({
                   key={idx}
                   style={{
                     background: st.bg,
-                    color: st.fg,
-                    fontSize: isPreview ? 10 : 8,
-                    fontWeight: 700,
-                    padding: isPreview ? '1px 5px' : '0 3px',
-                    borderRadius: 4,
-                    border: '1px solid rgba(42,33,29,0.75)',
-                    lineHeight: 1.3,
+                    padding: isPreview ? '2px 4px' : '1px 2px',
+                    borderRadius: 5,
+                    border: '1px solid #2a211d',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 2,
                   }}
                 >
-                  {st.label}
+                  <KeywordGlyph id={st.id} size={isPreview ? 14 : 10} color="#fffaf0" />
+                  {st.val !== undefined && (
+                    <TernaryDial
+                      value={st.val}
+                      size={isPreview ? 15 : 11}
+                      fill="#ffe89e"
+                      stroke="#fffaf0"
+                      emptyFill="rgba(255,255,255,0.18)"
+                      minRings={1}
+                    />
+                  )}
                 </span>
               ))}
             </div>
           )}
 
-          {/* 场上已行动覆盖提示 */}
+          {/* 已行动印章（纯沙漏符号） */}
           {isBoard && (card.hasAttacked || card.hasMoved) && card.owner === 'player' && (
             <div
               style={{
                 position: 'absolute',
                 top: 3,
                 right: 3,
-                background: 'rgba(42, 33, 29, 0.78)',
-                color: '#e8dcc4',
-                fontSize: 8,
-                padding: '1px 4px',
-                borderRadius: 4,
+                background: 'rgba(42, 33, 29, 0.82)',
+                borderRadius: 5,
+                padding: 2,
               }}
             >
-              {card.hasAttacked ? '已攻' : '已移'}
+              <UIGlyph id="end_turn" size={11} color="#e8dcc4" />
             </div>
           )}
         </div>
 
-        {/* 效果栏 EF（战场小卡仅显示精简提示，手牌和预览完整展示） */}
+        {/* 效果栏 EF：纯象形符号句 */}
         {!isBoard && (
           <div
             style={{
               flex: 1,
               minHeight: 0,
-              padding: isPreview ? '7px 9px' : '3px 5px',
+              padding: isPreview ? '8px 10px' : '3px 4px',
               background: '#fbf6e9',
-              fontSize: isPreview ? 12 : 8.5,
-              lineHeight: isPreview ? 1.45 : 1.25,
-              color: '#342923',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               overflow: 'hidden',
-              display: '-webkit-box',
-              WebkitLineClamp: isPreview ? 5 : 3,
-              WebkitBoxOrient: 'vertical',
             }}
           >
-            {card.effectText || (card.costEffectText ? `【费用】${card.costEffectText}` : '无特殊效果')}
+            <CardEffectSentence templateId={card.templateId} size={isPreview ? 22 : isMini ? 13 : 14} />
           </div>
         )}
 
-        {/* 底栏：MG | CS + 元素色底纹 */}
+        {/* 底栏：MG(三进制魔力盘) | CS(费用象形 + 元素象形) */}
         <div
           style={{
             display: 'flex',
@@ -428,48 +390,24 @@ export const CardView: React.FC<CardViewProps> = ({
             color: theme.badgeText,
             borderTop: `1.5px solid ${theme.border}`,
             gap: 3,
-            minHeight: isPreview ? 32 : isBoard ? 17 : 19,
+            minHeight: isPreview ? 34 : isBoard ? 20 : 23,
             flexShrink: 0,
           }}
         >
-          {/* MG 魔力值 */}
-          <div
-            title="魔力值 (MG)"
-            style={{
-              minWidth: isPreview ? 26 : isBoard ? 15 : 17,
-              height: isPreview ? 24 : isBoard ? 14 : 15,
-              borderRadius: 999,
-              background: '#2c3d55',
-              color: '#f7e7b4',
-              border: '1.5px solid #2a211d',
-              fontFamily: 'var(--font-serif)',
-              fontWeight: 800,
-              fontSize: isPreview ? 13 : isBoard ? 8.5 : 9,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            {card.mana}
-          </div>
+          <TernaryDial
+            value={card.mana}
+            size={dialManaSize}
+            bgFill="#2c3d55"
+            fill="#f7d674"
+            outerFill="#ffeaa3"
+            emptyFill="rgba(255,255,255,0.16)"
+            stroke="#1f1916"
+            minRings={card.mana >= 9 ? 3 : 2}
+          />
 
-          {/* CS 费用特性 / 元素标记 */}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              fontSize: isPreview ? 11 : 8,
-              fontWeight: 700,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              textAlign: 'right',
-            }}
-          >
-            {card.costEffectText && !isBoard
-              ? `${card.costEffectText.split('（')[0]} · ${theme.symbol}${card.element}`
-              : `${theme.symbol} ${card.element}`}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {!isBoard && <CardCostGlyphs keywords={card.keywords} size={isPreview ? 18 : 13} />}
+            <ElementGlyph element={card.element} size={isPreview ? 20 : isBoard ? 13 : 15} color={theme.badgeText} />
           </div>
         </div>
       </div>

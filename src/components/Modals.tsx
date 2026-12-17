@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import type { CardInstance, ElementType, GameState } from '../game/types';
 import { ALL_ELEMENTS, ELEMENT_COUNTERS, ELEMENT_THEMES } from '../game/elements';
-import { KEYWORD_GLOSSARY } from '../game/cards';
 import { getAllBoardCards, getPaymentCandidates } from '../game/engine';
 import { CardView } from './CardView';
+import { TernaryDial } from './TernaryDial';
+import { CardSigil, ElementGlyph, KeywordGlyph, UIGlyph } from './Glyphs';
+import type { KeywordGlyphId, UIGlyphId } from './Glyphs';
 import { sfx } from '../audio/sfx';
 
 const overlayStyle: React.CSSProperties = {
@@ -18,7 +20,7 @@ const overlayStyle: React.CSSProperties = {
   padding: 20,
 };
 
-/* ======================== 1. 开局固定顶部6张牌弹窗 ======================== */
+/* ======================== 1. 开局固定顶部6张牌弹窗（零文字） ======================== */
 export const PrepModal: React.FC<{
   deck: CardInstance[];
   onConfirm: (fixedUids: string[]) => void;
@@ -45,31 +47,32 @@ export const PrepModal: React.FC<{
           maxHeight: '88vh',
           display: 'flex',
           flexDirection: 'column',
-          padding: 20,
-          gap: 14,
+          padding: 18,
+          gap: 12,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 22 }}>
-              📖 对局准备 · 挑选起始牌序
-            </h2>
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ink-soft)' }}>
-              规则 1.3.3：你可以从牌组中选择并固定至多 <b>6 张牌</b>置于牌组顶部（将作为你的起始手牌），其余卡牌洗切后掷 D6 决定先手。
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <UIGlyph id="deck" size={26} color="#2a211d" />
+            <UIGlyph id="arrow_r" size={20} color="#594b42" />
+            <UIGlyph id="hand" size={26} color="#2a211d" />
+            <TernaryDial value={6} size={28} fill="#d9a441" stroke="#2a211d" minRings={2} />
           </div>
           <div
             style={{
               background: '#2a211d',
-              color: '#f5d98e',
-              padding: '6px 14px',
+              padding: '5px 14px',
               borderRadius: 999,
-              fontFamily: 'var(--font-serif)',
-              fontWeight: 700,
-              fontSize: 15,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
             }}
           >
-            已固定 {selected.length} / 6
+            <TernaryDial value={selected.length} size={26} fill="#f5d98e" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
+            <svg width="10" height="20" viewBox="0 0 10 20">
+              <line x1="8" y1="2" x2="2" y2="18" stroke="#f5d98e" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+            <TernaryDial value={6} size={26} fill="#9de394" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
           </div>
         </div>
 
@@ -91,32 +94,26 @@ export const PrepModal: React.FC<{
             const isSel = selected.includes(card.uid);
             return (
               <div key={card.uid} style={{ position: 'relative' }}>
-                <CardView
-                  card={card}
-                  size="mini"
-                  selected={isSel}
-                  onClick={() => toggle(card.uid)}
-                />
+                <CardView card={card} size="mini" selected={isSel} onClick={() => toggle(card.uid)} />
                 {isSel && (
                   <div
                     style={{
                       position: 'absolute',
-                      top: -7,
-                      right: -7,
-                      width: 22,
-                      height: 22,
-                      borderRadius: '50%',
+                      top: -8,
+                      right: -8,
                       background: '#d9a441',
-                      color: '#2a211d',
                       border: '2px solid #2a211d',
-                      fontWeight: 900,
-                      fontSize: 12,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
+                      borderRadius: '50%',
+                      padding: 2,
                     }}
                   >
-                    {selected.indexOf(card.uid) + 1}
+                    <TernaryDial
+                      value={selected.indexOf(card.uid) + 1}
+                      size={20}
+                      fill="#2a211d"
+                      stroke="#2a211d"
+                      minRings={2}
+                    />
                   </div>
                 )}
               </div>
@@ -127,23 +124,25 @@ export const PrepModal: React.FC<{
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
           <button
             className="btn-storybook"
-            style={{ padding: '9px 18px', fontSize: 14 }}
+            style={{ padding: '9px 18px', display: 'flex', alignItems: 'center', gap: 8 }}
             onClick={() => {
               sfx.playDice();
               onConfirm([]);
             }}
           >
-            🎲 随机洗牌开局
+            <UIGlyph id="dice" size={22} />
+            <UIGlyph id="play" size={18} />
           </button>
           <button
             className="btn-storybook btn-sage"
-            style={{ padding: '9px 22px', fontSize: 15 }}
+            style={{ padding: '9px 22px', display: 'flex', alignItems: 'center', gap: 8 }}
             onClick={() => {
               sfx.playDice();
               onConfirm(selected);
             }}
           >
-            ✨ 确认固定并掷骰开战 ({selected.length}/6)
+            <UIGlyph id="check" size={22} color="#fffaf0" />
+            <TernaryDial value={selected.length} size={22} fill="#fffaf0" stroke="#fffaf0" emptyFill="rgba(255,255,255,0.2)" minRings={2} />
           </button>
         </div>
       </div>
@@ -151,14 +150,13 @@ export const PrepModal: React.FC<{
   );
 };
 
-/* ======================== 2. 魔力费用支付抽屉 ======================== */
+/* ======================== 2. 魔力费用支付抽屉（零文字） ======================== */
 export const PaymentModal: React.FC<{
   state: GameState;
   cardToPlay: CardInstance;
-  title: string;
   onConfirm: (paymentUids: string[]) => void;
   onCancel: () => void;
-}> = ({ state, cardToPlay, title, onConfirm, onCancel }) => {
+}> = ({ state, cardToPlay, onConfirm, onCancel }) => {
   const candidates = getPaymentCandidates(state, 'player', cardToPlay);
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -181,38 +179,37 @@ export const PaymentModal: React.FC<{
           maxHeight: '86vh',
           display: 'flex',
           flexDirection: 'column',
-          padding: 20,
-          gap: 14,
+          padding: 18,
+          gap: 12,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 20 }}>
-              💎 {title} — 支付魔力费用
-            </h3>
-            <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--ink-soft)' }}>
-              规则 6.10：丢弃手牌（或使用战场/弃牌区的【献祭】牌）支付魔力值。
-              {cardToPlay.keywords.some((k) => k.startsWith('元素共鸣')) && (
-                <b style={{ color: '#b84a32' }}>
-                  {' '}
-                  ★ 触发【元素共鸣】：同为【{cardToPlay.element}】元素的费用牌额外 +1 魔力！
-                </b>
-              )}
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <UIGlyph id="mana" size={24} color="#2c3d55" />
+            <CardSigil templateId={cardToPlay.templateId} size={22} />
+            {cardToPlay.keywords.some((k) => k.startsWith('元素共鸣')) && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#f5dfcc', padding: '3px 8px', borderRadius: 999, border: '1.5px solid #2a211d' }}>
+                <KeywordGlyph id="元素共鸣" size={18} />
+                <ElementGlyph element={cardToPlay.element} size={16} />
+              </span>
+            )}
           </div>
           <div
             style={{
               background: enough ? '#4d7a47' : '#2c3d55',
-              color: '#fff8e7',
-              padding: '6px 14px',
+              padding: '5px 14px',
               borderRadius: 999,
-              fontFamily: 'var(--font-serif)',
-              fontWeight: 800,
-              fontSize: 15,
               border: '2px solid #2a211d',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
             }}
           >
-            魔力 {paidMana} / {cardToPlay.mana}
+            <TernaryDial value={paidMana} size={26} fill="#f7d674" stroke="#fff8e7" emptyFill="rgba(255,255,255,0.18)" minRings={cardToPlay.mana >= 9 ? 3 : 2} />
+            <svg width="10" height="20" viewBox="0 0 10 20">
+              <line x1="8" y1="2" x2="2" y2="18" stroke="#fff8e7" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+            <TernaryDial value={cardToPlay.mana} size={26} fill="#a8e69d" stroke="#fff8e7" emptyFill="rgba(255,255,255,0.18)" minRings={cardToPlay.mana >= 9 ? 3 : 2} />
           </div>
         </div>
 
@@ -221,14 +218,20 @@ export const PaymentModal: React.FC<{
             style={{
               background: '#f5d4cc',
               border: '2px solid #b83b24',
-              color: '#7a1f10',
               borderRadius: 8,
               padding: '6px 12px',
-              fontSize: 13,
-              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
             }}
           >
-            ⚠ 警告：你选中了代表“自己”的卡牌【绒角守卫】作为费用！一旦弃置进入弃牌区将直接判负！
+            <UIGlyph id="warning" size={22} color="#b83b24" />
+            <KeywordGlyph id="代表" size={22} color="#b83b24" />
+            <UIGlyph id="arrow_r" size={18} color="#b83b24" />
+            <UIGlyph id="discard" size={22} color="#b83b24" />
+            <UIGlyph id="arrow_r" size={18} color="#b83b24" />
+            <UIGlyph id="leaf_fall" size={22} color="#b83b24" />
           </div>
         )}
 
@@ -246,50 +249,43 @@ export const PaymentModal: React.FC<{
             justifyContent: 'center',
           }}
         >
-          {candidates.length === 0 ? (
-            <div style={{ padding: 24, color: 'var(--ink-soft)' }}>没有可用于支付费用的卡牌。</div>
-          ) : (
-            candidates.map((item) => {
-              const isSel = selected.includes(item.card.uid);
-              return (
-                <div key={item.card.uid} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                  <CardView
-                    card={item.card}
-                    size="mini"
-                    selected={isSel}
-                    onClick={() => toggle(item.card.uid)}
-                  />
-                  <div
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      background: isSel ? '#d9a441' : '#e4d6ba',
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                      border: '1.5px solid #2a211d',
-                    }}
-                  >
-                    +{item.manaValue} 魔力
-                    {item.bonusFromResonance > 0 ? ' (共鸣!)' : ''}
-                    {item.zone === 'board' ? ' · 战场献祭' : item.zone === 'discard' ? ' · 墓地费用' : ''}
-                  </div>
+          {candidates.map((item) => {
+            const isSel = selected.includes(item.card.uid);
+            return (
+              <div key={item.card.uid} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+                <CardView card={item.card} size="mini" selected={isSel} onClick={() => toggle(item.card.uid)} />
+                <div
+                  style={{
+                    background: isSel ? '#d9a441' : '#e4d6ba',
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    border: '1.5px solid #2a211d',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <TernaryDial value={item.manaValue} size={18} fill="#2c3d55" stroke="#2a211d" signed="plus" minRings={2} />
+                  {item.bonusFromResonance > 0 && <KeywordGlyph id="元素共鸣" size={14} />}
+                  {item.zone === 'board' && <KeywordGlyph id="献祭" size={14} />}
+                  {item.zone === 'discard' && <UIGlyph id="discard" size={14} />}
                 </div>
-              );
-            })
-          )}
+              </div>
+            );
+          })}
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-          <button className="btn-storybook" style={{ padding: '8px 16px' }} onClick={onCancel}>
-            取消
+          <button className="btn-storybook" style={{ padding: '8px 18px' }} onClick={onCancel}>
+            <UIGlyph id="cancel" size={20} />
           </button>
           <button
             className="btn-storybook btn-sage"
-            style={{ padding: '8px 20px' }}
+            style={{ padding: '8px 22px' }}
             disabled={!enough}
             onClick={() => onConfirm(selected)}
           >
-            确认支付并发动
+            <UIGlyph id="check" size={22} color="#fffaf0" />
           </button>
         </div>
       </div>
@@ -297,7 +293,7 @@ export const PaymentModal: React.FC<{
   );
 };
 
-/* ======================== 3. LIFO 响应窗口（事件3·水镜援护） ======================== */
+/* ======================== 3. LIFO 响应窗口（事件3·零文字） ======================== */
 export const ReactionModal: React.FC<{
   state: GameState;
   onPass: () => void;
@@ -330,82 +326,77 @@ export const ReactionModal: React.FC<{
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 21, color: '#1f4966' }}>
-            🌊 LIFO 堆叠响应窗口 · 水镜援护（事件3）
-          </h3>
-          <span style={{ fontSize: 12, fontWeight: 700, background: '#d4e6f1', padding: '4px 10px', borderRadius: 999, border: '1.5px solid #2a211d' }}>
-            后进先出结算
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <KeywordGlyph id="响应" size={26} color="#1f4966" />
+            <UIGlyph id="stack" size={24} color="#1f4966" />
+            <UIGlyph id="arrow_r" size={18} />
+            <UIGlyph id="target" size={22} />
+            <KeywordGlyph id="强壮" size={22} color="#c98a22" />
+            <TernaryDial value={1} size={22} fill="#c98a22" minRings={1} />
+          </div>
+          <TernaryDial value={paidMana} size={26} fill={paidMana >= 1 ? '#4d7a47' : '#2c3d55'} minRings={1} />
         </div>
 
-        <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink)' }}>
-          敌方正在发起攻击！你可以将手牌中的<b>【水镜援护 · 事件3】</b>压入堆叠顶端：支付 1 点魔力，将敌方的攻击目标改向你场上的任意 1 张生物，并使其获得<b>【强壮1】</b>。
-        </p>
-
-        <div>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>① 选择新的承受攻击目标（己方战场生物）：</div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {myCreatures.map((c) => (
-              <CardView
-                key={c.uid}
-                card={c}
-                size="mini"
-                selected={newTargetUid === c.uid}
-                onClick={() => {
-                  sfx.playClick();
-                  setNewTargetUid(c.uid);
-                }}
-              />
-            ))}
-          </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+          {myCreatures.map((c) => (
+            <CardView
+              key={c.uid}
+              card={c}
+              size="mini"
+              selected={newTargetUid === c.uid}
+              onClick={() => {
+                sfx.playClick();
+                setNewTargetUid(c.uid);
+              }}
+            />
+          ))}
         </div>
 
         {evt3 && (
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-              ② 支付 1 点魔力（已选 {paidMana} / 1）：
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {candidates.map((item) => {
-                const isSel = payUids.includes(item.card.uid);
-                return (
-                  <button
-                    key={item.card.uid}
-                    className="btn-storybook"
-                    style={{
-                      padding: '6px 10px',
-                      fontSize: 12,
-                      background: isSel ? '#d9a441' : undefined,
-                    }}
-                    onClick={() => {
-                      sfx.playClick();
-                      setPayUids((prev) =>
-                        prev.includes(item.card.uid)
-                          ? prev.filter((x) => x !== item.card.uid)
-                          : [...prev, item.card.uid]
-                      );
-                    }}
-                  >
-                    {item.card.name} (+{item.manaValue}魔力)
-                  </button>
-                );
-              })}
-            </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            {candidates.map((item) => {
+              const isSel = payUids.includes(item.card.uid);
+              return (
+                <button
+                  key={item.card.uid}
+                  className="btn-storybook"
+                  style={{
+                    padding: '6px 10px',
+                    background: isSel ? '#d9a441' : undefined,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                  onClick={() => {
+                    sfx.playClick();
+                    setPayUids((prev) =>
+                      prev.includes(item.card.uid)
+                        ? prev.filter((x) => x !== item.card.uid)
+                        : [...prev, item.card.uid]
+                    );
+                  }}
+                >
+                  <CardSigil templateId={item.card.templateId} size={16} />
+                  <TernaryDial value={item.manaValue} size={18} fill="#2c3d55" signed="plus" minRings={2} />
+                </button>
+              );
+            })}
           </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-          <button className="btn-storybook" style={{ padding: '8px 16px' }} onClick={onPass}>
-            放弃响应（按原目标结算）
+          <button className="btn-storybook" style={{ padding: '8px 18px' }} onClick={onPass}>
+            <UIGlyph id="cancel" size={20} />
           </button>
           {evt3 && (
             <button
               className="btn-storybook btn-sage"
-              style={{ padding: '8px 20px' }}
+              style={{ padding: '8px 22px', display: 'flex', alignItems: 'center', gap: 6 }}
               disabled={!newTargetUid || paidMana < 1}
               onClick={() => onCounter(evt3.uid, payUids, newTargetUid)}
             >
-              🌊 压入堆叠 · 发动水镜援护！
+              <KeywordGlyph id="响应" size={20} color="#fffaf0" />
+              <UIGlyph id="check" size={20} color="#fffaf0" />
             </button>
           )}
         </div>
@@ -414,7 +405,7 @@ export const ReactionModal: React.FC<{
   );
 };
 
-/* ======================== 4. 事件4：清泉窥命（双方牌堆顶3张排序） ======================== */
+/* ======================== 4. 事件4：清泉窥命（零文字） ======================== */
 export const ScryModal: React.FC<{
   playerTop: CardInstance[];
   enemyTop: CardInstance[];
@@ -433,53 +424,45 @@ export const ScryModal: React.FC<{
     setList(copy);
   };
 
+  const renderRow = (list: CardInstance[], setList: React.Dispatch<React.SetStateAction<CardInstance[]>>, icon: UIGlyphId) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <UIGlyph id={icon} size={26} />
+      {list.map((c, i) => (
+        <div key={c.uid} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+          <CardView card={c} size="mini" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <button className="btn-storybook" style={{ padding: '3px 7px' }} disabled={i === 0} onClick={() => move(list, setList, i, -1)}>
+              <svg width="10" height="10" viewBox="0 0 12 12"><polygon points="9,1 2,6 9,11" fill="#2a211d" /></svg>
+            </button>
+            <TernaryDial value={i + 1} size={18} fill="#d9a441" minRings={1} />
+            <button className="btn-storybook" style={{ padding: '3px 7px' }} disabled={i === list.length - 1} onClick={() => move(list, setList, i, 1)}>
+              <svg width="10" height="10" viewBox="0 0 12 12"><polygon points="3,1 10,6 3,11" fill="#2a211d" /></svg>
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div style={overlayStyle}>
-      <div className="parchment-panel" style={{ width: 'min(760px, 94vw)', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 20 }}>
-          🔮 清泉窥命 · 调整双方牌组顶 3 张顺序（左为牌组最顶）
-        </h3>
-
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>你的牌组顶 3 张：</div>
-          <div style={{ display: 'flex', gap: 12 }}>
-            {pList.map((c, i) => (
-              <div key={c.uid} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                <CardView card={c} size="mini" />
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <button className="btn-storybook" style={{ padding: '2px 7px', fontSize: 11 }} disabled={i === 0} onClick={() => move(pList, setPList, i, -1)}>◀</button>
-                  <span style={{ fontSize: 11, fontWeight: 700 }}>顶#{i + 1}</span>
-                  <button className="btn-storybook" style={{ padding: '2px 7px', fontSize: 11 }} disabled={i === pList.length - 1} onClick={() => move(pList, setPList, i, 1)}>▶</button>
-                </div>
-              </div>
-            ))}
-          </div>
+      <div className="parchment-panel" style={{ width: 'min(760px, 94vw)', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <UIGlyph id="eye" size={24} />
+          <UIGlyph id="deck" size={24} />
+          <TernaryDial value={3} size={24} fill="#4a7b9d" minRings={2} />
+          <UIGlyph id="swap" size={22} />
         </div>
-
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>对手的牌组顶 3 张：</div>
-          <div style={{ display: 'flex', gap: 12 }}>
-            {eList.map((c, i) => (
-              <div key={c.uid} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                <CardView card={c} size="mini" />
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <button className="btn-storybook" style={{ padding: '2px 7px', fontSize: 11 }} disabled={i === 0} onClick={() => move(eList, setEList, i, -1)}>◀</button>
-                  <span style={{ fontSize: 11, fontWeight: 700 }}>顶#{i + 1}</span>
-                  <button className="btn-storybook" style={{ padding: '2px 7px', fontSize: 11 }} disabled={i === eList.length - 1} onClick={() => move(eList, setEList, i, 1)}>▶</button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
+        {renderRow(pList, setPList, 'turn_sun')}
+        {renderRow(eList, setEList, 'turn_moon')}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-          <button className="btn-storybook" style={{ padding: '7px 16px' }} onClick={onCancel}>取消</button>
+          <button className="btn-storybook" style={{ padding: '7px 16px' }} onClick={onCancel}><UIGlyph id="cancel" size={20} /></button>
           <button
             className="btn-storybook btn-sage"
-            style={{ padding: '7px 18px' }}
+            style={{ padding: '7px 20px' }}
             onClick={() => onConfirm(pList.map((c) => c.uid), eList.map((c) => c.uid))}
           >
-            确认放回牌组顶
+            <UIGlyph id="check" size={20} color="#fffaf0" />
           </button>
         </div>
       </div>
@@ -487,7 +470,7 @@ export const ScryModal: React.FC<{
   );
 };
 
-/* ======================== 5. 事件8：行囊置换（手牌 ↔ 保留区） ======================== */
+/* ======================== 5. 事件8：行囊置换（零文字） ======================== */
 export const SwapReserveModal: React.FC<{
   hand: CardInstance[];
   reserve: CardInstance[];
@@ -497,60 +480,56 @@ export const SwapReserveModal: React.FC<{
 }> = ({ hand, reserve, excludeUid, onConfirm, onCancel }) => {
   const [selH, setSelH] = useState<string[]>([]);
   const [selR, setSelR] = useState<string[]>([]);
-
   const validHand = hand.filter((c) => c.uid !== excludeUid);
   const canConfirm = selH.length > 0 && selH.length === selR.length;
 
   return (
     <div style={overlayStyle}>
       <div className="parchment-panel" style={{ width: 'min(820px, 94vw)', maxHeight: '86vh', overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 20 }}>
-          🎒 行囊置换 · 选择等量的手牌与保留区卡牌交换
-        </h3>
-        <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>
-          当前已选：手牌 <b>{selH.length}</b> 张 ↔ 保留区 <b>{selR.length}</b> 张
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <UIGlyph id="hand" size={24} />
+          <TernaryDial value={selH.length} size={24} fill="#d9a441" minRings={2} />
+          <UIGlyph id="swap" size={24} />
+          <UIGlyph id="reserve" size={24} />
+          <TernaryDial value={selR.length} size={24} fill="#5e8a58" minRings={2} />
         </div>
 
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>你的手牌：</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {validHand.map((c) => (
-              <CardView
-                key={c.uid}
-                card={c}
-                size="mini"
-                selected={selH.includes(c.uid)}
-                onClick={() => {
-                  sfx.playClick();
-                  setSelH((p) => (p.includes(c.uid) ? p.filter((x) => x !== c.uid) : [...p, c.uid]));
-                }}
-              />
-            ))}
-          </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <UIGlyph id="hand" size={22} />
+          {validHand.map((c) => (
+            <CardView
+              key={c.uid}
+              card={c}
+              size="mini"
+              selected={selH.includes(c.uid)}
+              onClick={() => {
+                sfx.playClick();
+                setSelH((p) => (p.includes(c.uid) ? p.filter((x) => x !== c.uid) : [...p, c.uid]));
+              }}
+            />
+          ))}
         </div>
 
-        <div>
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>保留区（EX）：</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {reserve.map((c) => (
-              <CardView
-                key={c.uid}
-                card={c}
-                size="mini"
-                selected={selR.includes(c.uid)}
-                onClick={() => {
-                  sfx.playClick();
-                  setSelR((p) => (p.includes(c.uid) ? p.filter((x) => x !== c.uid) : [...p, c.uid]));
-                }}
-              />
-            ))}
-          </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <UIGlyph id="reserve" size={22} />
+          {reserve.map((c) => (
+            <CardView
+              key={c.uid}
+              card={c}
+              size="mini"
+              selected={selR.includes(c.uid)}
+              onClick={() => {
+                sfx.playClick();
+                setSelR((p) => (p.includes(c.uid) ? p.filter((x) => x !== c.uid) : [...p, c.uid]));
+              }}
+            />
+          ))}
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-          <button className="btn-storybook" style={{ padding: '7px 16px' }} onClick={onCancel}>取消</button>
-          <button className="btn-storybook btn-sage" style={{ padding: '7px 18px' }} disabled={!canConfirm} onClick={() => onConfirm(selH, selR)}>
-            确认交换 ({selH.length} 张)
+          <button className="btn-storybook" style={{ padding: '7px 16px' }} onClick={onCancel}><UIGlyph id="cancel" size={20} /></button>
+          <button className="btn-storybook btn-sage" style={{ padding: '7px 20px' }} disabled={!canConfirm} onClick={() => onConfirm(selH, selR)}>
+            <UIGlyph id="check" size={20} color="#fffaf0" />
           </button>
         </div>
       </div>
@@ -558,7 +537,7 @@ export const SwapReserveModal: React.FC<{
   );
 };
 
-/* ======================== 6. 事件9：五色回响（选择1种元素） ======================== */
+/* ======================== 6. 事件9：五色回响（零文字） ======================== */
 export const ElementPickModal: React.FC<{
   discard: CardInstance[];
   onConfirm: (el: ElementType) => void;
@@ -570,13 +549,12 @@ export const ElementPickModal: React.FC<{
   return (
     <div style={overlayStyle}>
       <div className="parchment-panel" style={{ width: 'min(520px, 92vw)', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 20 }}>
-          🌈 五色回响 · 选择 1 种元素
-        </h3>
-        <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-soft)' }}>
-          本回合内，弃牌区中所有该元素的卡牌都可直接作为魔力费用！
-        </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <UIGlyph id="discard" size={24} />
+          <UIGlyph id="arrow_r" size={20} />
+          <UIGlyph id="mana" size={24} />
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {Array.from(counts.entries()).map(([el, cnt]) => {
             const theme = ELEMENT_THEMES[el];
             return (
@@ -586,38 +564,60 @@ export const ElementPickModal: React.FC<{
                 style={{
                   padding: '8px 14px',
                   background: theme.badgeBg,
-                  color: theme.badgeText,
                   borderColor: theme.border,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
                 }}
                 onClick={() => onConfirm(el)}
               >
-                {theme.symbol} {el}（弃牌区 {cnt} 张）
+                <ElementGlyph element={el} size={22} color={theme.badgeText} />
+                <TernaryDial value={cnt} size={20} fill={theme.border} minRings={2} />
               </button>
             );
           })}
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button className="btn-storybook" style={{ padding: '6px 14px' }} onClick={onCancel}>取消</button>
+          <button className="btn-storybook" style={{ padding: '6px 14px' }} onClick={onCancel}><UIGlyph id="cancel" size={18} /></button>
         </div>
       </div>
     </div>
   );
 };
 
-/* ======================== 7. 元素克制表 & 关键词速查手册 ======================== */
+/* ======================== 7. 零文字罗塞塔图鉴（克制表 + 三进制圆环对照 + 象形词典） ======================== */
+const KEYWORD_FORMULAS: { id: KeywordGlyphId; diagram: React.ReactNode }[] = [
+  { id: '嘲讽', diagram: <><KeywordGlyph id="前线" size={18} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="target" size={18} /></> },
+  { id: '偷袭', diagram: <><UIGlyph id="board" size={18} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="sword" size={18} /></> },
+  { id: '献祭', diagram: <><UIGlyph id="board" size={16} /><UIGlyph id="discard" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="mana" size={16} /><UIGlyph id="exile" size={16} /></> },
+  { id: '满溢', diagram: <><UIGlyph id="mana" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="deck" size={16} /><TernaryDial value={1} size={18} fill="#d9a441" signed="plus" minRings={1} /></> },
+  { id: '凋零', diagram: <><UIGlyph id="mana" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="deck" size={16} /><TernaryDial value={1} size={18} fill="#705782" signed="minus" minRings={1} /></> },
+  { id: '主役', diagram: <><UIGlyph id="cancel" size={16} color="#b83b24" /><UIGlyph id="mana" size={16} /></> },
+  { id: '备品', diagram: <><UIGlyph id="cancel" size={16} color="#b83b24" /><UIGlyph id="summon" size={16} /></> },
+  { id: '元素共鸣', diagram: <><ElementGlyph element="火" size={16} /><ElementGlyph element="火" size={16} /><UIGlyph id="arrow_r" size={14} /><TernaryDial value={1} size={18} fill="#d96b43" signed="plus" minRings={1} /></> },
+  { id: '引唤', diagram: <><UIGlyph id="summon" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="deck" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="hand" size={16} /></> },
+  { id: '中毒', diagram: <><UIGlyph id="sword" size={16} /><UIGlyph id="move" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="heart" size={16} color="#c94c2e" /><TernaryDial value={1} size={16} fill="#7c4f94" signed="minus" minRings={1} /></> },
+  { id: '燃烧', diagram: <><UIGlyph id="end_turn" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="heart" size={16} color="#c94c2e" /><TernaryDial value={1} size={16} fill="#c94c2e" signed="minus" minRings={1} /></> },
+  { id: '冻结', diagram: <><UIGlyph id="cancel" size={16} color="#4682a3" /><UIGlyph id="sword" size={16} /><UIGlyph id="move" size={16} /></> },
+  { id: '强壮', diagram: <><UIGlyph id="sword" size={16} /><TernaryDial value={1} size={18} fill="#c98a22" signed="plus" minRings={1} /></> },
+  { id: '虚弱', diagram: <><UIGlyph id="sword" size={16} /><TernaryDial value={1} size={18} fill="#6e6560" signed="minus" minRings={1} /></> },
+  { id: '代表', diagram: <><UIGlyph id="discard" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="leaf_fall" size={16} color="#b83b24" /></> },
+  { id: '响应', diagram: <><UIGlyph id="stack" size={16} /><UIGlyph id="arrow_r" size={14} /><UIGlyph id="sword" size={16} /></> },
+];
+
 export const RulesCompendiumModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [tab, setTab] = useState<'elements' | 'keywords' | 'rules'>('elements');
+  const [tab, setTab] = useState<'elements' | 'ternary' | 'keywords'>('elements');
 
   return (
     <div style={overlayStyle} onClick={onClose}>
       <div
         className="parchment-panel"
         style={{
-          width: 'min(880px, 95vw)',
+          width: 'min(860px, 95vw)',
           maxHeight: '88vh',
           display: 'flex',
           flexDirection: 'column',
-          padding: 20,
+          padding: 18,
           gap: 14,
         }}
         onClick={(e) => e.stopPropagation()}
@@ -626,125 +626,169 @@ export const RulesCompendiumModal: React.FC<{ onClose: () => void }> = ({ onClos
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               className={`btn-storybook ${tab === 'elements' ? 'btn-terracotta' : ''}`}
-              style={{ padding: '6px 14px', fontSize: 13 }}
+              style={{ padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
               onClick={() => setTab('elements')}
             >
-              🔥 元素克制表
+              <ElementGlyph element="火" size={18} color={tab === 'elements' ? '#fffaf0' : '#2a211d'} />
+              <UIGlyph id="sword" size={16} />
+            </button>
+            <button
+              className={`btn-storybook ${tab === 'ternary' ? 'btn-terracotta' : ''}`}
+              style={{ padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
+              onClick={() => setTab('ternary')}
+            >
+              <TernaryDial
+                value={5}
+                size={22}
+                fill={tab === 'ternary' ? '#ffe89e' : '#d9a441'}
+                stroke={tab === 'ternary' ? '#fffaf0' : '#2a211d'}
+                minRings={2}
+              />
             </button>
             <button
               className={`btn-storybook ${tab === 'keywords' ? 'btn-terracotta' : ''}`}
-              style={{ padding: '6px 14px', fontSize: 13 }}
+              style={{ padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
               onClick={() => setTab('keywords')}
             >
-              📜 关键词图鉴
-            </button>
-            <button
-              className={`btn-storybook ${tab === 'rules' ? 'btn-terracotta' : ''}`}
-              style={{ padding: '6px 14px', fontSize: 13 }}
-              onClick={() => setTab('rules')}
-            >
-              📖 核心规则
+              <KeywordGlyph id="嘲讽" size={18} color={tab === 'keywords' ? '#fffaf0' : '#2a211d'} />
+              <UIGlyph id="codex" size={16} />
             </button>
           </div>
-          <button className="btn-storybook" style={{ padding: '5px 12px', fontSize: 13 }} onClick={onClose}>
-            关闭 ✕
+          <button className="btn-storybook" style={{ padding: '6px 12px' }} onClick={onClose}>
+            <UIGlyph id="cancel" size={18} />
           </button>
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto' }}>
+          {/* 10×10 纯象形元素克制矩阵 */}
           {tab === 'elements' && (
-            <div>
-              <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--ink-soft)' }}>
-                <b>行 = 攻击方，列 = 防守方</b>。标记 <b>×2</b> 表示攻击方克制防守方（攻击力翻倍）；若防守方克制攻击方，则攻击力记为 <b>0</b>！
-              </p>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, textAlign: 'center' }}>
-                <thead>
-                  <tr>
-                    <th style={{ border: '1.5px solid #2a211d', padding: 6, background: '#dfd2b8' }}>攻 \ 守</th>
-                    {ALL_ELEMENTS.map((el) => (
-                      <th
-                        key={el}
-                        style={{
-                          border: '1.5px solid #2a211d',
-                          padding: 6,
-                          background: ELEMENT_THEMES[el].badgeBg,
-                          color: ELEMENT_THEMES[el].badgeText,
-                        }}
-                      >
-                        {ELEMENT_THEMES[el].symbol}
-                        {el}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {ALL_ELEMENTS.map((atk) => (
-                    <tr key={atk}>
-                      <td
-                        style={{
-                          border: '1.5px solid #2a211d',
-                          padding: 6,
-                          fontWeight: 700,
-                          background: ELEMENT_THEMES[atk].badgeBg,
-                          color: ELEMENT_THEMES[atk].badgeText,
-                        }}
-                      >
-                        {ELEMENT_THEMES[atk].symbol} {atk}
-                      </td>
-                      {ALL_ELEMENTS.map((def) => {
-                        const strong = ELEMENT_COUNTERS[atk].includes(def);
-                        const weak = ELEMENT_COUNTERS[def].includes(atk);
-                        return (
-                          <td
-                            key={def}
-                            style={{
-                              border: '1px solid #8e8477',
-                              padding: 5,
-                              background: strong ? '#f5d482' : weak ? '#ded7cc' : '#faf5e8',
-                              fontWeight: strong ? 900 : 500,
-                              color: strong ? '#9e2b16' : weak ? '#7a7269' : '#bbb',
-                            }}
-                          >
-                            {strong ? '×2' : weak ? '0' : '·'}
-                          </td>
-                        );
-                      })}
-                    </tr>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={{ border: '1.5px solid #2a211d', padding: 6, background: '#dfd2b8' }}>
+                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                      <UIGlyph id="sword" size={18} />
+                    </div>
+                  </th>
+                  {ALL_ELEMENTS.map((el) => (
+                    <th key={el} style={{ border: '1.5px solid #2a211d', padding: 6, background: ELEMENT_THEMES[el].badgeBg }}>
+                      <div style={{ display: 'flex', justifyContent: 'center' }}>
+                        <ElementGlyph element={el} size={20} color={ELEMENT_THEMES[el].badgeText} />
+                      </div>
+                    </th>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </tr>
+              </thead>
+              <tbody>
+                {ALL_ELEMENTS.map((atk) => (
+                  <tr key={atk}>
+                    <td style={{ border: '1.5px solid #2a211d', padding: 6, background: ELEMENT_THEMES[atk].badgeBg }}>
+                      <div style={{ display: 'flex', justifyContent: 'center' }}>
+                        <ElementGlyph element={atk} size={20} color={ELEMENT_THEMES[atk].badgeText} />
+                      </div>
+                    </td>
+                    {ALL_ELEMENTS.map((def) => {
+                      const strong = ELEMENT_COUNTERS[atk].includes(def);
+                      const weak = ELEMENT_COUNTERS[def].includes(atk);
+                      return (
+                        <td
+                          key={def}
+                          style={{
+                            border: '1px solid #8e8477',
+                            padding: 5,
+                            background: strong ? '#f5d482' : weak ? '#ded7cc' : '#faf5e8',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                            {strong ? (
+                              <TernaryDial value={2} size={20} fill="#b83b24" stroke="#2a211d" signed="times" minRings={1} />
+                            ) : weak ? (
+                              <TernaryDial value={0} size={18} fill="#7a7269" stroke="#7a7269" minRings={1} />
+                            ) : (
+                              <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#c9bfa8', display: 'block' }} />
+                            )}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
 
-          {tab === 'keywords' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 10 }}>
-              {KEYWORD_GLOSSARY.map((k) => (
+          {/* 三进制圆环与扇形罗塞塔破译表（点阵 = 三进制圆环） */}
+          {tab === 'ternary' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, padding: 6 }}>
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 18].map((n) => (
                 <div
-                  key={k.term}
+                  key={n}
                   style={{
                     background: '#faf4e6',
-                    border: '1.5px solid #8c7b6b',
-                    borderRadius: 8,
-                    padding: '8px 10px',
+                    border: '2px solid #8c7b6b',
+                    borderRadius: 10,
+                    padding: '10px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
                   }}
                 >
-                  <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 14, color: '#9e3b24' }}>
-                    【{k.term}】
+                  <TernaryDial
+                    value={n}
+                    size={42}
+                    fill="#d96b43"
+                    outerFill="#d9a441"
+                    stroke="#2a211d"
+                    minRings={n >= 9 ? 3 : 2}
+                  />
+                  {/* 纯点阵数量演示，无阿拉伯数字 */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, maxWidth: 66, justifyContent: 'flex-end' }}>
+                    {n === 0 ? (
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', border: '2px solid #8e8477', display: 'block' }} />
+                    ) : (
+                      Array.from({ length: n }).map((_, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            width: 7,
+                            height: 7,
+                            borderRadius: '50%',
+                            background: i < 9 ? '#2a211d' : '#c4573b',
+                            display: 'block',
+                          }}
+                        />
+                      ))
+                    )}
                   </div>
-                  <div style={{ fontSize: 12.5, marginTop: 3, lineHeight: 1.45 }}>{k.desc}</div>
                 </div>
               ))}
             </div>
           )}
 
-          {tab === 'rules' && (
-            <div style={{ fontSize: 13.5, lineHeight: 1.75, padding: '0 6px' }}>
-              <p><b>1. 胜负条件：</b>任一方的“代表自己”卡牌（👑标志）进入弃牌区/除外区，或在抽牌阶段牌组不足 3 张时，立即判负！</p>
-              <p><b>2. 回合流程：</b>抽牌阶段（抽3张）→ 主要阶段（使用事件、攻击、移动、逃跑）→ 征召阶段（弃手牌支付魔力，将生物置入战场）→ 结束阶段。</p>
-              <p><b>3. 5×3 战棋前线：</b>己方最靠近对手且存在生物的一排为“前线”。放置新生物必须与己方已有生物上下左右相邻（空场可任选格）。</p>
-              <p><b>4. 攻击与移动：</b>普通攻击只能以对方前线生物为目标（若有嘲讽则必打嘲讽）；对方空场时可发动<b>直接攻击</b>，令对方从牌组顶弃置等同攻击力张数的牌！同一生物每回合攻击与移动二选一，前线生物不能向前移动。</p>
-              <p><b>5. 费用支付：</b>使用卡牌需丢弃魔力总和 ≥ 费用的手牌（或使用战场/弃牌区的【献祭】牌）。注意切勿误弃自己的代表牌！</p>
-              <p><b>6. LIFO 堆叠：</b>所有行动与效果遵循后进先出，对方攻击时若你持有《水镜援护·事件3》将自动触发响应窗口。</p>
+          {/* 象形关键词图解词典 */}
+          {tab === 'keywords' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10, padding: 4 }}>
+              {KEYWORD_FORMULAS.map((item) => (
+                <div
+                  key={item.id}
+                  style={{
+                    background: '#faf4e6',
+                    border: '1.5px solid #8c7b6b',
+                    borderRadius: 10,
+                    padding: '10px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ background: '#e7dac0', padding: 6, borderRadius: 8, border: '1.5px solid #2a211d' }}>
+                    <KeywordGlyph id={item.id} size={24} />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>{item.diagram}</div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -753,12 +797,12 @@ export const RulesCompendiumModal: React.FC<{ onClose: () => void }> = ({ onClos
   );
 };
 
-/* ======================== 8. 区域检视弹窗（弃牌区/保留区/除外区） ======================== */
+/* ======================== 8. 区域检视弹窗（零文字） ======================== */
 export const ZoneInspectModal: React.FC<{
-  title: string;
+  icon: UIGlyphId;
   cards: CardInstance[];
   onClose: () => void;
-}> = ({ title, cards, onClose }) => (
+}> = ({ icon, cards, onClose }) => (
   <div style={overlayStyle} onClick={onClose}>
     <div
       className="parchment-panel"
@@ -766,16 +810,19 @@ export const ZoneInspectModal: React.FC<{
       onClick={(e) => e.stopPropagation()}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 19 }}>
-          {title}（共 {cards.length} 张）
-        </h3>
-        <button className="btn-storybook" style={{ padding: '4px 12px', fontSize: 13 }} onClick={onClose}>
-          关闭 ✕
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <UIGlyph id={icon} size={24} />
+          <TernaryDial value={cards.length} size={26} fill="#d9a441" minRings={2} />
+        </div>
+        <button className="btn-storybook" style={{ padding: '5px 12px' }} onClick={onClose}>
+          <UIGlyph id="cancel" size={18} />
         </button>
       </div>
-      <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', padding: 6 }}>
+      <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center', padding: 6 }}>
         {cards.length === 0 ? (
-          <div style={{ padding: 28, color: 'var(--ink-soft)' }}>此区域目前为空。</div>
+          <div style={{ padding: 28 }}>
+            <TernaryDial value={0} size={44} stroke="#8e8477" minRings={2} />
+          </div>
         ) : (
           cards.map((c) => <CardView key={c.uid} card={c} size="mini" />)
         )}

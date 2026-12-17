@@ -1,5 +1,7 @@
 import React from 'react';
 import type { CombatPreview } from '../game/types';
+import { TernaryDial } from './TernaryDial';
+import { KeywordGlyph, UIGlyph } from './Glyphs';
 
 interface TargetArrowProps {
   from: { x: number; y: number };
@@ -9,7 +11,7 @@ interface TargetArrowProps {
 }
 
 /**
- * 炉石传说风格动态贝塞尔瞄准箭头 + 实时伤害/克制预览浮标
+ * 炉石传说风格动态贝塞尔瞄准箭头 + 零文字三进制实时伤害浮标
  */
 export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, preview }) => {
   const dx = to.x - from.x;
@@ -29,7 +31,6 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
           ? '#8e8477'
           : '#d95338';
 
-  // 计算箭头末端角度
   const angle = Math.atan2(to.y - midY, to.x - midX);
   const headLen = 18;
   const x1 = to.x - headLen * Math.cos(angle - Math.PI / 6);
@@ -38,16 +39,8 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
   const y2 = to.y - headLen * Math.sin(angle + Math.PI / 6);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        pointerEvents: 'none',
-        zIndex: 90,
-      }}
-    >
+    <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 90 }}>
       <svg width="100%" height="100%" style={{ overflow: 'visible' }}>
-        {/* 暗色描边底座 */}
         <path
           d={`M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`}
           fill="none"
@@ -57,7 +50,6 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
           strokeDasharray="12 10"
           opacity="0.7"
         />
-        {/* 主彩色箭身 */}
         <path
           d={`M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`}
           fill="none"
@@ -66,9 +58,7 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
           strokeLinecap="round"
           strokeDasharray="12 10"
         />
-        {/* 起点圆环 */}
         <circle cx={from.x} cy={from.y} r="9" fill={color} stroke="#2a211d" strokeWidth="2.5" />
-        {/* 箭头 */}
         <polygon
           points={`${to.x},${to.y} ${x1},${y1} ${x2},${y2}`}
           fill={color}
@@ -76,26 +66,15 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        {/* 瞄准准星 */}
-        <circle
-          cx={to.x}
-          cy={to.y}
-          r="20"
-          fill="none"
-          stroke={color}
-          strokeWidth="2.5"
-          strokeDasharray="6 4"
-          opacity="0.88"
-        />
+        <circle cx={to.x} cy={to.y} r="20" fill="none" stroke={color} strokeWidth="2.5" strokeDasharray="6 4" opacity="0.88" />
       </svg>
 
-      {/* 实时伤害/克制预览浮标 */}
       {preview && (
         <div
           style={{
             position: 'fixed',
             left: to.x,
-            top: to.y - 46,
+            top: to.y - 50,
             transform: 'translateX(-50%)',
             background:
               preview.elementRelation === 'strong'
@@ -105,22 +84,39 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
                   : 'linear-gradient(180deg, #de6647, #b33b22)',
             color: preview.elementRelation === 'strong' ? '#2a211d' : '#fffaf0',
             border: '2.5px solid #2a211d',
-            borderRadius: 10,
-            padding: '4px 10px',
-            fontFamily: 'var(--font-serif)',
-            fontWeight: 800,
-            fontSize: 13,
-            whiteSpace: 'nowrap',
+            borderRadius: 12,
+            padding: '5px 12px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
             boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
           }}
         >
-          {preview.willMillDeck
-            ? `⚡ 直接攻击 · 对手弃置 ${preview.finalDamage} 张牌！`
-            : preview.elementRelation === 'strong'
-              ? `✦ 元素克制 ×2！造成 ${preview.finalDamage} 伤害${preview.isLethal ? ' 💀致命' : ''}`
-              : preview.elementRelation === 'weak'
-                ? `🛡 被元素克制 · 伤害归 0`
-                : `⚔ 预计造成 ${preview.finalDamage} 伤害${preview.isLethal ? ' 💀致命' : ''}`}
+          {preview.willMillDeck ? (
+            <>
+              <UIGlyph id="direct" size={18} />
+              <UIGlyph id="deck" size={18} />
+              <TernaryDial value={preview.finalDamage} size={24} fill="#fff3cf" stroke="#2a211d" signed="minus" />
+            </>
+          ) : preview.elementRelation === 'strong' ? (
+            <>
+              <TernaryDial value={2} size={22} fill="#fff3cf" stroke="#2a211d" signed="times" minRings={1} />
+              <UIGlyph id="arrow_r" size={16} />
+              <TernaryDial value={preview.finalDamage} size={26} fill="#b83b24" stroke="#2a211d" signed="minus" />
+              {preview.isLethal && <UIGlyph id="discard" size={18} />}
+            </>
+          ) : preview.elementRelation === 'weak' ? (
+            <>
+              <KeywordGlyph id="护盾" size={18} color="#fffaf0" />
+              <TernaryDial value={0} size={22} fill="#fffaf0" stroke="#fffaf0" minRings={1} />
+            </>
+          ) : (
+            <>
+              <UIGlyph id="sword" size={18} />
+              <TernaryDial value={preview.finalDamage} size={24} fill="#fff3cf" stroke="#2a211d" signed="minus" />
+              {preview.isLethal && <UIGlyph id="discard" size={18} />}
+            </>
+          )}
         </div>
       )}
     </div>

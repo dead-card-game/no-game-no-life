@@ -18,7 +18,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     costEffectText: '',
     keywords: ['嘲讽'],
     isSelf: true,
-    art: '/art/creature_1.jpg',
+    art: 'art/creature_1.jpg',
   },
   p_bio2: {
     id: 'p_bio2',
@@ -33,7 +33,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '',
     costEffectText: '献祭（在战场或弃牌区可作为费用，之后除外）',
     keywords: ['献祭'],
-    art: '/art/creature_2.jpg',
+    art: 'art/creature_2.jpg',
   },
   p_bio3: {
     id: 'p_bio3',
@@ -48,7 +48,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '攻击造成伤害后，使目标中毒1。',
     costEffectText: '',
     keywords: [],
-    art: '/art/creature_3.jpg',
+    art: 'art/creature_3.jpg',
   },
   p_bio4: {
     id: 'p_bio4',
@@ -63,7 +63,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '满溢（作为费用后洗回牌组，魔力值永久+1）。',
     costEffectText: '满溢',
     keywords: ['满溢'],
-    art: '/art/creature_4.jpg',
+    art: 'art/creature_4.jpg',
   },
   p_bio5: {
     id: 'p_bio5',
@@ -78,7 +78,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '',
     costEffectText: '元素共鸣1（同元素费用牌额外提供+1魔力）',
     keywords: ['元素共鸣1'],
-    art: '/art/creature_5.jpg',
+    art: 'art/creature_5.jpg',
   },
   p_bio6: {
     id: 'p_bio6',
@@ -93,7 +93,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '置入战场时，获得中毒3。',
     costEffectText: '',
     keywords: [],
-    art: '/art/creature_6.jpg',
+    art: 'art/creature_6.jpg',
   },
   p_bio7: {
     id: 'p_bio7',
@@ -108,7 +108,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '偷袭（不位于前线时，可攻击对方非前线的卡牌）。',
     costEffectText: '',
     keywords: ['偷袭'],
-    art: '/art/creature_7.jpg',
+    art: 'art/creature_7.jpg',
   },
   p_bio8: {
     id: 'p_bio8',
@@ -123,7 +123,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '对手回合结束时，置入牌堆底部。',
     costEffectText: '',
     keywords: [],
-    art: '/art/creature_8.jpg',
+    art: 'art/creature_8.jpg',
   },
   p_bio9: {
     id: 'p_bio9',
@@ -138,7 +138,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
     effectText: '攻击造成伤害后，复制1张[烛火小灵·生物2]置入弃牌区。',
     costEffectText: '主役（不能作为费用）',
     keywords: ['主役'],
-    art: '/art/creature_9.jpg',
+    art: 'art/creature_9.jpg',
   },
 
   // 事件1-9
@@ -279,7 +279,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     costEffectText: '',
     keywords: [],
     isSelf: true,
-    art: '/art/boss_1.jpg',
+    art: 'art/boss_1.jpg',
   },
   e1_bio1: {
     id: 'e1_bio1',
@@ -294,7 +294,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '嘲讽。',
     costEffectText: '',
     keywords: ['嘲讽'],
-    art: '/art/enemy_taunt.jpg',
+    art: 'art/enemy_taunt.jpg',
   },
   e1_bio2: {
     id: 'e1_bio2',
@@ -309,7 +309,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '',
     costEffectText: '',
     keywords: [],
-    art: '/art/creature_2.jpg',
+    art: 'art/creature_2.jpg',
   },
   e1_evt1: {
     id: 'e1_evt1',
@@ -341,7 +341,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     costEffectText: '备品，凋零',
     keywords: ['备品', '凋零'],
     isSelf: true,
-    art: '/art/boss_2.jpg',
+    art: 'art/boss_2.jpg',
   },
   e2_bio1: {
     id: 'e2_bio1',
@@ -356,7 +356,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '攻击造成伤害后，使目标中毒1；引唤（置入时从牌堆抽1张同名牌）。',
     costEffectText: '',
     keywords: ['引唤'],
-    art: '/art/creature_3.jpg',
+    art: 'art/creature_3.jpg',
   },
   e2_bio2: {
     id: 'e2_bio2',
@@ -371,7 +371,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '攻击造成伤害后，使目标燃烧1；引唤（置入时从牌堆抽1张同名牌）。',
     costEffectText: '',
     keywords: ['引唤'],
-    art: '/art/creature_8.jpg',
+    art: 'art/creature_8.jpg',
   },
   e2_bio3: {
     id: 'e2_bio3',
@@ -386,7 +386,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '攻击造成伤害后，使目标冻结1；引唤（置入时从牌堆抽1张同名牌）。',
     costEffectText: '',
     keywords: ['引唤'],
-    art: '/art/creature_4.jpg',
+    art: 'art/creature_4.jpg',
   },
   e2_bio4: {
     id: 'e2_bio4',
@@ -401,7 +401,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '攻击造成伤害后，使目标虚弱1；引唤（置入时从牌堆抽1张同名牌）。',
     costEffectText: '',
     keywords: ['引唤'],
-    art: '/art/enemy_taunt.jpg',
+    art: 'art/enemy_taunt.jpg',
   },
   e2_bio5: {
     id: 'e2_bio5',
@@ -416,7 +416,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
     effectText: '怒火（有目标时行动阶段开始必须攻击），固定（不能移动）。',
     costEffectText: '',
     keywords: ['怒火', '固定'],
-    art: '/art/creature_6.jpg',
+    art: 'art/creature_6.jpg',
   },
   e2_evt1: {
     id: 'e2_evt1',
@@ -496,7 +496,7 @@ export const OPPONENTS: Record<OpponentId, OpponentProfile> = {
     name: '沙漏鸦官 · 敌对1',
     title: '光暗钟楼的档案官',
     description: '擅长以低费暗系嘲讽护阵，并以《黯蚀低语》永久削弱你的攻击力，同时借由自身登场大举过牌。',
-    avatar: '/art/boss_1.jpg',
+    avatar: 'art/boss_1.jpg',
     deckList: [
       'e1_boss',
       'e1_bio1', 'e1_bio1', 'e1_bio1',
@@ -517,7 +517,7 @@ export const OPPONENTS: Record<OpponentId, OpponentProfile> = {
     name: '四瓶药师猫 · 敌对2',
     title: '异常引唤的秘药傀儡师',
     description: '手握9费“备品·凋零”代表牌，源源不断以引唤小傀施加中毒、燃烧、冻结与虚弱，并驱使怒火石傀强攻！',
-    avatar: '/art/boss_2.jpg',
+    avatar: 'art/boss_2.jpg',
     deckList: [
       'e2_boss',
       'e2_bio1', 'e2_bio1', 'e2_bio1',
