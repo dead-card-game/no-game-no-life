@@ -720,7 +720,7 @@ export const RulesCompendiumModal: React.FC<{ onClose: () => void }> = ({ onClos
           {/* 三进制圆环与扇形罗塞塔破译表（点阵 = 三进制圆环） */}
           {tab === 'ternary' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, padding: 6 }}>
-              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 18].map((n) => (
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((n) => (
                 <div
                   key={n}
                   style={{

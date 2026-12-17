@@ -176,7 +176,6 @@ export const CardView: React.FC<CardViewProps> = ({
               outerFill="#f5cc6c"
               emptyFill="rgba(42,33,29,0.28)"
               stroke="#2a211d"
-              minRings={2}
             />
           ) : (
             <div
@@ -211,7 +210,6 @@ export const CardView: React.FC<CardViewProps> = ({
               outerFill="#b9e39d"
               emptyFill="rgba(42,33,29,0.28)"
               stroke="#2a211d"
-              minRings={2}
             />
           ) : (
             <div
@@ -403,7 +401,6 @@ export const CardView: React.FC<CardViewProps> = ({
             outerFill="#ffeaa3"
             emptyFill="rgba(255,255,255,0.16)"
             stroke="#1f1916"
-            minRings={card.mana >= 9 ? 3 : 2}
           />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>

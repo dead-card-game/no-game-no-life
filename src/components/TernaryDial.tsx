@@ -11,25 +11,48 @@ interface TernaryDialProps {
   stroke?: string;
   /** 未填充槽位背景 */
   emptyFill?: string;
-  /** 强制最小环数（例如卡面默认2环表示0..8，或3环表示0..26） */
+  /** 可选最小层数（默认 1，严格按 1-3=1层扇形、4-9=2层、10-27=3层自动决定） */
   minRings?: number;
   /** 背景底盘色 */
   bgFill?: string;
-  /** 是否显示负号标记（如 -1 伤害） */
+  /** 是否显示运算符号 */
   signed?: 'minus' | 'plus' | 'times' | null;
 }
 
 /**
- * 将非负整数转为三进制各位数字（从低位到高位：digits[0] = 3^0, digits[1] = 3^1, ...）
+ * 阶梯三进制编码：
+ * - 0      -> [0]       （空圆）
+ * - 1..3   -> [1], [2], [3]           （仅 1 层扇形，无外环！）
+ * - 4..9   -> [1,1]..[2,2], [0,3]     （2 层：内扇形 + 1 层外环）
+ * - 10..27 -> [1,0,1]..[2,2,2], [0,0,3]（3 层：内扇形 + 2 层外环）
+ * - 28..81 -> 4 层，满 3^k 时不进位而是点满当前外环全部 3 瓣
+ * 总数值始终严格等于 Σ digits[k] * 3^k
  */
-export function toTernaryDigits(n: number, minRings = 2): number[] {
+export function toTernaryDigits(n: number, minRings = 1): number[] {
   const safe = Math.max(0, Math.floor(Math.abs(n)));
+  if (safe === 0) {
+    return Array.from({ length: Math.max(1, minRings) }, () => 0);
+  }
+
+  // 检查是否恰好为 3^k（3, 9, 27, 81...）：点满第 k-1 环的全部 3 瓣，不再多加一层外环
+  let p = 3;
+  let k = 1;
+  while (p < safe) {
+    p *= 3;
+    k += 1;
+  }
+  if (p === safe) {
+    const digits = Array.from({ length: Math.max(k, minRings) }, () => 0);
+    digits[k - 1] = 3;
+    return digits;
+  }
+
   const digits: number[] = [];
   let v = safe;
-  do {
+  while (v > 0) {
     digits.push(v % 3);
     v = Math.floor(v / 3);
-  } while (v > 0);
+  }
   while (digits.length < minRings) {
     digits.push(0);
   }
@@ -44,9 +67,6 @@ function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   };
 }
 
-/**
- * 生成环形扇区路径（外半径 rOut，内半径 rIn，从 startDeg 到 endDeg）
- */
 function describeRingSector(
   cx: number,
   cy: number,
@@ -81,12 +101,11 @@ function describeRingSector(
 }
 
 /**
- * 三进制同心圆环 + 120° 扇形数字系统
- * - 最内环 = 3^0 (1位)：每个扇形 = 1，最多亮 2 瓣
- * - 第二环 = 3^1 (3位)：每个扇形 = 3，最多亮 2 瓣
- * - 第三环 = 3^2 (9位)：每个扇形 = 9，最多亮 2 瓣
- * - 第四环 = 3^3 (27位)：每个扇形 = 27，最多亮 2 瓣
- * - 数值 0：全空同心环 + 中心空心小圆点
+ * 三进制扇形与同心圆环数字系统：
+ * - 1~3：仅中心纯扇形，无任何外层圆环
+ * - 4~9：中心扇形 + 1 层外圆环（共 2 层）
+ * - 10~27：中心扇形 + 2 层外圆环（共 3 层）
+ * - 28~81：中心扇形 + 3 层外圆环（共 4 层）
  */
 export const TernaryDial: React.FC<TernaryDialProps> = ({
   value,
@@ -95,19 +114,19 @@ export const TernaryDial: React.FC<TernaryDialProps> = ({
   outerFill,
   stroke = '#2a211d',
   emptyFill = 'rgba(42, 33, 29, 0.14)',
-  minRings = 2,
   bgFill = 'transparent',
   signed = null,
 }) => {
-  const digits = toTernaryDigits(value, minRings);
+  // 严格按数值自动决定层数：1-3 仅扇形(1层)，4-9 两层，10-27 三层，28-81 四层
+  const digits = toTernaryDigits(value, 1);
   const ringCount = digits.length;
   const cx = 50;
   const cy = 50;
   const maxR = 45;
-  const centerGap = ringCount >= 4 ? 7 : 9;
+  // 1层(1~3)时从圆心直接画出饱满纯扇形，无多余外环
+  const centerGap = ringCount === 1 ? 0 : ringCount >= 4 ? 6 : 8;
   const ringWidth = (maxR - centerGap) / ringCount;
 
-  // 每环 3 个 120° 扇区，留一点极细缝隙让绘本星盘感更强
   const sectorAngles: [number, number][] = [
     [4, 116],
     [124, 236],
@@ -156,44 +175,50 @@ export const TernaryDial: React.FC<TernaryDialProps> = ({
         style={{ display: 'block', flexShrink: 0 }}
       >
         {bgFill !== 'transparent' && (
-          <circle cx={cx} cy={cy} r={47} fill={bgFill} stroke={stroke} strokeWidth="4" />
+          <circle cx={cx} cy={cy} r={47} fill={bgFill} stroke={stroke} strokeWidth="3.5" />
         )}
 
-        {/* 同心环与 3 等分扇区 */}
-        {digits.map((digit, ringIdx) => {
-          const rIn = centerGap + ringIdx * ringWidth + 1.4;
-          const rOut = centerGap + (ringIdx + 1) * ringWidth - 1.4;
-          const activeColor = getRingColor(ringIdx);
+        {value === 0 ? (
+          /* 0：极简空心圆 */
+          <circle
+            cx={cx}
+            cy={cy}
+            r={24}
+            fill="transparent"
+            stroke={stroke}
+            strokeWidth="4"
+            strokeDasharray="10 7"
+          />
+        ) : (
+          digits.map((digit, ringIdx) => {
+            const rIn = ringIdx === 0 && ringCount === 1 ? 0 : centerGap + ringIdx * ringWidth + 1.4;
+            const rOut = centerGap + (ringIdx + 1) * ringWidth - 1.4;
+            const activeColor = getRingColor(ringIdx);
 
-          return (
-            <g key={ringIdx}>
-              {sectorAngles.map(([a0, a1], secIdx) => {
-                // 仅点亮前 digit 个扇形（0、1 或 2 个）
-                const lit = secIdx < digit;
-                return (
-                  <path
-                    key={secIdx}
-                    d={describeRingSector(cx, cy, rIn, rOut, a0, a1)}
-                    fill={lit ? activeColor : emptyFill}
-                    stroke={stroke}
-                    strokeWidth={ringCount >= 4 ? '2.2' : '2.8'}
-                    strokeLinejoin="round"
-                  />
-                );
-              })}
-            </g>
-          );
-        })}
+            return (
+              <g key={ringIdx}>
+                {sectorAngles.map(([a0, a1], secIdx) => {
+                  const lit = secIdx < digit;
+                  return (
+                    <path
+                      key={secIdx}
+                      d={describeRingSector(cx, cy, rIn, rOut, a0, a1)}
+                      fill={lit ? activeColor : emptyFill}
+                      stroke={stroke}
+                      strokeWidth={ringCount >= 4 ? '2.2' : '2.8'}
+                      strokeLinejoin="round"
+                    />
+                  );
+                })}
+              </g>
+            );
+          })
+        )}
 
-        {/* 中心星盘圆点：0 时空心，非 0 时实心锚点 */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={centerGap - 2.2}
-          fill={value === 0 ? 'transparent' : stroke}
-          stroke={stroke}
-          strokeWidth="2.8"
-        />
+        {/* 2层以上时绘中心圆心锚点；1层(1~3)纯扇形不画多余圆环 */}
+        {value > 0 && ringCount > 1 && (
+          <circle cx={cx} cy={cy} r={centerGap - 2} fill={stroke} />
+        )}
       </svg>
     </span>
   );
