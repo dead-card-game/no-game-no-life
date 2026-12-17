@@ -96,6 +96,15 @@ interface SymbolicLog {
 }
 
 export default function App() {
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 860 : false
+  );
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 860);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const [screen, setScreen] = useState<'TITLE' | 'BATTLE'>('TITLE');
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentId>('boss1');
   const [state, setState] = useState<GameState>(() => createInitialGame('boss1'));
@@ -104,6 +113,7 @@ export default function App() {
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [dragAim, setDragAim] = useState<DragAim | null>(null);
   const [hoveredCard, setHoveredCard] = useState<CardInstance | null>(null);
+  const [inspectedCard, setInspectedCard] = useState<CardInstance | null>(null);
   const [hoveredHandIdx, setHoveredHandIdx] = useState<number | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [inspectZone, setInspectZone] = useState<{ icon: UIGlyphId; cards: CardInstance[] } | null>(null);
@@ -664,13 +674,14 @@ export default function App() {
         className="storybook-bg"
         style={{
           width: '100vw',
-          height: '100vh',
+          height: '100dvh',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
-          padding: 24,
+          justifyContent: isMobile ? 'flex-start' : 'center',
+          padding: isMobile ? 12 : 24,
           overflowY: 'auto',
+          WebkitOverflowScrolling: 'touch',
         }}
       >
         <div
@@ -678,11 +689,12 @@ export default function App() {
           style={{
             position: 'relative',
             zIndex: 5,
-            width: 'min(860px, 95vw)',
-            padding: '28px 32px',
+            width: 'min(860px, 96vw)',
+            padding: isMobile ? '18px 16px' : '28px 32px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 22,
+            gap: isMobile ? 14 : 22,
+            margin: 'auto 0',
           }}
         >
           {/* 顶部象形徽记标题 */}
@@ -859,11 +871,13 @@ export default function App() {
       className={`storybook-bg ${boardShake ? 'anim-board-shake' : ''}`}
       style={{
         width: '100vw',
-        height: '100vh',
+        height: '100dvh',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
         overflow: 'hidden',
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
       }}
     >
       {/* 顶部零文字 HUD */}
@@ -871,41 +885,47 @@ export default function App() {
         style={{
           position: 'relative',
           zIndex: 10,
-          height: 46,
+          height: isMobile ? 42 : 46,
           flexShrink: 0,
-          padding: '0 14px',
+          padding: isMobile ? '0 8px' : '0 14px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           background: 'linear-gradient(180deg, rgba(42,33,29,0.92), rgba(42,33,29,0.72))',
           borderBottom: '2px solid #8a7356',
           color: '#f7eed7',
-          gap: 10,
+          gap: isMobile ? 4 : 10,
         }}
       >
         {/* 对手头像与三进制资源盘 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 6 : 12 }}>
           <img
             src={OPPONENTS[state.opponentId].avatar}
             alt=""
-            style={{ width: 34, height: 34, borderRadius: 8, objectFit: 'cover', border: '2px solid #d9a441' }}
+            style={{
+              width: isMobile ? 28 : 34,
+              height: isMobile ? 28 : 34,
+              borderRadius: 7,
+              objectFit: 'cover',
+              border: '2px solid #d9a441',
+            }}
           />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <UIGlyph id="deck" size={16} color="#f5d98e" />
-              <TernaryDial value={state.enemy.deck.length} size={22} fill="#f5d98e" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={3} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 6 : 12 }}>
+            <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <UIGlyph id="deck" size={isMobile ? 14 : 16} color="#f5d98e" />
+              <TernaryDial value={state.enemy.deck.length} size={isMobile ? 19 : 22} fill="#f5d98e" stroke="#f5d98e" emptyFill="rgba(255,255,255,0.16)" minRings={3} />
               {renderFloatingFXFor('enemy-deck')}
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <UIGlyph id="hand" size={16} color="#d8cbb4" />
-              <TernaryDial value={state.enemy.hand.length} size={22} fill="#d8cbb4" stroke="#d8cbb4" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <UIGlyph id="hand" size={isMobile ? 14 : 16} color="#d8cbb4" />
+              <TernaryDial value={state.enemy.hand.length} size={isMobile ? 19 : 22} fill="#d8cbb4" stroke="#d8cbb4" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
             </span>
             <span
-              style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 3 }}
               onClick={() => setInspectZone({ icon: 'discard', cards: state.enemy.discard })}
             >
-              <UIGlyph id="discard" size={16} color="#e69a82" />
-              <TernaryDial value={state.enemy.discard.length} size={22} fill="#e69a82" stroke="#e69a82" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
+              <UIGlyph id="discard" size={isMobile ? 14 : 16} color="#e69a82" />
+              <TernaryDial value={state.enemy.discard.length} size={isMobile ? 19 : 22} fill="#e69a82" stroke="#e69a82" emptyFill="rgba(255,255,255,0.16)" minRings={2} />
             </span>
           </div>
         </div>
@@ -915,17 +935,17 @@ export default function App() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: isMobile ? 5 : 10,
             background: isPlayerTurn ? 'rgba(94, 138, 88, 0.35)' : 'rgba(196, 87, 59, 0.35)',
             border: `1.5px solid ${isPlayerTurn ? '#8fd186' : '#e38368'}`,
             borderRadius: 999,
-            padding: '4px 16px',
+            padding: isMobile ? '2px 9px' : '4px 16px',
           }}
         >
-          <UIGlyph id={state.activePlayer === 'player' ? 'turn_sun' : 'turn_moon'} size={18} color={isPlayerTurn ? '#d6f5c9' : '#ffd5c7'} />
+          <UIGlyph id={state.activePlayer === 'player' ? 'turn_sun' : 'turn_moon'} size={isMobile ? 15 : 18} color={isPlayerTurn ? '#d6f5c9' : '#ffd5c7'} />
           <TernaryDial
             value={state.turn}
-            size={24}
+            size={isMobile ? 20 : 24}
             fill={isPlayerTurn ? '#d6f5c9' : '#ffd5c7'}
             stroke="#f7eed7"
             emptyFill="rgba(255,255,255,0.16)"
@@ -933,56 +953,58 @@ export default function App() {
           />
           <UIGlyph
             id={state.phase === 'MAIN' ? 'sword' : state.phase === 'SUMMON' ? 'summon' : 'end_turn'}
-            size={18}
+            size={isMobile ? 15 : 18}
             color="#f5d98e"
           />
         </div>
 
         {/* 右侧工具图标 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 4 : 7 }}>
           <button
             className="btn-storybook"
-            style={{ padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 5 }}
+            style={{ padding: isMobile ? '4px 7px' : '5px 10px', display: 'flex', alignItems: 'center', gap: 4 }}
             onClick={() => {
               sfx.playClick();
               setShowRules(true);
             }}
           >
-            <UIGlyph id="codex" size={16} />
-            <ElementGlyph element="火" size={15} />
+            <UIGlyph id="codex" size={isMobile ? 15 : 16} />
+            {!isMobile && <ElementGlyph element="火" size={15} />}
           </button>
           <button
             className="btn-storybook"
-            style={{ padding: '5px 9px', display: 'flex', alignItems: 'center' }}
+            style={{ padding: isMobile ? '4px 7px' : '5px 9px', display: 'flex', alignItems: 'center' }}
             onClick={toggleMute}
           >
-            <UIGlyph id={muted ? 'sound_off' : 'sound_on'} size={16} />
+            <UIGlyph id={muted ? 'sound_off' : 'sound_on'} size={isMobile ? 15 : 16} />
           </button>
           <button
             className="btn-storybook"
-            style={{ padding: '5px 9px', display: 'flex', alignItems: 'center' }}
+            style={{ padding: isMobile ? '4px 7px' : '5px 9px', display: 'flex', alignItems: 'center' }}
             onClick={() => setScreen('TITLE')}
           >
-            <UIGlyph id="home" size={16} />
+            <UIGlyph id="home" size={isMobile ? 15 : 16} />
           </button>
         </div>
       </header>
 
-      {/* 主体：左侧高清预览 + 中央 5×3 双战场 + 右侧阶段钮/象形纪要 */}
+      {/* 主体：桌面端三栏 | 移动端单栏全宽 5×3 双战场 */}
       <div
         style={{
           position: 'relative',
           zIndex: 5,
           flex: 1,
           minHeight: 0,
-          display: 'grid',
-          gridTemplateColumns: '236px 1fr 240px',
-          gap: 10,
-          padding: '8px 12px 0',
+          display: isMobile ? 'flex' : 'grid',
+          flexDirection: isMobile ? 'column' : undefined,
+          gridTemplateColumns: isMobile ? undefined : '236px 1fr 240px',
+          gap: isMobile ? 0 : 10,
+          padding: isMobile ? '4px 4px 0' : '8px 12px 0',
         }}
       >
-        {/* 左侧：悬浮放大卡面检视器 / 零文字操作图示 */}
-        <aside style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        {/* 左侧（仅桌面端）：悬浮放大卡面检视器 / 零文字操作图示 */}
+        {!isMobile && (
+          <aside style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           {hoveredCard ? (
             <CardView card={hoveredCard} size="preview" />
           ) : (
@@ -1031,16 +1053,18 @@ export default function App() {
               )}
             </div>
           )}
-        </aside>
+          </aside>
+        )}
 
         {/* 中央：5×3 敌方战场 + 战场边界 + 5×3 己方战场 */}
         <main
           style={{
+            flex: isMobile ? 1 : undefined,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
-            gap: 4,
+            gap: isMobile ? 3 : 4,
             minHeight: 0,
             overflow: 'hidden',
             position: 'relative',
@@ -1079,12 +1103,12 @@ export default function App() {
             {[0, 1, 2].map((r) => {
               const isFront = enemyFrontline === r;
               return (
-                <div key={`e-row-${r}`} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 24, display: 'flex', justifyContent: 'center' }}>
+                <div key={`e-row-${r}`} style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 3 : 6 }}>
+                  <div style={{ width: isMobile ? 16 : 24, display: 'flex', justifyContent: 'center' }}>
                     {isFront ? (
-                      <KeywordGlyph id="前线" size={20} color="#ff9d7e" />
+                      <KeywordGlyph id="前线" size={isMobile ? 14 : 20} color="#ff9d7e" />
                     ) : (
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(244,236,216,0.22)', display: 'block' }} />
+                      <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'rgba(244,236,216,0.22)', display: 'block' }} />
                     )}
                   </div>
                   {[0, 1, 2, 3, 4].map((c) => {
@@ -1101,9 +1125,9 @@ export default function App() {
                         key={`e-${r}-${c}`}
                         data-card-uid={card?.uid}
                         style={{
-                          width: 'clamp(82px, 7.6vw, 108px)',
-                          height: 'clamp(74px, 10.6vh, 102px)',
-                          borderRadius: 10,
+                          width: isMobile ? 'min(74px, calc((100vw - 42px) / 5))' : 'clamp(82px, 7.6vw, 108px)',
+                          height: isMobile ? 'clamp(50px, 9.2dvh, 78px)' : 'clamp(74px, 10.6vh, 102px)',
+                          borderRadius: isMobile ? 8 : 10,
                           border: isFront
                             ? '1.5px solid rgba(235, 134, 102, 0.55)'
                             : '1.5px dashed rgba(244, 236, 216, 0.2)',
@@ -1112,7 +1136,7 @@ export default function App() {
                           alignItems: 'center',
                           justifyContent: 'center',
                           position: 'relative',
-                          padding: 2,
+                          padding: isMobile ? 1 : 2,
                         }}
                       >
                         {card && (
@@ -1120,12 +1144,13 @@ export default function App() {
                             <CardView
                               card={card}
                               size="board"
+                              compactBoard={isMobile}
                               selected={isEventChosen}
                               isTargetable={isAtkTarget || isEventTarget}
                               animClass={animMap[card.uid] ?? ''}
                               onClick={() => handleBoardCardClick(card)}
-                              onMouseEnter={() => setHoveredCard(card)}
-                              onMouseLeave={() => setHoveredCard(null)}
+                              onMouseEnter={() => !isMobile && setHoveredCard(card)}
+                              onMouseLeave={() => !isMobile && setHoveredCard(null)}
                             />
                             {renderFloatingFXFor(card.uid)}
                           </>
@@ -1152,12 +1177,12 @@ export default function App() {
             {[0, 1, 2].map((r) => {
               const isFront = playerFrontline === r;
               return (
-                <div key={`p-row-${r}`} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 24, display: 'flex', justifyContent: 'center' }}>
+                <div key={`p-row-${r}`} style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 3 : 6 }}>
+                  <div style={{ width: isMobile ? 16 : 24, display: 'flex', justifyContent: 'center' }}>
                     {isFront ? (
-                      <KeywordGlyph id="前线" size={20} color="#9de394" />
+                      <KeywordGlyph id="前线" size={isMobile ? 14 : 20} color="#9de394" />
                     ) : (
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(244,236,216,0.22)', display: 'block' }} />
+                      <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'rgba(244,236,216,0.22)', display: 'block' }} />
                     )}
                   </div>
                   {[0, 1, 2, 3, 4].map((c) => {
@@ -1186,9 +1211,9 @@ export default function App() {
                         onClick={() => !card && handlePlayerCellClick(r, c)}
                         className={isValidSummon ? 'aura-gold' : isValidMove ? 'aura-ready' : ''}
                         style={{
-                          width: 'clamp(82px, 7.6vw, 108px)',
-                          height: 'clamp(74px, 10.6vh, 102px)',
-                          borderRadius: 10,
+                          width: isMobile ? 'min(74px, calc((100vw - 42px) / 5))' : 'clamp(82px, 7.6vw, 108px)',
+                          height: isMobile ? 'clamp(50px, 9.2dvh, 78px)' : 'clamp(74px, 10.6vh, 102px)',
+                          borderRadius: isMobile ? 8 : 10,
                           border: isValidSummon
                             ? '2px solid #f2cf66'
                             : isValidMove
@@ -1209,24 +1234,25 @@ export default function App() {
                           position: 'relative',
                           cursor: isValidSummon || isValidMove ? 'pointer' : 'default',
                           transition: 'background 0.15s ease',
-                          padding: 2,
+                          padding: isMobile ? 1 : 2,
                         }}
                       >
-                        {!card && isValidSummon && <UIGlyph id="summon" size={26} color="#ffe599" />}
-                        {!card && isValidMove && <UIGlyph id="move" size={26} color="#c4f5bd" />}
+                        {!card && isValidSummon && <UIGlyph id="summon" size={isMobile ? 20 : 26} color="#ffe599" />}
+                        {!card && isValidMove && <UIGlyph id="move" size={isMobile ? 20 : 26} color="#c4f5bd" />}
                         {card && (
                           <>
                             <CardView
                               card={card}
                               size="board"
+                              compactBoard={isMobile}
                               selected={selectedBoardUid === card.uid || isEventChosen}
                               canAct={canUnitAct}
                               isTargetable={isEventTarget}
                               animClass={animMap[card.uid] ?? ''}
                               onClick={() => handleBoardCardClick(card)}
                               onPointerDown={(e) => handleBoardPointerDown(e, card)}
-                              onMouseEnter={() => setHoveredCard(card)}
-                              onMouseLeave={() => setHoveredCard(null)}
+                              onMouseEnter={() => !isMobile && setHoveredCard(card)}
+                              onMouseLeave={() => !isMobile && setHoveredCard(null)}
                             />
                             {renderFloatingFXFor(card.uid)}
                           </>
@@ -1240,8 +1266,9 @@ export default function App() {
           </div>
         </main>
 
-        {/* 右侧：阶段钮 / 逃跑 / LIFO堆叠 / 纯象形战局纪要 */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0, paddingBottom: 6 }}>
+        {/* 右侧（仅桌面端）：阶段钮 / 逃跑 / LIFO堆叠 / 纯象形战局纪要 */}
+        {!isMobile && (
+          <aside style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0, paddingBottom: 6 }}>
           <div className="parchment-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {isPlayerTurn && state.phase === 'MAIN' && (
               <button
@@ -1430,24 +1457,157 @@ export default function App() {
             </div>
           </div>
         </aside>
+        )}
       </div>
 
-      {/* 底部：零文字三进制区域盘 + 弧形手牌扇 */}
+      {/* 移动端专属操作条（牌组/保留/弃牌 + 选中生物检视/逃跑 + 阶段/结束回合大钮） */}
+      {isMobile && (
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 22,
+            height: 44,
+            flexShrink: 0,
+            padding: '0 8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 6,
+            background: 'rgba(32, 24, 19, 0.88)',
+            borderTop: '1.5px solid #8a7356',
+          }}
+        >
+          {/* 己方精简区域盘 */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+              <UIGlyph id="deck" size={14} color="#f5d98e" />
+              <TernaryDial value={state.player.deck.length} size={20} fill="#f5d98e" stroke="#f7eed7" emptyFill="rgba(255,255,255,0.14)" minRings={3} />
+              {renderFloatingFXFor('player-deck')}
+            </span>
+            <button
+              className="btn-storybook"
+              style={{ padding: '2px 5px', display: 'inline-flex', alignItems: 'center', gap: 2 }}
+              onClick={() => {
+                sfx.playClick();
+                setInspectZone({ icon: 'reserve', cards: state.player.reserve });
+              }}
+            >
+              <UIGlyph id="reserve" size={13} />
+              <TernaryDial value={state.player.reserve.length} size={17} fill="#5e8a58" minRings={2} />
+            </button>
+            <button
+              className="btn-storybook"
+              style={{ padding: '2px 5px', display: 'inline-flex', alignItems: 'center', gap: 2 }}
+              onClick={() => {
+                sfx.playClick();
+                setInspectZone({ icon: 'discard', cards: state.player.discard });
+              }}
+            >
+              <UIGlyph id="discard" size={13} />
+              <TernaryDial value={state.player.discard.length} size={17} fill="#c4573b" minRings={2} />
+            </button>
+          </div>
+
+          {/* 上下文动作（检视/逃跑/取消/确认） */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            {selectedBoardCard && (
+              <button
+                className="btn-storybook"
+                style={{ padding: '4px 7px', display: 'inline-flex', alignItems: 'center' }}
+                onClick={() => setInspectedCard(selectedBoardCard)}
+              >
+                <UIGlyph id="eye" size={15} />
+              </button>
+            )}
+            {selectedBoardCard && selectedBoardCard.owner === 'player' && isPlayerTurn && state.phase === 'MAIN' && (
+              <button
+                className="btn-storybook"
+                style={{ padding: '4px 7px', display: 'inline-flex', alignItems: 'center' }}
+                onClick={() => {
+                  sfx.playClick();
+                  pushSymLog(state.turn, 'player', 'escape', 'warning', selectedBoardCard.templateId);
+                  setState(escapeCreature(state, selectedBoardCard.uid));
+                  setSelectedBoardUid(null);
+                }}
+              >
+                <UIGlyph id="escape" size={15} />
+              </button>
+            )}
+            {pendingAction?.kind === 'EVENT_TARGET' && pendingAction.maxTargets > 1 && (
+              <button
+                className="btn-storybook btn-sage"
+                style={{ padding: '4px 8px' }}
+                disabled={pendingAction.selectedTargets.length === 0}
+                onClick={() =>
+                  setPendingAction({
+                    kind: 'EVENT_PAY',
+                    card: pendingAction.card,
+                    targetUids: pendingAction.selectedTargets,
+                  })
+                }
+              >
+                <UIGlyph id="check" size={15} color="#fffaf0" />
+              </button>
+            )}
+            {(pendingAction?.kind === 'SUMMON_CELL' || pendingAction?.kind === 'EVENT_TARGET') && (
+              <button className="btn-storybook" style={{ padding: '4px 7px' }} onClick={() => setPendingAction(null)}>
+                <UIGlyph id="cancel" size={15} />
+              </button>
+            )}
+          </div>
+
+          {/* 拇指区：进征召 & 结束回合 */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            {isPlayerTurn && state.phase === 'MAIN' && (
+              <button
+                className="btn-storybook"
+                style={{ padding: '5px 9px', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                onClick={() => {
+                  sfx.playClick();
+                  setSelectedBoardUid(null);
+                  setPendingAction(null);
+                  setState(advanceToSummonPhase(state));
+                }}
+              >
+                <UIGlyph id="summon" size={16} />
+              </button>
+            )}
+            <button
+              className={`btn-storybook ${isPlayerTurn ? 'btn-terracotta' : ''}`}
+              disabled={!isPlayerTurn}
+              style={{ padding: '5px 12px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              onClick={() => {
+                sfx.playClick();
+                setSelectedBoardUid(null);
+                setPendingAction(null);
+                pushSymLog(state.turn, 'player', 'end_turn', 'normal');
+                setState(endCurrentTurn(state));
+              }}
+            >
+              <UIGlyph id="end_turn" size={17} color={isPlayerTurn ? '#fffaf0' : '#2a211d'} />
+              <UIGlyph id="arrow_r" size={14} color={isPlayerTurn ? '#fffaf0' : '#2a211d'} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 底部：桌面端左右区域+弧形手牌扇 | 移动端横向顺滑触控手牌槽 */}
       <footer
         style={{
           position: 'relative',
           zIndex: 20,
-          height: 174,
+          height: isMobile ? 132 : 174,
           flexShrink: 0,
-          padding: '0 18px 10px',
+          padding: isMobile ? '4px 8px 6px' : '0 18px 10px',
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'space-between',
-          background: 'linear-gradient(0deg, rgba(28,20,16,0.92) 0%, rgba(28,20,16,0.45) 75%, transparent 100%)',
+          background: 'linear-gradient(0deg, rgba(28,20,16,0.94) 0%, rgba(28,20,16,0.52) 78%, transparent 100%)',
         }}
       >
-        {/* 左下：牌组 DE & 保留区 EX */}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', paddingBottom: 6 }}>
+        {/* 左下（仅桌面端）：牌组 DE & 保留区 EX */}
+        {!isMobile && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', paddingBottom: 6 }}>
           <div
             style={{
               position: 'relative',
@@ -1497,28 +1657,32 @@ export default function App() {
             <UIGlyph id="reserve" size={22} />
             <TernaryDial value={state.player.reserve.length} size={34} fill="#5e8a58" minRings={2} />
           </button>
-        </div>
+          </div>
+        )}
 
-        {/* 中央：小丑牌 + 炉石弧形手牌扇 */}
+        {/* 中央：桌面端弧形手牌扇 / 移动端横滑手牌槽 */}
         <div
+          className={isMobile ? 'mobile-hand-scroll' : undefined}
           style={{
             flex: 1,
             display: 'flex',
-            justifyContent: 'center',
+            justifyContent: isMobile ? 'flex-start' : 'center',
             alignItems: 'flex-end',
             height: '100%',
             paddingBottom: 2,
+            paddingLeft: isMobile ? 4 : 0,
+            paddingRight: isMobile ? 4 : 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: isMobile ? 'flex-start' : 'center', gap: isMobile ? 6 : 0, margin: isMobile ? '0 auto' : undefined }}>
             {state.player.hand.map((card, idx) => {
               const total = state.player.hand.length;
               const mid = (total - 1) / 2;
               const offset = idx - mid;
-              const rot = offset * Math.min(2.2, 13 / Math.max(total, 1));
-              const arcY = Math.abs(offset) * Math.abs(offset) * 0.9;
-              const isHov = hoveredHandIdx === idx;
-              const overlap = total > 8 ? -38 : total > 6 ? -24 : -10;
+              const rot = isMobile ? 0 : offset * Math.min(2.2, 13 / Math.max(total, 1));
+              const arcY = isMobile ? 0 : Math.abs(offset) * Math.abs(offset) * 0.9;
+              const isHov = !isMobile && hoveredHandIdx === idx;
+              const overlap = isMobile ? 0 : total > 8 ? -38 : total > 6 ? -24 : -10;
 
               const affordable = canAffordCard(state, 'player', card);
               const playableNow =
@@ -1530,37 +1694,49 @@ export default function App() {
                     ALL_TEMPLATES[card.templateId]?.eventTargetType !== 'reaction_attack'));
 
               let shiftX = 0;
-              if (hoveredHandIdx !== null && hoveredHandIdx !== idx) {
+              if (!isMobile && hoveredHandIdx !== null && hoveredHandIdx !== idx) {
                 shiftX = idx < hoveredHandIdx ? -18 : 18;
               }
+
+              const isCardSelected =
+                pendingAction !== null && 'card' in pendingAction && pendingAction.card.uid === card.uid;
 
               return (
                 <div
                   key={card.uid}
                   style={{
+                    flexShrink: 0,
                     marginLeft: idx === 0 ? 0 : overlap,
                     transform: isHov
                       ? `translateY(-44px) scale(1.18) rotate(0deg)`
-                      : `translateX(${shiftX}px) translateY(${arcY}px) rotate(${rot}deg)`,
+                      : isMobile && isCardSelected
+                        ? `translateY(-8px)`
+                        : `translateX(${shiftX}px) translateY(${arcY}px) rotate(${rot}deg)`,
                     zIndex: isHov ? 55 : idx + 1,
                     transition: 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)',
                     transformOrigin: 'bottom center',
                   }}
                   onMouseEnter={() => {
+                    if (isMobile) return;
                     setHoveredHandIdx(idx);
                     setHoveredCard(card);
                     sfx.playHover(idx);
                   }}
                   onMouseLeave={() => {
+                    if (isMobile) return;
                     setHoveredHandIdx(null);
                     setHoveredCard(null);
+                  }}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setInspectedCard(card);
                   }}
                 >
                   <CardView
                     card={card}
-                    size="hand"
+                    size={isMobile ? 'hand-mobile' : 'hand'}
                     canAct={playableNow}
-                    selected={pendingAction !== null && 'card' in pendingAction && pendingAction.card.uid === card.uid}
+                    selected={isCardSelected}
                     onClick={() => handleHandCardClick(card)}
                   />
                 </div>
@@ -1569,8 +1745,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* 右下：弃牌区 DR & 除外区 */}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', paddingBottom: 6 }}>
+        {/* 右下（仅桌面端）：弃牌区 DR & 除外区 */}
+        {!isMobile && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', paddingBottom: 6 }}>
           <button
             className="btn-storybook"
             style={{
@@ -1613,8 +1790,28 @@ export default function App() {
             <UIGlyph id="exile" size={20} />
             <TernaryDial value={state.player.exiled.length} size={30} fill="#5f4b6b" minRings={2} />
           </button>
-        </div>
+          </div>
+        )}
       </footer>
+
+      {/* 移动端长按/点击放大检视浮层 */}
+      {inspectedCard && (
+        <div
+          onClick={() => setInspectedCard(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(22, 16, 12, 0.72)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 140,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CardView card={inspectedCard} size="preview" />
+        </div>
+      )}
 
       {/* 顶部零文字轻提示 */}
       {toastIcon && (

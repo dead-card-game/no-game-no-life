@@ -16,7 +16,8 @@ import type { KeywordGlyphId } from './Glyphs';
 
 interface CardViewProps {
   card: CardInstance;
-  size?: 'hand' | 'board' | 'mini' | 'preview';
+  size?: 'hand' | 'hand-mobile' | 'board' | 'mini' | 'preview';
+  compactBoard?: boolean;
   selected?: boolean;
   canAct?: boolean;
   isTargetable?: boolean;
@@ -31,8 +32,9 @@ interface CardViewProps {
 
 const SIZE_STYLES = {
   hand: { width: 118, height: 162 },
+  'hand-mobile': { width: 88, height: 122 },
   board: { width: '100%' as const, height: '100%' as const },
-  mini: { width: 110, height: 154 },
+  mini: { width: 102, height: 142 },
   preview: { width: 224, height: 320 },
 };
 
@@ -43,6 +45,7 @@ const SIZE_STYLES = {
 export const CardView: React.FC<CardViewProps> = ({
   card,
   size = 'hand',
+  compactBoard = false,
   selected = false,
   canAct = false,
   isTargetable = false,
@@ -60,6 +63,7 @@ export const CardView: React.FC<CardViewProps> = ({
   const isBoard = size === 'board';
   const isPreview = size === 'preview';
   const isMini = size === 'mini';
+  const isMobileHand = size === 'hand-mobile';
 
   const effectiveAtk = card.type === '生物' ? getEffectiveBaseAttack(card) : 0;
   const atkBuffed = effectiveAtk > card.baseAttack;
@@ -113,12 +117,12 @@ export const CardView: React.FC<CardViewProps> = ({
         ? 'aura-ready'
         : '';
 
-  const dialStatSize = isPreview ? 30 : isBoard ? 20 : 22;
-  const dialManaSize = isPreview ? 28 : isBoard ? 18 : 20;
+  const dialStatSize = isPreview ? 30 : isBoard ? (compactBoard ? 15 : 20) : isMobileHand ? 18 : 22;
+  const dialManaSize = isPreview ? 28 : isBoard ? (compactBoard ? 14 : 18) : isMobileHand ? 17 : 20;
 
   return (
     <div
-      className={`card-3d-shell relative inline-block ${animClass}`}
+      className={`card-3d-shell relative inline-block ${onPointerDown ? 'touch-draggable' : ''} ${animClass}`}
       style={{
         width: dims.width,
         height: dims.height,
@@ -158,7 +162,7 @@ export const CardView: React.FC<CardViewProps> = ({
             padding: isPreview ? '5px 8px' : isBoard ? '1px 3px' : '2px 4px',
             background: theme.bgTint,
             borderBottom: `1.5px solid ${theme.border}`,
-            minHeight: isPreview ? 36 : isBoard ? 22 : 25,
+            minHeight: isPreview ? 36 : isBoard ? (compactBoard ? 17 : 22) : isMobileHand ? 20 : 25,
             gap: 2,
             flexShrink: 0,
           }}
@@ -195,7 +199,7 @@ export const CardView: React.FC<CardViewProps> = ({
 
           {/* NA-TP：象形卡名印记 */}
           <div style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <CardSigil templateId={card.templateId} size={isPreview ? 24 : isBoard ? 14 : 16} color="#2a211d" />
+            <CardSigil templateId={card.templateId} size={isPreview ? 24 : isBoard ? (compactBoard ? 11 : 14) : isMobileHand ? 13 : 16} color="#2a211d" />
           </div>
 
           {/* LF：生物显示三进制绿盘，事件显示元素象形 */}
@@ -230,7 +234,7 @@ export const CardView: React.FC<CardViewProps> = ({
         <div
           style={{
             position: 'relative',
-            flex: isBoard ? '1 1 auto' : isPreview ? '0 0 156px' : isMini ? '0 0 68px' : '0 0 74px',
+            flex: isBoard ? '1 1 auto' : isPreview ? '0 0 156px' : isMobileHand ? '0 0 54px' : isMini ? '0 0 62px' : '0 0 74px',
             minHeight: 0,
             overflow: 'hidden',
             background: '#efe4cc',
@@ -375,7 +379,7 @@ export const CardView: React.FC<CardViewProps> = ({
               overflow: 'hidden',
             }}
           >
-            <CardEffectSentence templateId={card.templateId} size={isPreview ? 22 : isMini ? 13 : 14} />
+            <CardEffectSentence templateId={card.templateId} size={isPreview ? 22 : isMobileHand ? 11 : isMini ? 13 : 14} />
           </div>
         )}
 
@@ -385,12 +389,12 @@ export const CardView: React.FC<CardViewProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: isPreview ? '5px 8px' : isBoard ? '1px 3px' : '2px 4px',
+            padding: isPreview ? '5px 8px' : isBoard ? '1px 2px' : '2px 4px',
             background: theme.badgeBg,
             color: theme.badgeText,
             borderTop: `1.5px solid ${theme.border}`,
-            gap: 3,
-            minHeight: isPreview ? 34 : isBoard ? 20 : 23,
+            gap: 2,
+            minHeight: isPreview ? 34 : isBoard ? (compactBoard ? 16 : 20) : isMobileHand ? 19 : 23,
             flexShrink: 0,
           }}
         >

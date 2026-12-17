@@ -27,8 +27,11 @@ body,
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
   background-color: var(--table-wood);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -277,6 +280,21 @@ body,
 .btn-sage {
   background: linear-gradient(180deg, #7ea479 0%, #567a52 100%);
   color: #fffaf0;
+}
+
+/* 移动端安全区与横滑手牌隐藏滚动条 */
+.mobile-hand-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.mobile-hand-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.touch-draggable {
+  touch-action: none;
 }
 
 /* 自定义复古滚动条 */

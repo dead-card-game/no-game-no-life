@@ -17,7 +17,7 @@ const overlayStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   zIndex: 100,
-  padding: 20,
+  padding: 12,
 };
 
 /* ======================== 1. 开局固定顶部6张牌弹窗（零文字） ======================== */
@@ -659,7 +659,7 @@ export const RulesCompendiumModal: React.FC<{ onClose: () => void }> = ({ onClos
           </button>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto' }}>
+        <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           {/* 10×10 纯象形元素克制矩阵 */}
           {tab === 'elements' && (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>

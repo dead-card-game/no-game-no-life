@@ -73,8 +73,8 @@ export const TargetArrow: React.FC<TargetArrowProps> = ({ from, to, mode, previe
         <div
           style={{
             position: 'fixed',
-            left: to.x,
-            top: to.y - 50,
+            left: Math.min(Math.max(70, to.x), window.innerWidth - 70),
+            top: Math.max(12, to.y - 68),
             transform: 'translateX(-50%)',
             background:
               preview.elementRelation === 'strong'
