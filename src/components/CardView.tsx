@@ -8,7 +8,6 @@ import {
   CardCostGlyphs,
   CardEffectSentence,
   CardSigil,
-  ElementGlyph,
   KeywordGlyph,
   UIGlyph,
 } from './Glyphs';
@@ -153,7 +152,7 @@ export const CardView: React.FC<CardViewProps> = ({
             : `0 4px 10px rgba(24, 16, 12, 0.36)`,
         }}
       >
-        {/* 顶栏：AT(三进制攻击盘) | NA-TP(象形名印) | LF(三进制生命盘) */}
+        {/* 顶栏：AT(浅珊瑚攻盘) | NA(象形名印) | LF(浅苔绿防/血盘) */}
         <div
           style={{
             display: 'flex',
@@ -161,69 +160,44 @@ export const CardView: React.FC<CardViewProps> = ({
             justifyContent: 'space-between',
             padding: isPreview ? '5px 8px' : isBoard ? '1px 3px' : '2px 4px',
             background: theme.bgTint,
-            minHeight: isPreview ? 36 : isBoard ? (compactBoard ? 17 : 22) : isMobileHand ? 20 : 25,
+            minHeight: isPreview ? 36 : isBoard ? (compactBoard ? 18 : 22) : isMobileHand ? 20 : 25,
             gap: 2,
             flexShrink: 0,
           }}
         >
-          {/* AT：生物显示三进制红盘，事件显示卷轴象形 */}
+          {/* 左上 AT：浅珊瑚底盘 + 饱满朱红扇形 */}
           {card.type === '生物' ? (
             <TernaryDial
               value={effectiveAtk}
               size={dialStatSize}
-              bgFill={atkBuffed ? '#d98f29' : atkDebuffed ? '#6e6560' : '#b84a32'}
-              fill="#fff3cf"
-              outerFill="#f5cc6c"
-              emptyFill="rgba(42,33,29,0.28)"
-              stroke="#2a211d"
+              bgFill={atkBuffed ? '#FCE9C2' : atkDebuffed ? '#E6E0D8' : '#FADCD2'}
+              fill={atkBuffed ? '#D48A1E' : atkDebuffed ? '#7D746D' : '#D45B3E'}
+              outerFill={atkBuffed ? '#B56B0B' : atkDebuffed ? '#59514B' : '#B33C20'}
+              emptyFill="rgba(42,33,29,0.08)"
+              stroke="#3a2d27"
             />
           ) : (
-            <div
-              style={{
-                width: dialStatSize,
-                height: dialStatSize,
-                borderRadius: 6,
-                background: theme.badgeBg,
-                border: '1.5px solid #2a211d',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <UIGlyph id="event" size={isPreview ? 18 : 13} color={theme.badgeText} />
-            </div>
+            <div style={{ width: dialStatSize, flexShrink: 0 }} />
           )}
 
-          {/* NA-TP：象形卡名印记 */}
+          {/* 顶部居中 NA：象形卡名印记 */}
           <div style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <CardSigil templateId={card.templateId} size={isPreview ? 24 : isBoard ? (compactBoard ? 11 : 14) : isMobileHand ? 13 : 16} color="#2a211d" />
           </div>
 
-          {/* LF：生物显示三进制绿盘，事件显示元素象形 */}
+          {/* 右上 LF：浅苔绿底盘 + 饱满叶绿扇形 */}
           {card.type === '生物' ? (
             <TernaryDial
               value={card.hp}
               size={dialStatSize}
-              bgFill={hpDamaged ? '#9c362c' : '#4e7a4b'}
-              fill="#eef7e1"
-              outerFill="#b9e39d"
-              emptyFill="rgba(42,33,29,0.28)"
-              stroke="#2a211d"
+              bgFill={hpDamaged ? '#F8D5CC' : '#DCECD6'}
+              fill={hpDamaged ? '#C94C35' : '#588F52'}
+              outerFill={hpDamaged ? '#A3331F' : '#3B6E36'}
+              emptyFill="rgba(42,33,29,0.08)"
+              stroke="#3a2d27"
             />
           ) : (
-            <div
-              style={{
-                width: dialStatSize,
-                height: dialStatSize,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <ElementGlyph element={card.element} size={isPreview ? 22 : 16} color="#2a211d" />
-            </div>
+            <div style={{ width: dialStatSize, flexShrink: 0 }} />
           )}
         </div>
 
@@ -379,34 +353,69 @@ export const CardView: React.FC<CardViewProps> = ({
           </div>
         )}
 
-        {/* 底栏：MG(三进制魔力盘) | CS(费用象形 + 元素象形) */}
+        {/* 底栏：左下费用(浅天蓝盘) | 居中卡牌类型(生物/事件+费用词条) | 右下产费(浅暖金盘) */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: isPreview ? '5px 8px' : isBoard ? '1px 2px' : '2px 4px',
+            padding: isPreview ? '5px 8px' : isBoard ? '1px 3px' : '2px 4px',
             background: theme.badgeBg,
             color: theme.badgeText,
             gap: 2,
-            minHeight: isPreview ? 34 : isBoard ? (compactBoard ? 16 : 20) : isMobileHand ? 19 : 23,
+            minHeight: isPreview ? 34 : isBoard ? (compactBoard ? 17 : 20) : isMobileHand ? 19 : 23,
             flexShrink: 0,
           }}
         >
+          {/* 左下：使用费用（浅天蓝底盘） */}
           <TernaryDial
             value={card.mana}
             size={dialManaSize}
-            bgFill="#2c3d55"
-            fill="#f7d674"
-            outerFill="#ffeaa3"
-            emptyFill="rgba(255,255,255,0.16)"
-            stroke="#1f1916"
+            bgFill="#DAE8F2"
+            fill="#4B80A6"
+            outerFill="#2E5B7D"
+            emptyFill="rgba(42,33,29,0.08)"
+            stroke="#3a2d27"
           />
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            {!isBoard && <CardCostGlyphs keywords={card.keywords} size={isPreview ? 18 : 13} />}
-            <ElementGlyph element={card.element} size={isPreview ? 20 : isBoard ? 13 : 15} color={theme.badgeText} />
+          {/* 底部居中：卡牌类型象形（生物/事件）+ 费用特性单符号（属性已由卡牌色块颜色表达） */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, flex: 1, minWidth: 0 }}>
+            <UIGlyph
+              id={card.type === '生物' ? 'creature' : 'event'}
+              size={isPreview ? 18 : isBoard ? (compactBoard ? 11 : 13) : isMobileHand ? 12 : 14}
+              color={theme.badgeText}
+            />
+            {!isBoard && <CardCostGlyphs keywords={card.keywords} size={isPreview ? 17 : isMobileHand ? 11 : 13} />}
           </div>
+
+          {/* 右下：作为费用时的产费值（浅暖金底盘；主役不可作费用则显示主役禁印） */}
+          {card.keywords.includes('主役') ? (
+            <div
+              style={{
+                width: dialManaSize,
+                height: dialManaSize,
+                borderRadius: '50%',
+                background: '#E8E1D5',
+                border: '1.5px solid #3a2d27',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <KeywordGlyph id="主役" size={Math.round(dialManaSize * 0.72)} color="#594b42" />
+            </div>
+          ) : (
+            <TernaryDial
+              value={card.mana}
+              size={dialManaSize}
+              bgFill="#FBF0CD"
+              fill="#D99B26"
+              outerFill="#B57A12"
+              emptyFill="rgba(42,33,29,0.08)"
+              stroke="#3a2d27"
+            />
+          )}
         </div>
       </div>
     </div>
