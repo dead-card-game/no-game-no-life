@@ -467,13 +467,17 @@ export const UIGlyph: React.FC<{ id: UIGlyphId; size?: number; color?: string }>
         </g>
       )}
       {id === 'dice' && (
+        /* 随机符号：散乱的圆环断弧与倾斜飘散的扇形碎片（与三进制整齐同心环形成秩序/随机对照） */
         <g {...s}>
-          <rect x="5" y="5" width="22" height="22" rx="4" />
-          <circle cx="11" cy="11" r="1.6" fill={color} />
-          <circle cx="21" cy="11" r="1.6" fill={color} />
-          <circle cx="16" cy="16" r="1.6" fill={color} />
-          <circle cx="11" cy="21" r="1.6" fill={color} />
-          <circle cx="21" cy="21" r="1.6" fill={color} />
+          {/* 散开的圆环断弧 */}
+          <path d="M7 11 A11 11 0 0 1 19 5" />
+          <path d="M26 16 A11 11 0 0 1 16 27" />
+          {/* 倾斜散落的扇形碎片 1（左上） */}
+          <path d="M13 15 L6 18 A8 8 0 0 0 12 24 Z" fill={color} fillOpacity="0.32" />
+          {/* 倾斜散落的扇形碎片 2（右上） */}
+          <path d="M18 14 L23 7 A8 8 0 0 1 27 14 Z" fill={color} fillOpacity="0.45" />
+          {/* 飘离圆心的孤立小点 */}
+          <circle cx="16.5" cy="18.5" r="1.7" fill={color} />
         </g>
       )}
       {id === 'check' && (
