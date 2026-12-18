@@ -371,3 +371,128 @@ export const TernaryMath: React.FC<TernaryMathProps> = ({
     </span>
   );
 };
+
+/* ==================== 高阶数学优雅视觉语法：等于 / 虚数 / 指数 / 开根 / 对数 ==================== */
+
+/** 等于号（=）：双平行星轨 + 居中空心平衡菱形（象征棋盘两端的公平等价） */
+export const TernaryEquals: React.FC<{ size?: number; stroke?: string }> = ({
+  size = 28,
+  stroke = '#2a211d',
+}) => (
+  <svg width={size * 1.25} height={size * 0.72} viewBox="0 0 36 20" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+    <line x1="2" y1="6" x2="12" y2="6" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+    <line x1="24" y1="6" x2="34" y2="6" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+    <line x1="2" y1="14" x2="12" y2="14" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+    <line x1="24" y1="14" x2="34" y2="14" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+    <polygon points="18,3 24,10 18,17 12,10" fill="#f9f3e3" stroke={stroke} strokeWidth="2.2" />
+  </svg>
+);
+
+/**
+ * 虚数 / 复数 (a + bi)：
+ * 实数沿水平轴展开，虚数则旋转 90° 沿垂直正交轴悬浮，由上下靛蓝弧括号与纵轴针包裹
+ */
+export const TernaryComplex: React.FC<{
+  real?: number;
+  imag: number;
+  size?: number;
+  stroke?: string;
+}> = ({ real = 0, imag, size = 34, stroke = '#2a211d' }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    {real !== 0 && (
+      <>
+        <TernaryMath value={real} size={size} stroke={stroke} />
+        {/* 正交十字节点（实轴与虚轴垂直交汇） */}
+        <svg width="18" height="18" viewBox="0 0 20 20">
+          <line x1="2" y1="10" x2="18" y2="10" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="10" y1="2" x2="10" y2="18" stroke="#4a5899" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="10" cy="10" r="2.6" fill="#f9f3e3" stroke="#4a5899" strokeWidth="1.8" />
+        </svg>
+      </>
+    )}
+    <span style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center' }}>
+      <svg width={size * 0.9} height="8" viewBox="0 0 32 10">
+        <path d="M4 9 Q16 1 28 9" fill="none" stroke="#4a5899" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="16" y1="0" x2="16" y2="6" stroke="#4a5899" strokeWidth="2" />
+      </svg>
+      <TernaryMath value={imag} size={Math.round(size * 0.92)} fill="#5869b0" outerFill="#3b4985" stroke={stroke} />
+      <svg width={size * 0.9} height="8" viewBox="0 0 32 10">
+        <path d="M4 1 Q16 9 28 1" fill="none" stroke="#4a5899" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="16" y1="4" x2="16" y2="10" stroke="#4a5899" strokeWidth="2" />
+      </svg>
+    </span>
+  </span>
+);
+
+/**
+ * 指数 (base ^ exp)：底数星盘经由向右上跃升的金色轨道弧，托起高阶卫星指数盘
+ */
+export const TernaryPower: React.FC<{
+  base: number;
+  exp: number;
+  size?: number;
+  stroke?: string;
+}> = ({ base, exp, size = 34, stroke = '#2a211d' }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 1 }}>
+    <TernaryMath value={base} size={size} stroke={stroke} />
+    <svg width="16" height={size * 0.85} viewBox="0 0 18 32" style={{ marginBottom: 4 }}>
+      <path d="M1 26 Q8 12 16 6" fill="none" stroke="#d9a441" strokeWidth="2.4" strokeLinecap="round" />
+      <polygon points="17,5 11,5 15,10" fill="#d9a441" />
+    </svg>
+    <span style={{ transform: `translateY(${-Math.round(size * 0.34)}px)` }}>
+      <TernaryMath value={exp} size={Math.round(size * 0.66)} fill="#d9a441" outerFill="#b57a12" stroke={stroke} />
+    </span>
+  </span>
+);
+
+/**
+ * 开根号 (degree √ radicand)：左上小星盘锚定根次，折角石檐向内收束包裹被开方数
+ */
+export const TernaryRoot: React.FC<{
+  radicand: number;
+  degree?: number;
+  size?: number;
+  stroke?: string;
+}> = ({ radicand, degree = 2, size = 34, stroke = '#2a211d' }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', position: 'relative', paddingTop: 6 }}>
+    <span style={{ transform: `translateY(${-Math.round(size * 0.24)}px)`, marginRight: -4, zIndex: 2 }}>
+      <TernaryMath value={degree} size={Math.round(size * 0.54)} fill="#588f52" outerFill="#3b6e36" stroke={stroke} />
+    </span>
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        borderTop: `2.4px solid ${stroke}`,
+        borderLeft: `2.4px solid ${stroke}`,
+        borderTopLeftRadius: 6,
+        padding: '4px 6px 2px 6px',
+        background: 'rgba(94, 138, 88, 0.08)',
+      }}
+    >
+      <TernaryMath value={radicand} size={size} stroke={stroke} />
+    </span>
+  </span>
+);
+
+/**
+ * 对数 (log_base(target))：左下底数盘经由「问阶测距弧（空心观察眼）」指向右侧目标盘
+ * 几何语义：测量从底数跃升至目标需要跨越几层维度
+ */
+export const TernaryLog: React.FC<{
+  base: number;
+  target: number;
+  size?: number;
+  stroke?: string;
+}> = ({ base, target, size = 34, stroke = '#2a211d' }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 2 }}>
+    <span style={{ transform: 'translateY(4px)' }}>
+      <TernaryMath value={base} size={Math.round(size * 0.62)} fill="#4b80a6" outerFill="#2e5b7d" stroke={stroke} />
+    </span>
+    <svg width="26" height={size * 0.9} viewBox="0 0 28 32">
+      <path d="M2 26 Q10 6 26 12" fill="none" stroke="#4b80a6" strokeWidth="2.2" strokeDasharray="3.5 2.5" />
+      <circle cx="13" cy="12" r="4.2" fill="#f9f3e3" stroke="#4b80a6" strokeWidth="2" />
+      <circle cx="13" cy="12" r="1.4" fill="#4b80a6" />
+    </svg>
+    <TernaryMath value={target} size={size} stroke={stroke} />
+  </span>
+);

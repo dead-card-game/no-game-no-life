@@ -156,9 +156,10 @@
     <h2>二、叙事石碑句式示例（零文字剧情拼接）</h2>
     <div class="grid-wide" id="lore-grid"></div>
 
-    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数）</h2>
+    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数 / 高阶运算）</h2>
     <div class="dial-row" id="ternary-grid"></div>
     <div class="grid-wide" id="ternary-ext-grid" style="margin-top:12px"></div>
+    <div class="grid-wide" id="ternary-adv-grid" style="margin-top:12px"></div>
     <div class="corner-demo" id="corner-grid"></div>
 
     <h2>四、十大元素色板与象形（ElementGlyph）</h2>
@@ -269,6 +270,26 @@
     ];
     extDemos.forEach(([title, desc, html]) => {
       extGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
+    });
+
+    // 高阶数学语法演示：等于号 / 虚数与复数 / 指数 / 开根号 / 对数
+    const advGrid = document.getElementById('ternary-adv-grid');
+    const eqSvg = `<svg width="36" height="20" viewBox="0 0 36 20"><line x1="2" y1="6" x2="12" y2="6" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><line x1="24" y1="6" x2="34" y2="6" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><line x1="2" y1="14" x2="12" y2="14" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><line x1="24" y1="14" x2="34" y2="14" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><polygon points="18,3 24,10 18,17 12,10" fill="#f9f3e3" stroke="${INK}" stroke-width="2.2"/></svg>`;
+    const orthoPlus = `<svg width="18" height="18" viewBox="0 0 20 20"><line x1="2" y1="10" x2="18" y2="10" stroke="${INK}" stroke-width="2.2"/><line x1="10" y1="2" x2="10" y2="18" stroke="#4a5899" stroke-width="2.2"/><circle cx="10" cy="10" r="2.6" fill="#f9f3e3" stroke="#4a5899" stroke-width="1.8"/></svg>`;
+    const imagWrap = (val, sz = 32) => `<span style="display:inline-flex;flex-direction:column;align-items:center"><svg width="${sz}" height="8" viewBox="0 0 32 10"><path d="M4 9 Q16 1 28 9" fill="none" stroke="#4a5899" stroke-width="2.4" stroke-linecap="round"/><line x1="16" y1="0" x2="16" y2="6" stroke="#4a5899" stroke-width="2"/></svg>${makeDialSVG(val,{size:sz,fill:'#5869b0',outerFill:'#3b4985'})}<svg width="${sz}" height="8" viewBox="0 0 32 10"><path d="M4 1 Q16 9 28 1" fill="none" stroke="#4a5899" stroke-width="2.4" stroke-linecap="round"/><line x1="16" y1="4" x2="16" y2="10" stroke="#4a5899" stroke-width="2"/></svg></span>`;
+    const powerHtml = (b, e) => `<span style="display:inline-flex;align-items:flex-end">${makeDialSVG(b,{size:34})}<svg width="16" height="28" viewBox="0 0 18 32" style="margin-bottom:4px"><path d="M1 26 Q8 12 16 6" fill="none" stroke="#d9a441" stroke-width="2.4" stroke-linecap="round"/><polygon points="17,5 11,5 15,10" fill="#d9a441"/></svg><span style="transform:translateY(-12px)">${makeDialSVG(e,{size:22,fill:'#d9a441',outerFill:'#b57a12'})}</span></span>`;
+    const rootHtml = (rad, deg) => `<span style="display:inline-flex;align-items:center;padding-top:6px"><span style="transform:translateY(-10px);margin-right:-3px">${makeDialSVG(deg,{size:20,fill:'#588f52',outerFill:'#3b6e36'})}</span><span style="display:inline-flex;border-top:2.4px solid ${INK};border-left:2.4px solid ${INK};border-top-left-radius:6px;padding:3px 6px 2px 6px;background:rgba(94,138,88,0.09)">${makeDialSVG(rad,{size:34})}</span></span>`;
+    const logHtml = (b, t) => `<span style="display:inline-flex;align-items:flex-end;gap:2px"><span style="transform:translateY(4px)">${makeDialSVG(b,{size:22,fill:'#4b80a6',outerFill:'#2e5b7d'})}</span><svg width="26" height="30" viewBox="0 0 28 32"><path d="M2 26 Q10 6 26 12" fill="none" stroke="#4b80a6" stroke-width="2.2" stroke-dasharray="3.5 2.5"/><circle cx="13" cy="12" r="4.2" fill="#f9f3e3" stroke="#4b80a6" stroke-width="2"/><circle cx="13" cy="12" r="1.4" fill="#4b80a6"/></svg>${makeDialSVG(t,{size:34})}</span>`;
+
+    [
+      ['等于号 (=) · 1 + 2 = 3', '双平行星轨 + 居中平衡菱形（棋盘等价平衡）', `<div style="display:flex;align-items:center;gap:8px">${makeDialSVG(3,{size:34})}${eqSvg}${makeDialSVG(3,{size:34})}</div>`],
+      ['纯虚数 · 3i', '旋转 90° 垂直正交轴 + 上下靛蓝弧括号', `<div style="display:flex;align-items:center">${imagWrap(3,34)}</div>`],
+      ['复数 · 2 + 3i', '水平实盘 ┼ 正交十字节点 ┼ 垂直虚盘', `<div style="display:flex;align-items:center;gap:6px">${makeDialSVG(2,{size:34})}${orthoPlus}${imagWrap(3,32)}</div>`],
+      ['指数 · 3² = 9', '底数盘经金色升维弧托起右上小卫星指数盘', `<div style="display:flex;align-items:center;gap:8px">${powerHtml(3,2)}${eqSvg}${makeDialSVG(9,{size:34})}</div>`],
+      ['开根号 · ³√27 = 3', '左上小盘锚定根次，折角石檐向内收束归根', `<div style="display:flex;align-items:center;gap:8px">${rootHtml(27,3)}${eqSvg}${makeDialSVG(3,{size:34})}</div>`],
+      ['对数 · log₃(9) = 2', '左下底数盘经虚线「问阶观察眼弧」指向目标盘', `<div style="display:flex;align-items:center;gap:8px">${logHtml(3,9)}${eqSvg}${makeDialSVG(2,{size:34})}</div>`]
+    ].forEach(([title, desc, html]) => {
+      advGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:66px;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
     });
 
     const cGrid = document.getElementById('corner-grid');
