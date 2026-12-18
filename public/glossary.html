@@ -156,10 +156,11 @@
     <h2>二、叙事石碑句式示例（零文字剧情拼接）</h2>
     <div class="grid-wide" id="lore-grid"></div>
 
-    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数 / 高阶运算）</h2>
+    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数 / 高阶与高中代数）</h2>
     <div class="dial-row" id="ternary-grid"></div>
     <div class="grid-wide" id="ternary-ext-grid" style="margin-top:12px"></div>
     <div class="grid-wide" id="ternary-adv-grid" style="margin-top:12px"></div>
+    <div class="grid-wide" id="ternary-alg-grid" style="margin-top:12px"></div>
     <div class="corner-demo" id="corner-grid"></div>
 
     <h2>四、十大元素色板与象形（ElementGlyph）</h2>
@@ -282,7 +283,7 @@
     const logHtml = (b, t) => `<span style="display:inline-flex;align-items:flex-end;gap:2px"><span style="transform:translateY(4px)">${makeDialSVG(b,{size:22,fill:'#4b80a6',outerFill:'#2e5b7d'})}</span><svg width="26" height="30" viewBox="0 0 28 32"><path d="M2 26 Q10 6 26 12" fill="none" stroke="#4b80a6" stroke-width="2.2" stroke-dasharray="3.5 2.5"/><circle cx="13" cy="12" r="4.2" fill="#f9f3e3" stroke="#4b80a6" stroke-width="2"/><circle cx="13" cy="12" r="1.4" fill="#4b80a6"/></svg>${makeDialSVG(t,{size:34})}</span>`;
 
     [
-      ['等于号 (=) · 1 + 2 = 3', '双平行星轨 + 居中平衡菱形（棋盘等价平衡）', `<div style="display:flex;align-items:center;gap:8px">${makeDialSVG(3,{size:34})}${eqSvg}${makeDialSVG(3,{size:34})}</div>`],
+      ['等于号 (=) · 3 = 3', '双平行星轨 + 居中平衡菱形（棋盘等价平衡）', `<div style="display:flex;align-items:center;gap:8px">${makeDialSVG(3,{size:34})}${eqSvg}${makeDialSVG(3,{size:34})}</div>`],
       ['纯虚数 · 3i', '旋转 90° 垂直正交轴 + 上下靛蓝弧括号', `<div style="display:flex;align-items:center">${imagWrap(3,34)}</div>`],
       ['复数 · 2 + 3i', '水平实盘 ┼ 正交十字节点 ┼ 垂直虚盘', `<div style="display:flex;align-items:center;gap:6px">${makeDialSVG(2,{size:34})}${orthoPlus}${imagWrap(3,32)}</div>`],
       ['指数 · 3² = 9', '底数盘经金色升维弧托起右上小卫星指数盘', `<div style="display:flex;align-items:center;gap:8px">${powerHtml(3,2)}${eqSvg}${makeDialSVG(9,{size:34})}</div>`],
@@ -290,6 +291,38 @@
       ['对数 · log₃(9) = 2', '左下底数盘经虚线「问阶观察眼弧」指向目标盘', `<div style="display:flex;align-items:center;gap:8px">${logHtml(3,9)}${eqSvg}${makeDialSVG(2,{size:34})}</div>`]
     ].forEach(([title, desc, html]) => {
       advGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:66px;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
+    });
+
+    // 高中代数全套视觉语法：未知数、方程、不等式、绝对值、函数、数列求和、阶乘、集合、三角函数
+    const algGrid = document.getElementById('ternary-alg-grid');
+    const varX = `<svg width="28" height="28" viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="4" fill="#f9f3e3" stroke="${INK}" stroke-width="2.4" stroke-dasharray="4 2.5"/></svg>`;
+    const varY = `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,4 28,16 16,28 4,16" fill="#f9f3e3" stroke="#4b80a6" stroke-width="2.4" stroke-dasharray="4 2.5"/></svg>`;
+    const varZ = `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,5 28,26 4,26" fill="#f9f3e3" stroke="#5e8a58" stroke-width="2.4" stroke-dasharray="4 2.5"/></svg>`;
+    const plusSvg = `<svg width="16" height="16" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><line x1="10" y1="3" x2="10" y2="17" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    const minusSvg = `<svg width="16" height="16" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10" stroke="#c4573b" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    const neqSvg = `<svg width="36" height="22" viewBox="0 0 36 22"><line x1="2" y1="7" x2="34" y2="7" stroke="${INK}" stroke-width="2.2"/><line x1="2" y1="15" x2="34" y2="15" stroke="${INK}" stroke-width="2.2"/><line x1="9" y1="20" x2="27" y2="2" stroke="#c4573b" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+    const leqSvg = `<svg width="24" height="24" viewBox="0 0 24 24"><polyline points="18,4 6,11 18,17" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="21" x2="18" y2="21" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    const absWrap = (inner) => `<span style="display:inline-flex;align-items:center;gap:4px"><svg width="6" height="32" viewBox="0 0 6 32"><line x1="3" y1="2" x2="3" y2="30" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/></svg>${inner}<svg width="6" height="32" viewBox="0 0 6 32"><line x1="3" y1="2" x2="3" y2="30" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/></svg></span>`;
+    const fnGate = `<svg width="46" height="30" viewBox="0 0 46 30"><line x1="0" y1="15" x2="10" y2="15" stroke="${INK}" stroke-width="2.2"/><path d="M12 4 H34 L30 15 L34 26 H12 L16 15 Z" fill="#e6be4c" fill-opacity="0.35" stroke="${INK}" stroke-width="2.2"/><line x1="36" y1="15" x2="46" y2="15" stroke="${INK}" stroke-width="2.2"/><polyline points="41,11 45,15 41,19" fill="none" stroke="${INK}" stroke-width="2.2"/></svg>`;
+    const sumArch = `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:1px">${makeDialSVG(9,{size:18,fill:'#d9a441'})}<svg width="24" height="24" viewBox="0 0 28 28"><polyline points="23,4 6,4 16,14 6,24 23,24" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${makeDialSVG(1,{size:16,fill:'#5e8a58'})}</span>`;
+    const factCascade = `<svg width="16" height="28" viewBox="0 0 16 28"><circle cx="5" cy="6" r="2.8" fill="#c4573b"/><circle cx="8" cy="14" r="2.2" fill="#d9a441"/><circle cx="11" cy="21" r="1.6" fill="${INK}"/></svg>`;
+    const setCap = `<svg width="44" height="28" viewBox="0 0 44 28"><circle cx="16" cy="14" r="10" fill="none" stroke="${INK}" stroke-width="2.2"/><circle cx="28" cy="14" r="10" fill="none" stroke="${INK}" stroke-width="2.2"/><path d="M22 6 A10 10 0 0 1 22 22 A10 10 0 0 1 22 6 Z" fill="#4b80a6" fill-opacity="0.55"/></svg>`;
+    const setCup = `<svg width="44" height="28" viewBox="0 0 44 28"><circle cx="16" cy="14" r="10" fill="#d9a441" fill-opacity="0.38" stroke="${INK}" stroke-width="2.2"/><circle cx="28" cy="14" r="10" fill="#d9a441" fill-opacity="0.38" stroke="${INK}" stroke-width="2.2"/></svg>`;
+    const trigSin = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="none" stroke="#8c7b6b" stroke-width="1.8"/><line x1="5" y1="18" x2="31" y2="18" stroke="#8c7b6b" stroke-width="1.4" stroke-dasharray="2 2"/><line x1="18" y1="18" x2="27" y2="9" stroke="${INK}" stroke-width="2"/><line x1="27" y1="9" x2="27" y2="18" stroke="#c4573b" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+    const trigCos = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="none" stroke="#8c7b6b" stroke-width="1.8"/><line x1="18" y1="18" x2="27" y2="9" stroke="${INK}" stroke-width="2"/><line x1="18" y1="18" x2="27" y2="18" stroke="#4b80a6" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+    const trigTan = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="16" cy="18" r="11" fill="none" stroke="#8c7b6b" stroke-width="1.8"/><line x1="16" y1="18" x2="27" y2="7" stroke="${INK}" stroke-width="2"/><line x1="27" y1="7" x2="27" y2="18" stroke="#588f52" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+
+    [
+      ['未知数 · x, y, z', '虚线空棋格：方格=x、菱格=y、三角=z（待填之位）', `<div style="display:flex;align-items:center;gap:12px">${varX}${varY}${varZ}</div>`],
+      ['一元二次方程 · x² - 1 = 0', '空棋格直接参与指数、加减与等号运算', `<div style="display:flex;align-items:center;gap:5px"><span style="display:inline-flex;align-items:flex-end">${varX}<span style="transform:translateY(-12px)">${makeDialSVG(2,{size:18,fill:'#d9a441'})}</span></span>${minusSvg}${makeDialSVG(1,{size:28})}${eqSvg}${makeDialSVG(0,{size:28})}</div>`],
+      ['不等式 · x ≤ 3 且 x ≠ 1', '敞口朝大数；等于号叠加斜斩即不等于', `<div style="display:flex;align-items:center;gap:6px">${varX}${leqSvg}${makeDialSVG(3,{size:28})}<span style="opacity:.35">|</span>${varX}${neqSvg}${makeDialSVG(1,{size:28})}</div>`],
+      ['绝对值 · | -3 | = 3', '双竖石柱夹壁，剥离左侧否定取反属性', `<div style="display:flex;align-items:center;gap:8px">${absWrap(negPrefix + makeDialSVG(3,{size:28,bgFill:'#EAE4EE',fill:'#635c6b'}))}${eqSvg}${makeDialSVG(3,{size:28})}</div>`],
+      ['函数映射 · y = f(x)', '法则漏斗门：左侧入参棋格 → 经法则变换 → 输出', `<div style="display:flex;align-items:center;gap:6px">${varX}${fnGate}${varY}</div>`],
+      ['数列求和 & 阶乘 · Σ, 3!', '折线汇聚拱门表连加；三点瀑布表阶乘连乘', `<div style="display:flex;align-items:center;gap:12px">${sumArch}${varX}<span style="opacity:.35">|</span><span style="display:inline-flex;align-items:center">${makeDialSVG(3,{size:30})}${factCascade}</span></div>`],
+      ['集合运算 · 交集 ∩ / 并集 ∪', '双圆叠印：仅涂梭形重叠区=交集，全涂=并集', `<div style="display:flex;align-items:center;gap:14px">${setCap}${setCup}</div>`],
+      ['三角函数 · sin / cos / tan', '单位圆几何投影：红竖线=sin、蓝横线=cos、绿切线=tan', `<div style="display:flex;align-items:center;gap:12px">${trigSin}${trigCos}${trigTan}</div>`]
+    ].forEach(([title, desc, html]) => {
+      algGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:66px;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
     });
 
     const cGrid = document.getElementById('corner-grid');
