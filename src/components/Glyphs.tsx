@@ -593,146 +593,175 @@ export const UIGlyph: React.FC<{ id: UIGlyphId; size?: number; color?: string }>
   );
 };
 
-/* ==================== 4. 卡牌专属象形文字印记（Pictographic Hieroglyphs） ==================== */
+/* ==================== 4. 叙事词根（18 个原子象形字）与卡牌双词根复合名印 ==================== */
+export type NarrativeRootId =
+  | 'crown'     // 冠：主宰、己身、契约核心
+  | 'ward'      // 守：盾壁、阻挡、庇护
+  | 'lantern'   // 灯：微火、灯灵、引路之光
+  | 'offer'     // 献：薪柴、祭坛、化为代价
+  | 'leaf'      // 林：草木、生长、林野
+  | 'venom'     // 毒：紫露、沼泽、缓慢侵蚀
+  | 'spring'    // 泉：流水、水镜、满溢之源
+  | 'beast'     // 兽：林野走兽、灵兽
+  | 'ember'     // 烬：余火、灼热、烈焰
+  | 'shell'     // 壳：甲壳、石屋、坚硬载体
+  | 'spark'     // 雷：疾电、闪击、骤变
+  | 'wing'      // 翼：飞禽、滑翔、高空来客
+  | 'journey'   // 旅：行囊、归途、迁徙置换
+  | 'shepherd'  // 牧：牧杖、汇聚、召唤驱使
+  | 'gaze'      // 窥：慧眼、预知、审视
+  | 'mist'      // 雾：无色、褪色、遗忘之境
+  | 'shadow'    // 影：暗幕、夜色、低语
+  | 'hourglass' // 时：沙漏、钟楼、轮回终焉
+  | 'vial'      // 药：秘药瓶、灾厄容器
+  | 'puppet'    // 傀：丝线木偶、替身造物
+  | 'frost';    // 霜：寒冰、凝滞、冬霜
+
 /**
- * 每一张生物与事件卡都拥有专属的手绘象形文字（如鹿角盾、烛灵、毒蛙、水壶、火狐、背屋龟、飞鼠、刺猬、灯鸮、鸦官、药师猫等）
+ * 叙事原子象形词根：极简手绘单字，既用于卡牌复合名，也用于世界观叙事石碑
+ */
+export const RootGlyph: React.FC<{ id: NarrativeRootId; size?: number; color?: string }> = ({
+  id,
+  size = 16,
+  color = '#2a211d',
+}) => {
+  const s = { stroke: color, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" style={{ display: 'block', flexShrink: 0 }}>
+      <g {...s}>
+        {id === 'crown' && (
+          <><path d="M5 20 L7 9 L12 14 L14 6 L16 14 L21 9 L23 20 Z" /><line x1="6" y1="23" x2="22" y2="23" /></>
+        )}
+        {id === 'ward' && (
+          <><path d="M14 4 L22 7 V14 C22 19 18 22 14 24 C10 22 6 19 6 14 V7 Z" /><line x1="14" y1="9" x2="14" y2="19" /></>
+        )}
+        {id === 'lantern' && (
+          <><path d="M14 4 C12 7 12 9 14 10 C16 9 16 7 14 4 Z" /><rect x="9" y="11" width="10" height="11" rx="3" /><line x1="11" y1="24" x2="17" y2="24" /></>
+        )}
+        {id === 'offer' && (
+          <><path d="M8 12 H20 L17 19 H11 Z" /><line x1="14" y1="19" x2="14" y2="24" /><line x1="10" y1="24" x2="18" y2="24" /><path d="M11 8 Q14 4 17 8" /></>
+        )}
+        {id === 'leaf' && (
+          <><path d="M6 22 C6 12 13 6 22 6 C22 15 16 22 6 22 Z" /><line x1="6" y1="22" x2="17" y2="11" /></>
+        )}
+        {id === 'venom' && (
+          <><path d="M14 4 C10 11 7 14 7 18 A7 7 0 0 0 21 18 C21 14 18 11 14 4 Z" /><circle cx="12" cy="18" r="1.2" fill={color} /><circle cx="16" cy="18" r="1.2" fill={color} /></>
+        )}
+        {id === 'spring' && (
+          <><path d="M5 11 Q10 7 14 11 T23 11" /><path d="M5 17 Q10 13 14 17 T23 17" /><circle cx="14" cy="22" r="2" /></>
+        )}
+        {id === 'beast' && (
+          <><path d="M9 11 L7 5 L12 9 M19 11 L21 5 L16 9" /><circle cx="14" cy="16" r="6" /><circle cx="12" cy="15.5" r="1" fill={color} /><circle cx="16" cy="15.5" r="1" fill={color} /></>
+        )}
+        {id === 'ember' && (
+          <><path d="M14 4 C9 10 7 15 9 20 C11 23 17 23 19 20 C21 15 19 10 14 4 Z" /><circle cx="14" cy="17" r="2.2" fill={color} /></>
+        )}
+        {id === 'shell' && (
+          <><path d="M5 20 A9 10 0 0 1 23 20 Z" /><line x1="5" y1="20" x2="23" y2="20" /><path d="M14 10 V20" /></>
+        )}
+        {id === 'spark' && (
+          <polygon points="16,4 8,15 14,15 12,24 20,12 14,12" />
+        )}
+        {id === 'wing' && (
+          <><path d="M4 16 Q11 6 24 8 Q18 15 14 21 Q9 21 4 16 Z" /><path d="M10 15 Q15 12 20 11" /></>
+        )}
+        {id === 'journey' && (
+          <><rect x="7" y="10" width="14" height="12" rx="3" /><path d="M11 10 V7 A3 3 0 0 1 17 7 V10" /><line x1="7" y1="15" x2="21" y2="15" /></>
+        )}
+        {id === 'shepherd' && (
+          <><path d="M14 24 V9 A4 4 0 0 1 22 9" /><circle cx="9" cy="15" r="2" /><circle cx="9" cy="21" r="2" /></>
+        )}
+        {id === 'gaze' && (
+          <><path d="M4 14 Q14 6 24 14 Q14 22 4 14 Z" /><circle cx="14" cy="14" r="3" /><circle cx="14" cy="14" r="1" fill={color} /></>
+        )}
+        {id === 'mist' && (
+          <><circle cx="14" cy="14" r="8" strokeDasharray="3.5 3" /><path d="M9 14 H19" /></>
+        )}
+        {id === 'shadow' && (
+          <><path d="M18 6 A9 9 0 1 0 21 20 A7 7 0 1 1 18 6 Z" /><circle cx="20" cy="11" r="1.4" fill={color} /></>
+        )}
+        {id === 'hourglass' && (
+          <><line x1="7" y1="5" x2="21" y2="5" /><line x1="7" y1="23" x2="21" y2="23" /><path d="M9 5 L19 23 M19 5 L9 23" /></>
+        )}
+        {id === 'vial' && (
+          <><line x1="11" y1="5" x2="17" y2="5" /><path d="M12 5 V10 L7 19 A4 4 0 0 0 11 23 H17 A4 4 0 0 0 21 19 L16 10 V5" /><line x1="9" y1="18" x2="19" y2="18" /></>
+        )}
+        {id === 'puppet' && (
+          <><line x1="6" y1="6" x2="22" y2="6" /><line x1="10" y1="6" x2="10" y2="14" /><line x1="18" y1="6" x2="18" y2="14" /><circle cx="14" cy="18" r="5" /></>
+        )}
+        {id === 'frost' && (
+          <><line x1="14" y1="4" x2="14" y2="24" /><line x1="5.5" y1="9" x2="22.5" y2="19" /><line x1="22.5" y1="9" x2="5.5" y2="19" /></>
+        )}
+      </g>
+    </svg>
+  );
+};
+
+/**
+ * 卡牌双词根复合名映射（所有词根均可直接复用在游戏叙事中）
+ */
+export const CARD_NAME_ROOTS: Record<string, [NarrativeRootId, NarrativeRootId]> = {
+  // 包1：旅人牌组
+  p_bio1: ['crown', 'ward'],      // 冠守
+  p_bio2: ['lantern', 'offer'],   // 灯薪
+  p_bio3: ['leaf', 'venom'],      // 林露
+  p_bio4: ['spring', 'beast'],    // 泉兽
+  p_bio5: ['ember', 'beast'],     // 烬狐
+  p_bio6: ['shell', 'venom'],     // 壳沼
+  p_bio7: ['spark', 'wing'],      // 雷翼
+  p_bio8: ['ember', 'journey'],   // 烬旅
+  p_bio9: ['lantern', 'shepherd'],// 灯牧
+  p_evt1: ['ember', 'leaf'],      // 烬愈
+  p_evt2: ['leaf', 'journey'],    // 林拾
+  p_evt3: ['spring', 'ward'],     // 镜守
+  p_evt4: ['spring', 'gaze'],     // 泉窥
+  p_evt5: ['spark', 'journey'],   // 雷归
+  p_evt6: ['ember', 'shepherd'],  // 烬漫
+  p_evt7: ['mist', 'shell'],      // 雾褪
+  p_evt8: ['journey', 'shell'],   // 囊换
+  p_evt9: ['mist', 'offer'],      // 雾献
+
+  // 包2：对手1（钟楼光暗）
+  e1_boss: ['hourglass', 'wing'], // 时鸦
+  e1_bio1: ['shadow', 'shell'],   // 影壳
+  e1_bio2: ['lantern', 'ward'],   // 灯守
+  e1_evt1: ['shadow', 'mist'],    // 影蚀
+
+  // 包2：对手2（秘药傀儡师）
+  e2_boss: ['vial', 'shepherd'],  // 药牧
+  e2_bio1: ['venom', 'puppet'],   // 毒傀
+  e2_bio2: ['ember', 'puppet'],   // 烬傀
+  e2_bio3: ['frost', 'puppet'],   // 霜傀
+  e2_bio4: ['shadow', 'puppet'],  // 影傀
+  e2_bio5: ['shell', 'puppet'],   // 石傀
+  e2_evt1: ['wing', 'gaze'],      // 翼窥
+  e2_evt2: ['vial', 'venom'],     // 灾瓶
+};
+
+/**
+ * 卡牌顶部居中复合象形名印：[词根A] · [词根B]
  */
 export const CardSigil: React.FC<{ templateId: string; size?: number; color?: string }> = ({
   templateId,
   size = 18,
   color = '#2a211d',
 }) => {
-  const s = { stroke: color, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  const pair = CARD_NAME_ROOTS[templateId] ?? ['mist', 'shell'];
   return (
-    <svg width={size * 1.9} height={size} viewBox="0 0 56 30" style={{ display: 'block', flexShrink: 0 }}>
-      <g {...s}>
-        {templateId === 'p_bio1' && (
-          /* 鹿角守卫象形：双枝鹿角 + 圆盾 */
-          <>
-            <path d="M18 14 L14 5 M16 9 L10 7 M38 14 L42 5 M40 9 L46 7" />
-            <circle cx="28" cy="18" r="8" />
-            <circle cx="28" cy="18" r="2" fill={color} />
-          </>
-        )}
-        {templateId === 'p_bio2' && (
-          /* 烛火小灵象形：小火苗 + 蜡柱 + 双小翅 */
-          <>
-            <path d="M28 4 C25 8 25 11 28 12 C31 11 31 8 28 4 Z" />
-            <rect x="24" y="13" width="8" height="12" rx="2" />
-            <path d="M24 17 Q14 14 12 21 M32 17 Q42 14 44 21" />
-          </>
-        )}
-        {templateId === 'p_bio3' && (
-          /* 青苔毒蛙象形：蛙眼圆丘 + 蹲伏足 + 毒滴 */
-          <>
-            <circle cx="22" cy="11" r="3" />
-            <circle cx="34" cy="11" r="3" />
-            <path d="M16 17 Q28 11 40 17 Q38 25 28 25 Q18 25 16 17 Z" />
-            <path d="M13 24 L18 22 M43 24 L38 22" />
-          </>
-        )}
-        {templateId === 'p_bio4' && (
-          /* 满溢水獭象形：双耳圆头 + 溢出水波陶罐 */
-          <>
-            <path d="M20 11 H36 L34 25 H22 Z" />
-            <path d="M14 9 Q28 3 42 9" />
-            <path d="M16 17 Q11 19 14 23 M40 17 Q45 19 42 23" />
-          </>
-        )}
-        {templateId === 'p_bio5' && (
-          /* 赤焰火狐象形：尖耳狐面 + 卷曲焰尾 */
-          <>
-            <polygon points="18,14 15,5 23,11 33,11 41,5 38,14 28,25" />
-            <path d="M40 22 Q49 18 47 10" />
-          </>
-        )}
-        {templateId === 'p_bio6' && (
-          /* 沼屋巨龟象形：穹顶龟甲 + 小屋尖顶 */
-          <>
-            <path d="M11 23 A17 11 0 0 1 45 23 Z" />
-            <path d="M22 12 L28 5 L34 12" />
-            <line x1="16" y1="23" x2="16" y2="27" />
-            <line x1="40" y1="23" x2="40" y2="27" />
-          </>
-        )}
-        {templateId === 'p_bio7' && (
-          /* 电尾飞鼠象形：滑翔飞翼 + 折线电尾 */
-          <>
-            <path d="M10 13 Q28 6 46 13 L35 21 H21 Z" />
-            <polyline points="28,21 24,25 32,26 28,29" />
-          </>
-        )}
-        {templateId === 'p_bio8' && (
-          /* 炭刺小猬象形：圆身 + 放射背刺 */
-          <>
-            <path d="M15 23 A13 11 0 0 1 41 23 Z" />
-            <path d="M16 14 L11 9 M22 10 L20 4 M28 9 L28 3 M34 10 L36 4 M40 14 L45 9" />
-          </>
-        )}
-        {templateId === 'p_bio9' && (
-          /* 星灯牧鸮象形：鸮耳双大眼 + 悬灯牧杖 */
-          <>
-            <circle cx="22" cy="14" r="4" />
-            <circle cx="34" cy="14" r="4" />
-            <path d="M17 9 L21 11 M39 9 L35 11" />
-            <polygon points="28,16 26,20 30,20" fill={color} />
-            <path d="M12 26 V10 Q12 5 16 6" />
-          </>
-        )}
-        {templateId === 'e1_boss' && (
-          /* 沙漏鸦官象形：尖喙鸦帽 + 沙漏 */
-          <>
-            <path d="M15 11 L28 4 L41 11 Z" />
-            <path d="M21 14 H35 L21 26 H35 Z" />
-          </>
-        )}
-        {templateId === 'e2_boss' && (
-          /* 四瓶药师猫象形：猫耳兜帽 + 四圆药滴 */
-          <>
-            <path d="M18 16 L20 6 L26 11 H30 L36 6 L38 16" />
-            <circle cx="15" cy="23" r="2.2" />
-            <circle cx="23.5" cy="23" r="2.2" />
-            <circle cx="32.5" cy="23" r="2.2" />
-            <circle cx="41" cy="23" r="2.2" />
-          </>
-        )}
-        {templateId === 'e1_bio1' && (
-          /* 钟盔甲虫象形：大铜钟 + 双触角 */
-          <>
-            <path d="M18 24 C18 12 22 8 28 8 C34 8 38 12 38 24 Z" />
-            <path d="M23 8 L19 4 M33 8 L37 4" />
-            <circle cx="28" cy="26" r="1.8" fill={color} />
-          </>
-        )}
-        {templateId === 'e1_bio2' && (
-          /* 微光守灯人象形：提灯 + 四芒星 */
-          <>
-            <polygon points="28,5 36,15 28,25 20,15" />
-            <circle cx="28" cy="15" r="2.5" fill={color} />
-            <line x1="12" y1="15" x2="17" y2="15" />
-            <line x1="39" y1="15" x2="44" y2="15" />
-          </>
-        )}
-        {templateId.startsWith('e2_bio') && (
-          /* 引唤傀儡象形：木偶十字架 + 铃 */
-          <>
-            <line x1="14" y1="7" x2="42" y2="7" />
-            <line x1="20" y1="7" x2="20" y2="16" />
-            <line x1="36" y1="7" x2="36" y2="16" />
-            <circle cx="28" cy="19" r="6" />
-          </>
-        )}
-        {templateId.includes('evt') && (
-          /* 事件卷轴象形：双卷轴端 + 中央星印 */
-          <>
-            <rect x="13" y="7" width="30" height="16" rx="3" />
-            <line x1="9" y1="7" x2="9" y2="23" />
-            <line x1="47" y1="7" x2="47" y2="23" />
-            <polygon points="28,10 31,15 28,20 25,15" fill={color} />
-          </>
-        )}
-      </g>
-    </svg>
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: Math.max(2, Math.round(size * 0.14)) }}>
+      <RootGlyph id={pair[0]} size={size} color={color} />
+      <span
+        style={{
+          width: Math.max(2.5, size * 0.16),
+          height: Math.max(2.5, size * 0.16),
+          borderRadius: '50%',
+          background: color,
+          opacity: 0.45,
+          display: 'block',
+        }}
+      />
+      <RootGlyph id={pair[1]} size={size} color={color} />
+    </div>
   );
 };
 

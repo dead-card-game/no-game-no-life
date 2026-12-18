@@ -141,21 +141,28 @@
     <h1>林野牌谱 · 零文字象形 & 三进制开发词表</h1>
     <p class="subtitle">直观对照所有 SVG 象形造字、阶梯三进制圆环扇形（1–3 纯扇形 / 4–9 两层 / 10–27 三层）、卡面四角配色与十大元素色板。</p>
 
-    <h2>一、阶梯三进制数字系统（TernaryDial）</h2>
+    <h2>〇、叙事原子词根表（21 个可复用象形词根）</h2>
+    <p class="subtitle" style="margin-bottom:12px">所有单位名、事件名与世界观叙事石碑均由以下 21 个原子象形词根拼接而成；玩家在打牌中认识词根，就能在剧情中自然读懂叙事。</p>
+    <div class="grid" id="root-grid"></div>
+
+    <h2>一、卡牌双词根复合名表（30 张卡 = 词根 A · 词根 B）</h2>
+    <div class="grid-wide" id="sigil-grid"></div>
+
+    <h2>二、叙事石碑句式示例（零文字剧情拼接）</h2>
+    <div class="grid-wide" id="lore-grid"></div>
+
+    <h2>三、阶梯三进制数字系统（TernaryDial）</h2>
     <div class="dial-row" id="ternary-grid"></div>
     <div class="corner-demo" id="corner-grid"></div>
 
-    <h2>二、十大元素色板与象形（ElementGlyph）</h2>
+    <h2>四、十大元素色板与象形（ElementGlyph）</h2>
     <div class="grid" id="element-grid"></div>
 
-    <h2>三、关键词与状态单符号（KeywordGlyph · 共 22 个）</h2>
+    <h2>五、关键词与状态单符号（KeywordGlyph · 共 22 个）</h2>
     <div class="grid-wide" id="keyword-grid"></div>
 
-    <h2>四、UI 与动作基础词表（UIGlyph · 共 39 个）</h2>
+    <h2>六、UI 与动作基础词表（UIGlyph）</h2>
     <div class="grid" id="ui-grid"></div>
-
-    <h2>五、卡牌专属象形名印（CardSigil）</h2>
-    <div class="grid" id="sigil-grid"></div>
   </div>
 
   <script>
@@ -327,24 +334,89 @@
       uGrid.innerHTML += `<div class="item"><div class="icon-box"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div><div class="meta"><div class="title">${label}</div><div class="code">${id}</div></div></div>`;
     });
 
-    // 5. 卡牌专属象形名印
-    const sigils = [
-      ['p_bio1', '生物1 · 绒角守卫', '<path d="M18 14 L14 5 M16 9 L10 7 M38 14 L42 5 M40 9 L46 7"/><circle cx="28" cy="18" r="8"/><circle cx="28" cy="18" r="2" fill="#2a211d"/>'],
-      ['p_bio2', '生物2 · 烛火小灵', '<path d="M28 4 C25 8 25 11 28 12 C31 11 31 8 28 4 Z"/><rect x="24" y="13" width="8" height="12" rx="2"/><path d="M24 17 Q14 14 12 21 M32 17 Q42 14 44 21"/>'],
-      ['p_bio3', '生物3 · 青苔毒蛙', '<circle cx="22" cy="11" r="3"/><circle cx="34" cy="11" r="3"/><path d="M16 17 Q28 11 40 17 Q38 25 28 25 Q18 25 16 17 Z"/><path d="M13 24 L18 22 M43 24 L38 22"/>'],
-      ['p_bio4', '生物4 · 满溢水獭', '<path d="M20 11 H36 L34 25 H22 Z"/><path d="M14 9 Q28 3 42 9"/><path d="M16 17 Q11 19 14 23 M40 17 Q45 19 42 23"/>'],
-      ['p_bio5', '生物5 · 赤焰火狐', '<polygon points="18,14 15,5 23,11 33,11 41,5 38,14 28,25"/><path d="M40 22 Q49 18 47 10"/>'],
-      ['p_bio6', '生物6 · 沼屋巨龟', '<path d="M11 23 A17 11 0 0 1 45 23 Z"/><path d="M22 12 L28 5 L34 12"/><line x1="16" y1="23" x2="16" y2="27"/><line x1="40" y1="23" x2="40" y2="27"/>'],
-      ['p_bio7', '生物7 · 电尾飞鼠', '<path d="M10 13 Q28 6 46 13 L35 21 H21 Z"/><polyline points="28,21 24,25 32,26 28,29"/>'],
-      ['p_bio8', '生物8 · 炭刺小猬', '<path d="M15 23 A13 11 0 0 1 41 23 Z"/><path d="M16 14 L11 9 M22 10 L20 4 M28 9 L28 3 M34 10 L36 4 M40 14 L45 9"/>'],
-      ['p_bio9', '生物9 · 星灯牧鸮', '<circle cx="22" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><path d="M17 9 L21 11 M39 9 L35 11"/><polygon points="28,16 26,20 30,20" fill="#2a211d"/><path d="M12 26 V10 Q12 5 16 6"/>'],
-      ['e1_boss', '敌对1 · 沙漏鸦官', '<path d="M15 11 L28 4 L41 11 Z"/><path d="M21 14 H35 L21 26 H35 Z"/>'],
-      ['e2_boss', '敌对2 · 四瓶药师猫', '<path d="M18 16 L20 6 L26 11 H30 L36 6 L38 16"/><circle cx="15" cy="23" r="2.2"/><circle cx="23.5" cy="23" r="2.2"/><circle cx="32.5" cy="23" r="2.2"/><circle cx="41" cy="23" r="2.2"/>'],
-      ['evt', '全部事件卡 · 卷轴印', '<rect x="13" y="7" width="30" height="16" rx="3"/><line x1="9" y1="7" x2="9" y2="23"/><line x1="47" y1="7" x2="47" y2="23"/><polygon points="28,10 31,15 28,20 25,15" fill="#2a211d"/>']
+    // 0. 21 个叙事原子词根
+    const ROOTS = {
+      crown:     ['冠', '己身、主宰、契约核心', '<path d="M5 20 L7 9 L12 14 L14 6 L16 14 L21 9 L23 20 Z"/><line x1="6" y1="23" x2="22" y2="23"/>'],
+      ward:      ['守', '盾壁、驻守、庇护阻挡', '<path d="M14 4 L22 7 V14 C22 19 18 22 14 24 C10 22 6 19 6 14 V7 Z"/><line x1="14" y1="9" x2="14" y2="19"/>'],
+      lantern:   ['灯', '微火、灯灵、引路之光', '<path d="M14 4 C12 7 12 9 14 10 C16 9 16 7 14 4 Z"/><rect x="9" y="11" width="10" height="11" rx="3"/><line x1="11" y1="24" x2="17" y2="24"/>'],
+      offer:     ['献', '薪柴、祭坛、化为代价', '<path d="M8 12 H20 L17 19 H11 Z"/><line x1="14" y1="19" x2="14" y2="24"/><line x1="10" y1="24" x2="18" y2="24"/><path d="M11 8 Q14 4 17 8"/>'],
+      leaf:      ['林', '草木、生长、林野生机', '<path d="M6 22 C6 12 13 6 22 6 C22 15 16 22 6 22 Z"/><line x1="6" y1="22" x2="17" y2="11"/>'],
+      venom:     ['毒', '紫露、沼泽、缓慢侵蚀', '<path d="M14 4 C10 11 7 14 7 18 A7 7 0 0 0 21 18 C21 14 18 11 14 4 Z"/><circle cx="12" cy="18" r="1.2" fill="#2a211d"/><circle cx="16" cy="18" r="1.2" fill="#2a211d"/>'],
+      spring:    ['泉', '流水、水镜、满溢之源', '<path d="M5 11 Q10 7 14 11 T23 11"/><path d="M5 17 Q10 13 14 17 T23 17"/><circle cx="14" cy="22" r="2"/>'],
+      beast:     ['兽', '林野走兽、有耳灵兽', '<path d="M9 11 L7 5 L12 9 M19 11 L21 5 L16 9"/><circle cx="14" cy="16" r="6"/><circle cx="12" cy="15.5" r="1" fill="#2a211d"/><circle cx="16" cy="15.5" r="1" fill="#2a211d"/>'],
+      ember:     ['烬', '余火、灼热、焚烧之焰', '<path d="M14 4 C9 10 7 15 9 20 C11 23 17 23 19 20 C21 15 19 10 14 4 Z"/><circle cx="14" cy="17" r="2.2" fill="#2a211d"/>'],
+      shell:     ['壳', '甲壳、石屋、坚硬载体', '<path d="M5 20 A9 10 0 0 1 23 20 Z"/><line x1="5" y1="20" x2="23" y2="20"/><path d="M14 10 V20"/>'],
+      spark:     ['雷', '疾电、闪击、骤然撤阵', '<polygon points="16,4 8,15 14,15 12,24 20,12 14,12"/>'],
+      wing:      ['翼', '飞禽、滑翔、高空来客', '<path d="M4 16 Q11 6 24 8 Q18 15 14 21 Q9 21 4 16 Z"/><path d="M10 15 Q15 12 20 11"/>'],
+      journey:   ['旅', '行囊、归途、迁徙置换', '<rect x="7" y="10" width="14" height="12" rx="3"/><path d="M11 10 V7 A3 3 0 0 1 17 7 V10"/><line x1="7" y1="15" x2="21" y2="15"/>'],
+      shepherd:  ['牧', '牧杖、汇聚、召唤驱使', '<path d="M14 24 V9 A4 4 0 0 1 22 9"/><circle cx="9" cy="15" r="2"/><circle cx="9" cy="21" r="2"/>'],
+      gaze:      ['窥', '慧眼、预知、审视后阵', '<path d="M4 14 Q14 6 24 14 Q14 22 4 14 Z"/><circle cx="14" cy="14" r="3"/><circle cx="14" cy="14" r="1" fill="#2a211d"/>'],
+      mist:      ['雾', '无色、褪色、遗忘之境', '<circle cx="14" cy="14" r="8" stroke-dasharray="3.5 3"/><path d="M9 14 H19"/>'],
+      shadow:    ['影', '暗幕、夜色、钟楼低语', '<path d="M18 6 A9 9 0 1 0 21 20 A7 7 0 1 1 18 6 Z"/><circle cx="20" cy="11" r="1.4" fill="#2a211d"/>'],
+      hourglass: ['时', '沙漏、钟楼、轮回终焉', '<line x1="7" y1="5" x2="21" y2="5"/><line x1="7" y1="23" x2="21" y2="23"/><path d="M9 5 L19 23 M19 5 L9 23"/>'],
+      vial:      ['药', '秘药瓶、灾厄容器', '<line x1="11" y1="5" x2="17" y2="5"/><path d="M12 5 V10 L7 19 A4 4 0 0 0 11 23 H17 A4 4 0 0 0 21 19 L16 10 V5"/><line x1="9" y1="18" x2="19" y2="18"/>'],
+      puppet:    ['傀', '丝线木偶、替身造物', '<line x1="6" y1="6" x2="22" y2="6"/><line x1="10" y1="6" x2="10" y2="14"/><line x1="18" y1="6" x2="18" y2="14"/><circle cx="14" cy="18" r="5"/>'],
+      frost:     ['霜', '寒冰、凝滞、冬霜', '<line x1="14" y1="4" x2="14" y2="24"/><line x1="5.5" y1="9" x2="22.5" y2="19"/><line x1="22.5" y1="9" x2="5.5" y2="19"/>']
+    };
+
+    function rootSvg(id, sz = 24) {
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 28 28" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ROOTS[id][2]}</svg>`;
+    }
+
+    const rGrid = document.getElementById('root-grid');
+    Object.entries(ROOTS).forEach(([id, [zh, desc]]) => {
+      rGrid.innerHTML += `<div class="item"><div class="icon-box">${rootSvg(id, 26)}</div><div class="meta"><div class="title">${zh} <span class="code">${id}</span></div><div class="desc">${desc}</div></div></div>`;
+    });
+
+    // 1. 30 张卡牌双词根复合名表
+    const compounds = [
+      ['p_bio1', '冠守', 'crown', 'ward', '包1·生物1 · 戴冠的己身守护者'],
+      ['p_bio2', '灯薪', 'lantern', 'offer', '包1·生物2 · 愿化作薪火的烛灵'],
+      ['p_bio3', '林露', 'leaf', 'venom', '包1·生物3 · 携带林间毒露的蛙'],
+      ['p_bio4', '泉兽', 'spring', 'beast', '包1·生物4 · 抱持满溢之泉的水獭'],
+      ['p_bio5', '烬狐', 'ember', 'beast', '包1·生物5 · 尾燃余烬的火兽'],
+      ['p_bio6', '壳沼', 'shell', 'venom', '包1·生物6 · 背负毒沼小屋的巨龟'],
+      ['p_bio7', '雷翼', 'spark', 'wing', '包1·生物7 · 越过前线闪击的飞鼠'],
+      ['p_bio8', '烬旅', 'ember', 'journey', '包1·生物8 · 燃尽即归牌堆的旅猬'],
+      ['p_bio9', '灯牧', 'lantern', 'shepherd', '包1·生物9 · 牧养「灯薪」的夜鸮'],
+      ['p_evt1', '烬愈', 'ember', 'leaf', '包1·事件1 · 灼伤而后新生愈合'],
+      ['p_evt2', '林拾', 'leaf', 'journey', '包1·事件2 · 林野行囊采撷'],
+      ['p_evt3', '镜守', 'spring', 'ward', '包1·事件3 · 水镜折射援护'],
+      ['p_evt4', '泉窥', 'spring', 'gaze', '包1·事件4 · 映泉窥视命运牌顶'],
+      ['p_evt5', '雷归', 'spark', 'journey', '包1·事件5 · 疾雷掩护前线撤回'],
+      ['p_evt6', '烬漫', 'ember', 'shepherd', '包1·事件6 · 驱使余烬蔓延战场'],
+      ['p_evt7', '雾褪', 'mist', 'shell', '包1·事件7 · 雾幕吞没全场色彩'],
+      ['p_evt8', '囊换', 'journey', 'shell', '包1·事件8 · 行囊与保留区置换'],
+      ['p_evt9', '雾献', 'mist', 'offer', '包1·事件9 · 五色归一化作祭费'],
+      ['e1_boss', '时鸦', 'hourglass', 'wing', '对手1·代表 · 执掌沙漏的钟楼鸦官'],
+      ['e1_bio1', '影壳', 'shadow', 'shell', '对手1·生物1 · 暗影铜钟嘲讽甲虫'],
+      ['e1_bio2', '灯守', 'lantern', 'ward', '对手1·生物2 · 钟楼微光守灯人'],
+      ['e1_evt1', '影蚀', 'shadow', 'mist', '对手1·事件1 · 暗影低语永久削攻'],
+      ['e2_boss', '药牧', 'vial', 'shepherd', '对手2·代表 · 驱使四瓶傀儡的药师猫'],
+      ['e2_bio1', '毒傀', 'venom', 'puppet', '对手2·生物1 · 施毒引唤木偶'],
+      ['e2_bio2', '烬傀', 'ember', 'puppet', '对手2·生物2 · 施燃引唤木偶'],
+      ['e2_bio3', '霜傀', 'frost', 'puppet', '对手2·生物3 · 施冻引唤木偶'],
+      ['e2_bio4', '影傀', 'shadow', 'puppet', '对手2·生物4 · 施弱引唤木偶'],
+      ['e2_bio5', '石傀', 'shell', 'puppet', '对手2·生物5 · 怒火固定的石偶'],
+      ['e2_evt1', '翼窥', 'wing', 'gaze', '对手2·事件1 · 俯瞰后阵过牌'],
+      ['e2_evt2', '灾瓶', 'vial', 'venom', '对手2·事件2 · 四重异常秘药瓶']
     ];
     const sGrid = document.getElementById('sigil-grid');
-    sigils.forEach(([id, label, svg]) => {
-      sGrid.innerHTML += `<div class="item"><div class="icon-box" style="width:54px"><svg width="46" height="26" viewBox="0 0 56 30" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div><div class="meta"><div class="title">${label}</div><div class="code">${id}</div></div></div>`;
+    compounds.forEach(([id, zh, r1, r2, desc]) => {
+      sGrid.innerHTML += `<div class="item"><div class="icon-box" style="width:66px;gap:3px">${rootSvg(r1, 22)}<span style="opacity:.4">·</span>${rootSvg(r2, 22)}</div><div class="meta"><div class="title">${zh} <span class="code">${ROOTS[r1][0]}+${ROOTS[r2][0]}</span></div><div class="desc">${desc}</div></div></div>`;
+    });
+
+    // 2. 叙事句式示例
+    const loreSamples = [
+      [['lantern', 'shepherd', 'offer', 'lantern'], '「灯牧以灯为薪，献光引路」—— 解释生物9与生物2的同源羁绊'],
+      [['hourglass', 'wing', 'ward', 'shadow'], '「时鸦居影而守，暗蚀万物」—— 钟楼关卡 Boss 1 碑文'],
+      [['vial', 'shepherd', 'puppet', 'venom', 'ember', 'frost'], '「药牧牵傀，毒烬霜影齐降」—— 药师猫关卡 Boss 2 碑文'],
+      [['crown', 'ward', 'journey', 'mist', 'spring'], '「冠守携囊入雾，映泉窥命」—— 玩家旅途开篇石碑']
+    ];
+    const lGrid = document.getElementById('lore-grid');
+    loreSamples.forEach(([seq, gloss]) => {
+      const icons = seq.map(r => rootSvg(r, 24)).join('<span style="opacity:.35;margin:0 2px">·</span>');
+      lGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="display:flex;align-items:center;background:#eadcc0;padding:8px 12px;border-radius:10px;border:1.5px solid #2a211d;width:100%;justify-content:center">${icons}</div><div class="desc" style="color:#2a211d;font-weight:600">${gloss}</div></div>`;
     });
   </script>
 </body>

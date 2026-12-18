@@ -6,7 +6,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio1: {
     id: 'p_bio1',
     sheetCode: '生物1',
-    name: '绒角守卫',
+    name: '冠守',
     subtitle: '代表“自己”的守护者',
     type: '生物',
     attack: 1,
@@ -23,7 +23,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio2: {
     id: 'p_bio2',
     sheetCode: '生物2',
-    name: '烛火小灵',
+    name: '灯薪',
     type: '生物',
     attack: 0,
     maxHp: 1,
@@ -38,7 +38,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio3: {
     id: 'p_bio3',
     sheetCode: '生物3',
-    name: '青苔毒蛙',
+    name: '林露',
     type: '生物',
     attack: 1,
     maxHp: 2,
@@ -53,7 +53,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio4: {
     id: 'p_bio4',
     sheetCode: '生物4',
-    name: '满溢水獭',
+    name: '泉兽',
     type: '生物',
     attack: 2,
     maxHp: 2,
@@ -68,7 +68,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio5: {
     id: 'p_bio5',
     sheetCode: '生物5',
-    name: '赤焰火狐',
+    name: '烬狐',
     type: '生物',
     attack: 3,
     maxHp: 3,
@@ -83,7 +83,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio6: {
     id: 'p_bio6',
     sheetCode: '生物6',
-    name: '沼屋巨龟',
+    name: '壳沼',
     type: '生物',
     attack: 1,
     maxHp: 7,
@@ -98,7 +98,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio7: {
     id: 'p_bio7',
     sheetCode: '生物7',
-    name: '电尾飞鼠',
+    name: '雷翼',
     type: '生物',
     attack: 3,
     maxHp: 1,
@@ -113,7 +113,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio8: {
     id: 'p_bio8',
     sheetCode: '生物8',
-    name: '炭刺小猬',
+    name: '烬旅',
     type: '生物',
     attack: 1,
     maxHp: 1,
@@ -128,7 +128,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_bio9: {
     id: 'p_bio9',
     sheetCode: '生物9',
-    name: '星灯牧鸮',
+    name: '灯牧',
     type: '生物',
     attack: 2,
     maxHp: 3,
@@ -145,7 +145,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt1: {
     id: 'p_evt1',
     sheetCode: '事件1',
-    name: '炽伤愈合',
+    name: '烬愈',
     type: '事件',
     mana: 1,
     element: '火',
@@ -158,7 +158,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt2: {
     id: 'p_evt2',
     sheetCode: '事件2',
-    name: '林风采撷',
+    name: '林拾',
     type: '事件',
     mana: 2,
     element: '草',
@@ -171,7 +171,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt3: {
     id: 'p_evt3',
     sheetCode: '事件3',
-    name: '水镜援护',
+    name: '镜守',
     type: '事件',
     mana: 1,
     element: '水',
@@ -184,7 +184,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt4: {
     id: 'p_evt4',
     sheetCode: '事件4',
-    name: '清泉窥命',
+    name: '泉窥',
     type: '事件',
     mana: 0,
     element: '水',
@@ -197,7 +197,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt5: {
     id: 'p_evt5',
     sheetCode: '事件5',
-    name: '疾雷撤阵',
+    name: '雷归',
     type: '事件',
     mana: 1,
     element: '电',
@@ -210,7 +210,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt6: {
     id: 'p_evt6',
     sheetCode: '事件6',
-    name: '余烬漫野',
+    name: '烬漫',
     type: '事件',
     mana: 3,
     element: '火',
@@ -223,7 +223,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt7: {
     id: 'p_evt7',
     sheetCode: '事件7',
-    name: '褪色雾幕',
+    name: '雾褪',
     type: '事件',
     mana: 1,
     element: '无',
@@ -236,7 +236,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt8: {
     id: 'p_evt8',
     sheetCode: '事件8',
-    name: '行囊置换',
+    name: '囊换',
     type: '事件',
     mana: 1,
     element: '无',
@@ -249,7 +249,7 @@ export const PLAYER_CARDS: Record<string, CardTemplate> = {
   p_evt9: {
     id: 'p_evt9',
     sheetCode: '事件9',
-    name: '五色回响',
+    name: '雾献',
     type: '事件',
     mana: 2,
     element: '无',
@@ -267,7 +267,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e1_boss: {
     id: 'e1_boss',
     sheetCode: '敌对1',
-    name: '沙漏鸦官',
+    name: '时鸦',
     subtitle: '对手代表卡牌',
     type: '生物',
     attack: 2,
@@ -284,7 +284,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e1_bio1: {
     id: 'e1_bio1',
     sheetCode: '敌生物1',
-    name: '钟盔甲虫',
+    name: '影壳',
     type: '生物',
     attack: 2,
     maxHp: 1,
@@ -299,7 +299,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e1_bio2: {
     id: 'e1_bio2',
     sheetCode: '敌生物2',
-    name: '微光守灯人',
+    name: '灯守',
     type: '生物',
     attack: 1,
     maxHp: 2,
@@ -314,7 +314,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e1_evt1: {
     id: 'e1_evt1',
     sheetCode: '敌事件1',
-    name: '黯蚀低语',
+    name: '影蚀',
     type: '事件',
     mana: 0,
     element: '无',
@@ -329,7 +329,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_boss: {
     id: 'e2_boss',
     sheetCode: '敌对2',
-    name: '四瓶药师猫',
+    name: '药牧',
     subtitle: '对手代表卡牌',
     type: '生物',
     attack: 3,
@@ -346,7 +346,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_bio1: {
     id: 'e2_bio1',
     sheetCode: '毒引虫',
-    name: '毒露小傀',
+    name: '毒傀',
     type: '生物',
     attack: 1,
     maxHp: 1,
@@ -361,7 +361,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_bio2: {
     id: 'e2_bio2',
     sheetCode: '燃引虫',
-    name: '余烬小傀',
+    name: '烬傀',
     type: '生物',
     attack: 1,
     maxHp: 1,
@@ -376,7 +376,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_bio3: {
     id: 'e2_bio3',
     sheetCode: '冻引虫',
-    name: '霜璃小傀',
+    name: '霜傀',
     type: '生物',
     attack: 1,
     maxHp: 1,
@@ -391,7 +391,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_bio4: {
     id: 'e2_bio4',
     sheetCode: '弱引虫',
-    name: '倦雾小傀',
+    name: '影傀',
     type: '生物',
     attack: 1,
     maxHp: 1,
@@ -406,7 +406,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_bio5: {
     id: 'e2_bio5',
     sheetCode: '怒石像',
-    name: '怒火石傀',
+    name: '石傀',
     type: '生物',
     attack: 3,
     maxHp: 3,
@@ -421,7 +421,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_evt1: {
     id: 'e2_evt1',
     sheetCode: '敌2事件1',
-    name: '后阵窥视',
+    name: '翼窥',
     type: '事件',
     mana: 2,
     element: '风',
@@ -434,7 +434,7 @@ export const ENEMY_CARDS: Record<string, CardTemplate> = {
   e2_evt2: {
     id: 'e2_evt2',
     sheetCode: '敌2事件2',
-    name: '四重灾厄瓶',
+    name: '灾瓶',
     type: '事件',
     mana: 2,
     element: '暗',
