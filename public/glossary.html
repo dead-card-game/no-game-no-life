@@ -156,11 +156,12 @@
     <h2>二、叙事石碑句式示例（零文字剧情拼接）</h2>
     <div class="grid-wide" id="lore-grid"></div>
 
-    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数 / 高阶与高中代数）</h2>
+    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数 / 高中代数 / 常数与角度）</h2>
     <div class="dial-row" id="ternary-grid"></div>
     <div class="grid-wide" id="ternary-ext-grid" style="margin-top:12px"></div>
     <div class="grid-wide" id="ternary-adv-grid" style="margin-top:12px"></div>
     <div class="grid-wide" id="ternary-alg-grid" style="margin-top:12px"></div>
+    <div class="grid-wide" id="ternary-const-grid" style="margin-top:12px"></div>
     <div class="corner-demo" id="corner-grid"></div>
 
     <h2>四、十大元素色板与象形（ElementGlyph）</h2>
@@ -323,6 +324,28 @@
       ['三角函数 · sin / cos / tan', '单位圆几何投影：红竖线=sin、蓝横线=cos、绿切线=tan', `<div style="display:flex;align-items:center;gap:12px">${trigSin}${trigCos}${trigTan}</div>`]
     ].forEach(([title, desc, html]) => {
       algGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:66px;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
+    });
+
+    // 角度(108制)、弧度、π/τ、自然常数 e、无穷大 ∞、约等于 ≈、逻辑量词 ∀/∃
+    const constGrid = document.getElementById('ternary-const-grid');
+    const degMark = `<svg width="16" height="16" viewBox="0 0 20 20" style="transform:translateY(-12px)"><path d="M5 14 L5 4 A10 10 0 0 1 15 14 Z" fill="#d9a441" fill-opacity="0.4" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="5" cy="14" r="1.6" fill="${INK}"/></svg>`;
+    const tauSvg = `<svg width="42" height="32" viewBox="0 0 46 34"><circle cx="14" cy="14" r="9" fill="#d9a441" fill-opacity="0.22" stroke="${INK}" stroke-width="2.3"/><line x1="14" y1="23" x2="42" y2="23" stroke="#c4573b" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="23" r="2.2" fill="${INK}"/><circle cx="42" cy="23" r="2" fill="#c4573b"/></svg>`;
+    const piSvg = `<svg width="42" height="32" viewBox="0 0 46 34"><path d="M5 23 A9 9 0 0 1 23 23" fill="#4b80a6" fill-opacity="0.22" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/><line x1="5" y1="23" x2="40" y2="23" stroke="#4b80a6" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="23" r="2" fill="${INK}"/></svg>`;
+    const eulerSvg = `<svg width="36" height="36" viewBox="0 0 38 38"><path d="M19 19 C19 16 22 15 24 17 C26 20 23 25 18 25 C12 25 9 19 11 13 C13 6 22 4 29 8 C34 11 35 18 33 25" fill="none" stroke="#d9a441" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="19" r="2.2" fill="${INK}"/><polygon points="33,27 29,21 35,22" fill="#d9a441"/></svg>`;
+    const infSvg = `<svg width="46" height="28" viewBox="0 0 48 30"><path d="M14 15 C8 8 4 22 12 23 C19 24 29 6 36 7 C44 8 40 22 34 15 C28 8 19 24 14 15 Z" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="15" r="2" fill="#d9a441"/><circle cx="35" cy="15" r="2" fill="#c4573b"/></svg>`;
+    const approxSvg = `<svg width="40" height="22" viewBox="0 0 42 22"><path d="M2 7 Q7 3 12 7 T22 7 M26 7 Q31 3 36 7 T40 7" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M2 15 Q7 11 12 15 T22 15 M26 15 Q31 11 36 15 T40 15" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><polygon points="21,4 26,11 21,18 16,11" fill="#f9f3e3" stroke="${INK}" stroke-width="2"/></svg>`;
+    const forAllSvg = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#5e8a58" fill-opacity="0.18" stroke="${INK}" stroke-width="2.4"/><rect x="12" y="12" width="12" height="12" rx="2.5" fill="#f9f3e3" stroke="${INK}" stroke-width="2"/></svg>`;
+    const existsSvg = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="none" stroke="${INK}" stroke-width="2.2" stroke-dasharray="4 3"/><circle cx="18" cy="18" r="4.5" fill="#c4573b" stroke="${INK}" stroke-width="1.8"/></svg>`;
+
+    [
+      ['角度 (108 制) · 直角 = 27°', '一圈=108，平角=54，直角=27（恰1满盘），30°=9，10°=3；右上挂敞口扇弧角标', `<div style="display:flex;align-items:center;gap:10px"><span style="display:inline-flex;align-items:center">${makeDialSVG(27,{size:34})}${degMark}</span><span style="opacity:.35">|</span><span style="display:inline-flex;align-items:center">${makeDialSVG(4,{size:28})}${solidTrack}${makeDialSVG(0,{size:28})}${degMark}</span></div>`],
+      ['整周率 τ & 半周率 π', '整圆/半圆底部展平拉直为红/蓝切线星轨（周长与半径之比象形）', `<div style="display:flex;align-items:center;gap:14px">${tauSvg}<span style="opacity:.35">|</span>${piSvg}</div>`],
+      ['自然常数 · e', '自相似向外生长的金色对数螺线（连续增长本征）', `<div style="display:flex;align-items:center">${eulerSvg}</div>`],
+      ['无穷大 · ∞', '双星核衔尾互吞星轨（永不闭合的延展）', `<div style="display:flex;align-items:center">${infSvg}</div>`],
+      ['约等于 · ≈', '等于号双直轨改为柔和双波浪星轨 + 居中平衡菱形', `<div style="display:flex;align-items:center;gap:8px">${piSvg}${approxSvg}${makeDialSVG(3,{size:30})}</div>`],
+      ['逻辑量词 · 任意 ∀ / 存在 ∃', '实心满环罩棋格=全部(∀)；虚线环内亮单星点=至少存在其一(∃)', `<div style="display:flex;align-items:center;gap:16px">${forAllSvg}${existsSvg}</div>`]
+    ].forEach(([title, desc, html]) => {
+      constGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:66px;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
     });
 
     const cGrid = document.getElementById('corner-grid');
