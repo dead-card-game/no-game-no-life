@@ -446,7 +446,8 @@ export const TernaryPower: React.FC<{
 );
 
 /**
- * 开根号 (degree √ radicand)：左上小星盘锚定根次，折角石檐向内收束包裹被开方数
+ * 开根号 (degree √ radicand)：与指数「金色升维弧 ↗」形成完美镜像！
+ * 左上小绿星盘沿「翠绿降维向心弧 ↙」探入被开方星盘核心，彻底脱离传统 √ 符号
  */
 export const TernaryRoot: React.FC<{
   radicand: number;
@@ -454,22 +455,40 @@ export const TernaryRoot: React.FC<{
   size?: number;
   stroke?: string;
 }> = ({ radicand, degree = 2, size = 34, stroke = '#2a211d' }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', position: 'relative', paddingTop: 6 }}>
-    <span style={{ transform: `translateY(${-Math.round(size * 0.24)}px)`, marginRight: -4, zIndex: 2 }}>
-      <TernaryMath value={degree} size={Math.round(size * 0.54)} fill="#588f52" outerFill="#3b6e36" stroke={stroke} />
+  <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 1 }}>
+    <span style={{ transform: `translateY(${-Math.round(size * 0.34)}px)` }}>
+      <TernaryMath value={degree} size={Math.round(size * 0.62)} fill="#588f52" outerFill="#3b6e36" stroke={stroke} />
     </span>
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        borderTop: `2.4px solid ${stroke}`,
-        borderLeft: `2.4px solid ${stroke}`,
-        borderTopLeftRadius: 6,
-        padding: '4px 6px 2px 6px',
-        background: 'rgba(94, 138, 88, 0.08)',
-      }}
-    >
-      <TernaryMath value={radicand} size={size} stroke={stroke} />
+    <svg width="20" height={size * 0.9} viewBox="0 0 22 34" style={{ marginBottom: 4 }}>
+      <path d="M3 6 Q12 10 19 25" fill="none" stroke="#588f52" strokeWidth="2.4" strokeLinecap="round" />
+      <polygon points="20,27 14,23 19,20" fill="#588f52" />
+      <circle cx="19" cy="27" r="2.2" fill="#f9f3e3" stroke="#588f52" strokeWidth="1.6" />
+    </svg>
+    <TernaryMath value={radicand} size={size} stroke={stroke} />
+  </span>
+);
+
+/**
+ * 数列求和（三轨归环）：彻底脱离希腊字母 Σ
+ * 从下方起点星盘到上方终点星盘，三条星轨弧汇聚入右侧金色圆环节点
+ */
+export const TernarySum: React.FC<{
+  from?: number;
+  to: number;
+  size?: number;
+  stroke?: string;
+}> = ({ from = 1, to, size = 32, stroke = '#2a211d' }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+      <TernaryMath value={to} size={Math.round(size * 0.56)} fill="#d9a441" outerFill="#b57a12" stroke={stroke} />
+      <svg width="32" height="28" viewBox="0 0 34 30">
+        <path d="M3 4 Q16 4 24 15" fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" />
+        <path d="M3 15 H24" fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" />
+        <path d="M3 26 Q16 26 24 15" fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" />
+        <circle cx="26" cy="15" r="5" fill="#f2cf66" stroke={stroke} strokeWidth="2.1" />
+        <circle cx="26" cy="15" r="1.8" fill={stroke} />
+      </svg>
+      <TernaryMath value={from} size={Math.round(size * 0.52)} fill="#588f52" outerFill="#3b6e36" stroke={stroke} />
     </span>
   </span>
 );
