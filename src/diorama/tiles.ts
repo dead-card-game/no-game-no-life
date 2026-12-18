@@ -19,7 +19,8 @@ export type TileId =
   | 'WALL_STONE'   // 遗迹石墙（带立体顶面与立面）
   | 'FLOOR_ALTAR'  // 圣坛浅金石砖
   | 'SWAMP_POOL'   // 毒沼紫水
-  | 'SHADOW_FLOOR';// 钟楼暗石地砖
+  | 'SHADOW_FLOOR' // 钟楼暗石地砖
+  | 'SWITCH_PLATE';// 塞尔达式地面压力机关踏板
 
 export interface TileMeta {
   id: TileId;
@@ -46,6 +47,7 @@ export const TILE_DEFS: Record<TileId, TileMeta> = {
   FLOOR_ALTAR:  { id: 'FLOOR_ALTAR',  name: '圣坛砖', solid: false, color: '#eadbc0' },
   SWAMP_POOL:   { id: 'SWAMP_POOL',   name: '毒沼池', solid: true,  color: '#735882' },
   SHADOW_FLOOR: { id: 'SHADOW_FLOOR', name: '暗石砖', solid: false, color: '#635c6b' },
+  SWITCH_PLATE: { id: 'SWITCH_PLATE', name: '机关板', solid: false, color: '#d9a441' },
 };
 
 export const TILE_SIZE = 48;
@@ -276,6 +278,25 @@ export function drawTile(
       ctx.fillStyle = 'rgba(244, 236, 216, 0.08)';
       ctx.beginPath();
       ctx.roundRect(4, 4, s - 8, s - 8, 5);
+      ctx.fill();
+      break;
+    }
+
+    case 'SWITCH_PLATE': {
+      // 塞尔达风格地面凹槽压力机关踏板
+      ctx.fillStyle = '#dfd0b0';
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#9c8b6e';
+      ctx.beginPath();
+      ctx.roundRect(s * 0.12, s * 0.12, s * 0.76, s * 0.76, 8);
+      ctx.fill();
+      ctx.fillStyle = '#e6be4c';
+      ctx.beginPath();
+      ctx.roundRect(s * 0.22, s * 0.22, s * 0.56, s * 0.56, 6);
+      ctx.fill();
+      ctx.fillStyle = '#c4573b';
+      ctx.beginPath();
+      ctx.arc(s * 0.5, s * 0.5, s * 0.13, 0, Math.PI * 2);
       ctx.fill();
       break;
     }

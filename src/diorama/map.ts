@@ -1,5 +1,6 @@
 import type { TileId } from './tiles';
 import type { NarrativeRootId } from '../components/Glyphs';
+import type { OpponentId } from '../game/types';
 
 /**
  * 22 × 16 立体箱庭 2D 俯视角瓦片地图（由瓦片集无缝拼接而成）
@@ -28,6 +29,7 @@ const LEGEND: Record<string, TileId> = {
   'A': 'FLOOR_ALTAR',
   'X': 'SWAMP_POOL',
   'D': 'SHADOW_FLOOR',
+  'O': 'SWITCH_PLATE',
 };
 
 const RAW_MAP: string[] = [
@@ -38,7 +40,7 @@ const RAW_MAP: string[] = [
   '......LLLCSCCRRR......',
   '..mggffgggpgggffWWDD..',
   '.mmXmmggppppgggfWDDDW.',
-  '.mmXXmggpffpgggfWDDDW.',
+  '.mmXXmggpOfpgggfWDDDW.',
   '.mmmmm--pppp----WDDDW.',
   '..mmmmggpffpggggDDDD..',
   '..gfgfggppppgggfggfg..',
@@ -63,6 +65,7 @@ export type PropKind =
   | 'LANTERN_SHRINE'
   | 'SPRING_FOUNTAIN'
   | 'SEALED_GATE'
+  | 'CARD_CHEST'
   | 'NPC_OWL'
   | 'NPC_RAVEN'
   | 'NPC_CAT'
@@ -80,7 +83,17 @@ export interface WorldInteractable {
   hintArt?: string;
   /** 封印大门的解谜答案词根 */
   lockSolution?: [NarrativeRootId, NarrativeRootId];
+  /** 宝箱内藏的收集卡牌 templateId */
+  rewardCardId?: string;
+  /** 是否需要踩下地面机关踏板才解锁显现 */
+  requiresSwitch?: boolean;
+  /** 触发卡牌对战的 Boss ID */
+  battleBossId?: OpponentId;
 }
+
+// 塞尔达推石块解谜：初始石块位置与目标踏板位置
+export const INITIAL_PUSH_BLOCK = { col: 10.5, row: 9.5 };
+export const SWITCH_TARGET_TILE = { col: 9, row: 7 };
 
 export const WORLD_PROPS: WorldInteractable[] = [
   // 北部高台：封印圣门 + 两侧树影
@@ -161,7 +174,7 @@ export const WORLD_PROPS: WorldInteractable[] = [
     hintArt: 'art/creature_6.jpg',
   },
 
-  // 东侧钟楼暗庭：时鸦 + 药师猫 + 钟楼碑文
+  // 东侧钟楼暗庭：时鸦（Boss1卡牌战） + 药师猫（Boss2卡牌战）
   {
     id: 'npc_raven',
     kind: 'NPC_RAVEN',
@@ -170,6 +183,7 @@ export const WORLD_PROPS: WorldInteractable[] = [
     solid: true,
     glyphSentence: ['hourglass', 'wing', 'shadow', 'shell'],
     hintArt: 'art/boss_1.jpg',
+    battleBossId: 'boss1',
   },
   {
     id: 'npc_cat',
@@ -179,6 +193,46 @@ export const WORLD_PROPS: WorldInteractable[] = [
     solid: true,
     glyphSentence: ['vial', 'shepherd', 'venom', 'puppet'],
     hintArt: 'art/boss_2.jpg',
+    battleBossId: 'boss2',
+  },
+
+  // 散落在箱庭各处的收集卡牌宝箱（探索解谜奖励）
+  {
+    id: 'chest_lantern',
+    kind: 'CARD_CHEST',
+    col: 11.5,
+    row: 6.2,
+    solid: true,
+    rewardCardId: 'p_bio2',
+    glyphSentence: ['lantern', 'offer'],
+  },
+  {
+    id: 'chest_swamp',
+    kind: 'CARD_CHEST',
+    col: 2.5,
+    row: 7.4,
+    solid: true,
+    rewardCardId: 'p_bio6',
+    glyphSentence: ['shell', 'venom'],
+  },
+  {
+    id: 'chest_switch_secret',
+    kind: 'CARD_CHEST',
+    col: 13.5,
+    row: 9.4,
+    solid: true,
+    rewardCardId: 'p_bio7',
+    glyphSentence: ['spark', 'wing'],
+    requiresSwitch: true, // 推石块压住地面机关踏板后显现！
+  },
+  {
+    id: 'chest_altar_crown',
+    kind: 'CARD_CHEST',
+    col: 10.5,
+    row: 2.4,
+    solid: true,
+    rewardCardId: 'p_bio9',
+    glyphSentence: ['lantern', 'shepherd'],
   },
 
   // 南部湖畔迎客石碑

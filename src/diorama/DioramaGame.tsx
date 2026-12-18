@@ -6,20 +6,29 @@ import {
 } from './tiles';
 import type { TileId } from './tiles';
 import {
+  INITIAL_PUSH_BLOCK,
   MAP_COLS,
   MAP_ROWS,
   PLAYER_SPAWN,
+  SWITCH_TARGET_TILE,
   VERIFICATION_PAGES,
   WORLD_PROPS,
   WORLD_TILES,
 } from './map';
 import type { WorldInteractable } from './map';
+import type { OpponentId } from '../game/types';
+import { createCardInstance } from '../game/engine';
+import { CardView } from '../components/CardView';
 import { RootGlyph, UIGlyph } from '../components/Glyphs';
 import type { NarrativeRootId } from '../components/Glyphs';
 import { TernaryDial } from '../components/TernaryDial';
 import { sfx } from '../audio/sfx';
 
 interface Props {
+  defeatedBosses: OpponentId[];
+  collectedCardIds: string[];
+  onCollectCard: (templateId: string) => void;
+  onStartBossBattle: (bossId: OpponentId) => void;
   onSwitchToCardGame: () => void;
 }
 
@@ -31,7 +40,9 @@ function drawPropOrCharacter(
   prop: WorldInteractable,
   timeSec: number,
   gateOpen: boolean,
-  isNearby: boolean
+  isNearby: boolean,
+  isOpenedChest: boolean,
+  isDefeatedBoss: boolean
 ) {
   const x = prop.col * TILE_SIZE;
   const y = prop.row * TILE_SIZE;
@@ -173,6 +184,29 @@ function drawPropOrCharacter(
       break;
     }
 
+    case 'CARD_CHEST': {
+      // 松浦圣暖木铜扣卡牌宝箱（未开闪烁金芒，已开敞盖）
+      ctx.fillStyle = '#9e6b3b';
+      ctx.beginPath();
+      ctx.roundRect(-15, -20, 30, 22, 5);
+      ctx.fill();
+      ctx.fillStyle = isOpenedChest ? '#6e4726' : '#c2884c';
+      ctx.beginPath();
+      ctx.roundRect(-16, isOpenedChest ? -28 : -24, 32, isOpenedChest ? 10 : 12, 5);
+      ctx.fill();
+      if (!isOpenedChest) {
+        ctx.fillStyle = '#f2ca52';
+        ctx.beginPath();
+        ctx.roundRect(-4, -15, 8, 8, 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(245, 214, 118, ${0.25 + Math.sin(timeSec * 4) * 0.15})`;
+        ctx.beginPath();
+        ctx.arc(0, -14, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+
     case 'NPC_OWL': {
       // 灯牧猫头鹰（极简蓝斗篷 + 白圆脸 + 小金灯）
       ctx.fillStyle = '#3f5470';
@@ -269,8 +303,19 @@ function drawPropOrCharacter(
     }
   }
 
+  // 已击败的 Boss 头顶浮现金色奖杯冠印
+  if (isDefeatedBoss) {
+    ctx.fillStyle = '#f2cf66';
+    ctx.strokeStyle = '#2a211d';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, -56, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
   // 靠近可交互物体时，头顶浮现温暖呼吸气泡
-  if (isNearby && (prop.glyphSentence || prop.lockSolution)) {
+  if (isNearby && (prop.glyphSentence || prop.lockSolution || prop.rewardCardId || prop.battleBossId)) {
     const bubbleY = prop.kind === 'SEALED_GATE' ? -72 : -54;
     ctx.fillStyle = '#f9f2df';
     ctx.strokeStyle = '#2a211d';
@@ -378,7 +423,13 @@ const TileSwatch: React.FC<{ tileId: TileId }> = ({ tileId }) => {
   );
 };
 
-export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
+export const DioramaGame: React.FC<Props> = ({
+  defeatedBosses,
+  collectedCardIds,
+  onCollectCard,
+  onStartBossBattle,
+  onSwitchToCardGame,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef({
     x: PLAYER_SPAWN.col * TILE_SIZE,
@@ -387,6 +438,11 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
     walkPhase: 0,
     targetX: null as number | null,
     targetY: null as number | null,
+  });
+  // 塞尔达推石块实时坐标
+  const blockRef = useRef({
+    x: INITIAL_PUSH_BLOCK.col * TILE_SIZE,
+    y: INITIAL_PUSH_BLOCK.row * TILE_SIZE,
   });
   const camRef = useRef({
     x: PLAYER_SPAWN.col * TILE_SIZE,
@@ -399,6 +455,10 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
   const [activeDialog, setActiveDialog] = useState<WorldInteractable | null>(null);
   const [showNotebook, setShowNotebook] = useState(false);
   const [showTileAtlas, setShowTileAtlas] = useState(false);
+  const [showCollection, setShowCollection] = useState(false);
+  const [rewardCardPopup, setRewardCardPopup] = useState<string | null>(null);
+  const [switchSolved, setSwitchSolved] = useState(false);
+  const [openedChests, setOpenedChests] = useState<string[]>([]);
   const [discoveredRoots, setDiscoveredRoots] = useState<NarrativeRootId[]>(['crown', 'ward']);
   const [verifiedRoots, setVerifiedRoots] = useState<NarrativeRootId[]>([]);
   // 笔记本验证页当前摆放：pageId -> [root|null, root|null, root|null]
@@ -415,16 +475,26 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
   const nearbyRef = useRef<WorldInteractable | null>(null);
   const gateOpenRef = useRef(false);
   gateOpenRef.current = gateOpen;
+  const switchSolvedRef = useRef(false);
+  switchSolvedRef.current = switchSolved;
+  const openedChestsRef = useRef<string[]>([]);
+  openedChestsRef.current = openedChests;
+  const defeatedBossesRef = useRef<OpponentId[]>(defeatedBosses);
+  defeatedBossesRef.current = defeatedBosses;
 
-  const isTileBlocked = (px: number, py: number): boolean => {
+  const isTileBlocked = (px: number, py: number, ignoreBlock = false): boolean => {
     const col = Math.floor(px / TILE_SIZE);
     const row = Math.floor(py / TILE_SIZE);
     if (row < 0 || row >= MAP_ROWS || col < 0 || col >= MAP_COLS) return true;
     const tid = WORLD_TILES[row][col];
     if (TILE_DEFS[tid].solid) return true;
+    if (!ignoreBlock) {
+      if (Math.hypot(px - blockRef.current.x, py - blockRef.current.y) < 26) return true;
+    }
     // 碰撞实体物件
     for (const p of WORLD_PROPS) {
       if (!p.solid) continue;
+      if (p.requiresSwitch && !switchSolvedRef.current) continue;
       if (p.kind === 'SEALED_GATE' && gateOpenRef.current) continue;
       const dist = Math.hypot(px - p.col * TILE_SIZE, py - p.row * TILE_SIZE);
       const r = p.kind === 'SEALED_GATE' ? 32 : p.kind === 'SPRING_FOUNTAIN' ? 22 : 17;
@@ -434,7 +504,6 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
   };
 
   const openInteract = (prop: WorldInteractable) => {
-    sfx.playClick();
     if (prop.glyphSentence) {
       setDiscoveredRoots((prev) => {
         const set = new Set(prev);
@@ -442,6 +511,20 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
         return Array.from(set);
       });
     }
+    // 开启卡牌宝箱 -> 收集卡牌 + 弹出炫酷卡片展示
+    if (prop.kind === 'CARD_CHEST' && prop.rewardCardId) {
+      if (!openedChestsRef.current.includes(prop.id)) {
+        sfx.playFanfare(true);
+        setOpenedChests((prev) => [...prev, prop.id]);
+        onCollectCard(prop.rewardCardId);
+        setRewardCardPopup(prop.rewardCardId);
+      } else {
+        sfx.playClick();
+        setRewardCardPopup(prop.rewardCardId);
+      }
+      return;
+    }
+    sfx.playClick();
     setActiveDialog(prop);
   };
 
@@ -521,6 +604,26 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
           const vx = (dx / len) * speed * dt;
           const vy = (dy / len) * speed * dt;
           if (Math.abs(vx) > 0.1) hero.facingX = Math.sign(vx);
+
+          // 塞尔达推石块物理：顶住可推石块时缓缓推动石块滑向地面机关踏板
+          const blk = blockRef.current;
+          const nextDistBlk = Math.hypot(hero.x + vx - blk.x, hero.y + vy - blk.y);
+          if (nextDistBlk < 27 && !switchSolvedRef.current) {
+            const pvx = vx * 0.65;
+            const pvy = vy * 0.65;
+            if (!isTileBlocked(blk.x + pvx, blk.y, true)) blk.x += pvx;
+            if (!isTileBlocked(blk.x, blk.y + pvy, true)) blk.y += pvy;
+            // 检测石块是否压上机关踏板 (SWITCH_TARGET_TILE)
+            const swX = (SWITCH_TARGET_TILE.col + 0.5) * TILE_SIZE;
+            const swY = (SWITCH_TARGET_TILE.row + 0.5) * TILE_SIZE;
+            if (Math.hypot(blk.x - swX, blk.y - swY) < 18) {
+              blk.x = swX;
+              blk.y = swY;
+              sfx.playFanfare(true);
+              setSwitchSolved(true);
+            }
+          }
+
           if (!isTileBlocked(hero.x + vx, hero.y)) hero.x += vx;
           if (!isTileBlocked(hero.x, hero.y + vy)) hero.y += vy;
           hero.walkPhase += dt * 11;
@@ -528,11 +631,12 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
           hero.walkPhase = 0;
         }
 
-        // 2. 检测附近可交互石碑/NPC
+        // 2. 检测附近可交互石碑/NPC/宝箱
         let closest: WorldInteractable | null = null;
         let minDist = 66;
         for (const p of WORLD_PROPS) {
-          if (!p.glyphSentence && !p.lockSolution) continue;
+          if (p.requiresSwitch && !switchSolvedRef.current) continue;
+          if (!p.glyphSentence && !p.lockSolution && !p.rewardCardId && !p.battleBossId) continue;
           const d = Math.hypot(hero.x - p.col * TILE_SIZE, hero.y - p.row * TILE_SIZE);
           if (d < minDist) {
             minDist = d;
@@ -580,12 +684,49 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
             ctx.stroke();
           }
 
-          // 2.5D Y-Sort 实体渲染层（角色与树木/石碑/NPC 按脚底 Y 排序，产生真实前后遮挡！）
-          const renderList: { y: number; draw: () => void }[] = WORLD_PROPS.map((p) => ({
+          // 2.5D Y-Sort 实体渲染层（角色、可推石块、宝箱、树木、石碑、NPC 按脚底 Y 排序）
+          const renderList: { y: number; draw: () => void }[] = WORLD_PROPS.filter(
+            (p) => !p.requiresSwitch || switchSolvedRef.current
+          ).map((p) => ({
             y: p.row * TILE_SIZE,
             draw: () =>
-              drawPropOrCharacter(ctx, p, timeSec, gateOpenRef.current, nearbyRef.current?.id === p.id),
+              drawPropOrCharacter(
+                ctx,
+                p,
+                timeSec,
+                gateOpenRef.current,
+                nearbyRef.current?.id === p.id,
+                openedChestsRef.current.includes(p.id),
+                Boolean(p.battleBossId && defeatedBossesRef.current.includes(p.battleBossId))
+              ),
           }));
+          // 塞尔达可推雕纹石块
+          renderList.push({
+            y: blockRef.current.y,
+            draw: () => {
+              const bx = blockRef.current.x;
+              const by = blockRef.current.y;
+              ctx.save();
+              ctx.translate(bx, by);
+              ctx.fillStyle = 'rgba(32, 24, 18, 0.28)';
+              ctx.beginPath();
+              ctx.ellipse(0, 5, 19, 8, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = switchSolvedRef.current ? '#8c9c78' : '#9c8f7a';
+              ctx.beginPath();
+              ctx.roundRect(-16, -24, 32, 28, 6);
+              ctx.fill();
+              ctx.fillStyle = switchSolvedRef.current ? '#dcecd6' : '#dfd2b8';
+              ctx.beginPath();
+              ctx.roundRect(-15, -26, 30, 18, 5);
+              ctx.fill();
+              ctx.fillStyle = switchSolvedRef.current ? '#4d7a47' : '#c4573b';
+              ctx.beginPath();
+              ctx.arc(0, -17, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            },
+          });
           renderList.push({
             y: hero.y,
             draw: () => drawHero(ctx, hero.x, hero.y, hero.facingX, hero.walkPhase),
@@ -745,6 +886,18 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
           </button>
 
           <button
+            className="btn-storybook"
+            style={{ padding: '7px 11px', display: 'flex', alignItems: 'center', gap: 5 }}
+            onClick={() => {
+              sfx.playClick();
+              setShowCollection(true);
+            }}
+          >
+            <UIGlyph id="hand" size={18} />
+            <TernaryDial value={collectedCardIds.length} size={20} fill="#d99b26" />
+          </button>
+
+          <button
             className="btn-storybook btn-terracotta"
             style={{ padding: '7px 11px', display: 'flex', alignItems: 'center' }}
             onClick={() => {
@@ -752,7 +905,7 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
               onSwitchToCardGame();
             }}
           >
-            <UIGlyph id="hand" size={18} color="#fffaf0" />
+            <UIGlyph id="sword" size={18} color="#fffaf0" />
           </button>
 
           <button
@@ -983,9 +1136,97 @@ export const DioramaGame: React.FC<Props> = ({ onSwitchToCardGame }) => {
               </div>
             )}
 
-            <button className="btn-storybook" style={{ padding: '7px 20px' }} onClick={() => setActiveDialog(null)}>
-              <UIGlyph id="check" size={20} />
-            </button>
+            <div style={{ display: 'flex', gap: 12 }}>
+              {activeDialog.battleBossId && (
+                <button
+                  className="btn-storybook btn-terracotta"
+                  style={{ padding: '9px 24px', display: 'flex', alignItems: 'center', gap: 8 }}
+                  onClick={() => {
+                    const bossId = activeDialog.battleBossId!;
+                    setActiveDialog(null);
+                    onStartBossBattle(bossId);
+                  }}
+                >
+                  <UIGlyph id="sword" size={22} color="#fffaf0" />
+                  <UIGlyph id="hand" size={22} color="#fffaf0" />
+                </button>
+              )}
+              <button className="btn-storybook" style={{ padding: '8px 20px' }} onClick={() => setActiveDialog(null)}>
+                <UIGlyph id="check" size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================== 宝箱获得新卡展示浮层 ======================== */}
+      {rewardCardPopup && (
+        <div
+          onClick={() => setRewardCardPopup(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(22, 16, 12, 0.72)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 70,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 16,
+          }}
+        >
+          <div className="anim-summon">
+            <CardView card={createCardInstance(rewardCardPopup, 'player')} size="preview" />
+          </div>
+          <button className="btn-storybook btn-sage" style={{ padding: '8px 24px' }} onClick={() => setRewardCardPopup(null)}>
+            <UIGlyph id="check" size={22} color="#fffaf0" />
+          </button>
+        </div>
+      )}
+
+      {/* ======================== 卡牌收集图鉴袋 ======================== */}
+      {showCollection && (
+        <div
+          onClick={() => setShowCollection(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(22, 16, 12, 0.72)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 60,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 12,
+          }}
+        >
+          <div
+            className="parchment-panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: 'min(740px, 94vw)',
+              maxHeight: '86dvh',
+              padding: 18,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <UIGlyph id="hand" size={24} />
+                <TernaryDial value={collectedCardIds.length} size={26} fill="#d99b26" bgFill="#fbf0cd" />
+              </div>
+              <button className="btn-storybook" style={{ padding: '5px 12px' }} onClick={() => setShowCollection(false)}>
+                <UIGlyph id="cancel" size={18} />
+              </button>
+            </div>
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center', padding: 6 }}>
+              {collectedCardIds.map((tplId) => (
+                <CardView key={tplId} card={createCardInstance(tplId, 'player')} size="mini" />
+              ))}
+            </div>
           </div>
         </div>
       )}

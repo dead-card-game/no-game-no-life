@@ -107,6 +107,8 @@ export default function App() {
   }, []);
 
   const [screen, setScreen] = useState<'EXPLORE' | 'TITLE' | 'BATTLE'>('EXPLORE');
+  const [defeatedBosses, setDefeatedBosses] = useState<OpponentId[]>([]);
+  const [collectedCardIds, setCollectedCardIds] = useState<string[]>(['p_bio1', 'p_bio3', 'p_bio4']);
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentId>('boss1');
   const [state, setState] = useState<GameState>(() => createInitialGame('boss1'));
 
@@ -227,8 +229,15 @@ export default function App() {
   useEffect(() => {
     if (state.phase === 'GAME_OVER' && state.winner) {
       sfx.playFanfare(state.winner === 'player');
+      if (state.winner === 'player') {
+        setDefeatedBosses((prev) =>
+          prev.includes(state.opponentId) ? prev : [...prev, state.opponentId]
+        );
+        const bossReward = state.opponentId === 'boss1' ? 'e1_boss' : 'e2_boss';
+        setCollectedCardIds((prev) => (prev.includes(bossReward) ? prev : [...prev, bossReward]));
+      }
     }
-  }, [state.phase, state.winner]);
+  }, [state.phase, state.winner, state.opponentId]);
 
   // ======================== 玩家攻击 / 移动执行 ========================
   const executePlayerAttack = useCallback(
@@ -668,9 +677,19 @@ export default function App() {
         </div>
       ));
 
-  // ======================== 2.5D 立体箱庭探索模式（默认入口） ========================
+  // ======================== 2.5D 立体箱庭探索模式（默认入口：探索解谜 + 收集 + 触发卡牌战） ========================
   if (screen === 'EXPLORE') {
-    return <DioramaGame onSwitchToCardGame={() => setScreen('TITLE')} />;
+    return (
+      <DioramaGame
+        defeatedBosses={defeatedBosses}
+        collectedCardIds={collectedCardIds}
+        onCollectCard={(tplId) =>
+          setCollectedCardIds((prev) => (prev.includes(tplId) ? prev : [...prev, tplId]))
+        }
+        onStartBossBattle={(bossId) => startBattle(bossId)}
+        onSwitchToCardGame={() => setScreen('TITLE')}
+      />
+    );
   }
 
   // ======================== 零文字标题选关界面 ========================
@@ -2040,9 +2059,9 @@ export default function App() {
               <button
                 className="btn-storybook"
                 style={{ padding: '12px 24px', display: 'flex', alignItems: 'center' }}
-                onClick={() => setScreen('TITLE')}
+                onClick={() => setScreen('EXPLORE')}
               >
-                <UIGlyph id="home" size={24} />
+                <UIGlyph id="board" size={24} />
               </button>
               <button
                 className="btn-storybook btn-terracotta"
