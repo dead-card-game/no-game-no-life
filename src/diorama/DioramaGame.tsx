@@ -458,8 +458,6 @@ export const DioramaGame: React.FC<Props> = ({
     y: PLAYER_SPAWN.row * TILE_SIZE,
     facingX: 0,
     walkPhase: 0,
-    targetX: null as number | null,
-    targetY: null as number | null,
   });
   // 塞尔达推石块实时坐标
   const blockRef = useRef({
@@ -593,7 +591,7 @@ export const DioramaGame: React.FC<Props> = ({
           cvs.height = Math.floor(h * dpr);
         }
 
-        // 1. 更新玩家移动（键盘 / 虚拟摇杆 / 点地寻路）
+        // 1. 更新玩家移动（仅支持上下左右方向键 / WASD / 虚拟十字键）
         const hero = heroRef.current;
         const k = keysRef.current;
         let dx = dpadRef.current.dx;
@@ -602,21 +600,6 @@ export const DioramaGame: React.FC<Props> = ({
         if (k['s'] || k['arrowdown']) dy += 1;
         if (k['a'] || k['arrowleft']) dx -= 1;
         if (k['d'] || k['arrowright']) dx += 1;
-
-        if (dx !== 0 || dy !== 0) {
-          hero.targetX = null;
-          hero.targetY = null;
-        } else if (hero.targetX !== null && hero.targetY !== null) {
-          const tdx = hero.targetX - hero.x;
-          const tdy = hero.targetY - hero.y;
-          if (Math.hypot(tdx, tdy) > 8) {
-            dx = tdx;
-            dy = tdy;
-          } else {
-            hero.targetX = null;
-            hero.targetY = null;
-          }
-        }
 
         const speed = 152;
         if (dx !== 0 || dy !== 0) {
@@ -695,15 +678,6 @@ export const DioramaGame: React.FC<Props> = ({
             }
           }
 
-          // 点击移动目的地涟漪
-          if (hero.targetX !== null && hero.targetY !== null) {
-            ctx.strokeStyle = 'rgba(247, 231, 180, 0.75)';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.arc(hero.targetX, hero.targetY, 6 + Math.sin(timeSec * 8) * 2, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
           // 2.5D Y-Sort 实体渲染层（角色、可推石块、宝箱、树木、石碑、NPC 按脚底 Y 排序）
           const renderList: { y: number; draw: () => void }[] = WORLD_PROPS.filter(
             (p) => !p.requiresSwitch || switchSolvedRef.current
@@ -765,7 +739,7 @@ export const DioramaGame: React.FC<Props> = ({
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // 点击地图任意位置直接移动（或点击石碑交互）
+  // 点击身边的石碑/NPC/宝箱可直接交互（不再触发点地移动）
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const cvs = canvasRef.current;
     if (!cvs) return;
@@ -774,9 +748,9 @@ export const DioramaGame: React.FC<Props> = ({
     const worldX = (e.clientX - rect.left - cvs.clientWidth / 2) / zoom + camRef.current.x;
     const worldY = (e.clientY - rect.top - cvs.clientHeight / 2) / zoom + camRef.current.y;
 
-    // 若直接点了身边的石碑/NPC，直接打开交互
     for (const p of WORLD_PROPS) {
-      if (!p.glyphSentence && !p.lockSolution) continue;
+      if (p.requiresSwitch && !switchSolvedRef.current) continue;
+      if (!p.glyphSentence && !p.lockSolution && !p.rewardCardId && !p.battleBossId) continue;
       if (Math.hypot(worldX - p.col * TILE_SIZE, worldY - p.row * TILE_SIZE) < 34) {
         if (Math.hypot(heroRef.current.x - p.col * TILE_SIZE, heroRef.current.y - p.row * TILE_SIZE) < 88) {
           openInteract(p);
@@ -784,9 +758,6 @@ export const DioramaGame: React.FC<Props> = ({
         }
       }
     }
-
-    heroRef.current.targetX = worldX;
-    heroRef.current.targetY = worldY;
   };
 
   // 笔记本 3 词配对验证（Chants of Sennaar 核心机制）
@@ -847,7 +818,7 @@ export const DioramaGame: React.FC<Props> = ({
       <canvas
         ref={canvasRef}
         onClick={handleCanvasClick}
-        style={{ width: '100%', height: '100%', display: 'block', cursor: 'pointer', touchAction: 'none' }}
+        style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }}
       />
 
       {/* 顶部极简零文字浮层 HUD */}
