@@ -156,8 +156,9 @@
     <h2>二、叙事石碑句式示例（零文字剧情拼接）</h2>
     <div class="grid-wide" id="lore-grid"></div>
 
-    <h2>三、阶梯三进制数字系统（TernaryDial）</h2>
+    <h2>三、阶梯三进制完整数学语法（基础 / 大数 / 小数 / 负数 / 分数）</h2>
     <div class="dial-row" id="ternary-grid"></div>
+    <div class="grid-wide" id="ternary-ext-grid" style="margin-top:12px"></div>
     <div class="corner-demo" id="corner-grid"></div>
 
     <h2>四、十大元素色板与象形（ElementGlyph）</h2>
@@ -247,6 +248,27 @@
       [8, '8 · 2层'], [9, '9 · 2层满'], [10, '10 · 3层'], [12, '12 · 3层'], [27, '27 · 3层满']
     ].forEach(([val, label]) => {
       tGrid.innerHTML += `<div class="dial-card">${makeDialSVG(val, { size: 46 })}<div class="title">${label}</div><div class="code">[${toTernaryDigits(val).join(',')}]</div></div>`;
+    });
+
+    // 扩展数学语法演示：大数(实线串联) / 小数(菱形+虚线) / 负数(否定+反相) / 分数(纵向分数线)
+    const extGrid = document.getElementById('ternary-ext-grid');
+    const solidTrack = `<svg width="20" height="12" viewBox="0 0 20 12"><line x1="0" y1="6" x2="20" y2="6" stroke="${INK}" stroke-width="2.6"/><circle cx="10" cy="6" r="2.2" fill="${INK}"/></svg>`;
+    const decTrack = `<svg width="30" height="16" viewBox="0 0 30 16"><line x1="0" y1="8" x2="8" y2="8" stroke="${INK}" stroke-width="2.2"/><polygon points="14,2 20,8 14,14 8,8" fill="#f9f3e3" stroke="${INK}" stroke-width="2.1"/><line x1="20" y1="8" x2="30" y2="8" stroke="${INK}" stroke-width="2.2" stroke-dasharray="3 2.5"/></svg>`;
+    const negPrefix = `<svg width="26" height="26" viewBox="0 0 36 36" fill="none" stroke="#c4573b" stroke-width="2.6" stroke-linecap="round"><path d="M10 12 A11 11 0 0 1 25 10"/><path d="M26 24 A11 11 0 0 1 11 26"/><line x1="7" y1="29" x2="29" y2="7" stroke-width="3"/></svg><svg width="10" height="10" viewBox="0 0 12 10"><line x1="0" y1="5" x2="12" y2="5" stroke="#c4573b" stroke-width="2.4"/></svg>`;
+
+    const extDemos = [
+      ['大数 · 28 (1×27 + 1)', '横向实线星轨串联（27进制星簇）', `<div style="display:flex;align-items:center">${makeDialSVG(1,{size:38})}${solidTrack}${makeDialSVG(1,{size:38})}</div>`],
+      ['大数 · 81 (3×27 + 0)', '牌组上限 81 张的优雅写法', `<div style="display:flex;align-items:center">${makeDialSVG(3,{size:38})}${solidTrack}${makeDialSVG(0,{size:38})}</div>`],
+      ['大数 · 100 (3×27 + 19)', '任意大数皆可向右延伸星轨', `<div style="display:flex;align-items:center">${makeDialSVG(3,{size:38})}${solidTrack}${makeDialSVG(19,{size:38})}</div>`],
+      ['小数 · 1 + 1/3 (1.1₃)', '菱形节点 ◇ + 虚线星轨 + 蓝小数盘', `<div style="display:flex;align-items:center">${makeDialSVG(1,{size:38})}${decTrack}${makeDialSVG(1,{size:34,fill:'#5e96ba',outerFill:'#3b6d8c'})}</div>`],
+      ['小数 · 2 + 4/9 (2.11₃)', '小数盘内环=1/3，二环=1/9，三环=1/27', `<div style="display:flex;align-items:center">${makeDialSVG(2,{size:38})}${decTrack}${makeDialSVG(4,{size:34,fill:'#5e96ba',outerFill:'#3b6d8c'})}</div>`],
+      ['负数 · -3', '复用文明「否定」前缀 + 暗紫反相底盘', `<div style="display:flex;align-items:center">${negPrefix}${makeDialSVG(3,{size:38,bgFill:'#EAE4EE',fill:'#635c6b',outerFill:'#433c4a'})}</div>`],
+      ['负数 · -28', '否定前缀同样适用于串联大数', `<div style="display:flex;align-items:center">${negPrefix}${makeDialSVG(1,{size:34,bgFill:'#EAE4EE',fill:'#635c6b'})}${solidTrack}${makeDialSVG(1,{size:34,bgFill:'#EAE4EE',fill:'#635c6b'})}</div>`],
+      ['分数 / 充能 · 2 / 3', '纵向叠放 + 横向分数线', `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${makeDialSVG(2,{size:30})}<svg width="36" height="4" viewBox="0 0 36 4"><line x1="2" y1="2" x2="34" y2="2" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></svg>${makeDialSVG(3,{size:30,fill:'#4B80A6'})}</div>`],
+      ['分数 / 充能 · 5 / 9', '既表精确分数，也表充能/收集进度', `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${makeDialSVG(5,{size:30})}<svg width="36" height="4" viewBox="0 0 36 4"><line x1="2" y1="2" x2="34" y2="2" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></svg>${makeDialSVG(9,{size:30,fill:'#4B80A6',outerFill:'#2E5B7D'})}</div>`]
+    ];
+    extDemos.forEach(([title, desc, html]) => {
+      extGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;padding:6px 0;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
     });
 
     const cGrid = document.getElementById('corner-grid');
