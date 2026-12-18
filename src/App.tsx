@@ -49,6 +49,31 @@ import {
 } from './components/Modals';
 import { sfx } from './audio/sfx';
 import { DioramaGame } from './diorama/DioramaGame';
+import type { WorldProgress } from './diorama/DioramaGame';
+import { SettingsModal, StartScreen } from './components/StartScreen';
+import type { SaveSummary } from './components/StartScreen';
+
+const SAVE_KEY = 'ngnl_world_save_v1';
+
+const DEFAULT_PROGRESS: WorldProgress = {
+  defeatedBosses: [],
+  collectedCardIds: ['p_bio1', 'p_bio3', 'p_bio4'],
+  discoveredRoots: ['crown', 'ward'],
+  verifiedRoots: [],
+  openedChests: [],
+  switchSolved: false,
+  gateOpen: false,
+};
+
+function readSavedProgress(): WorldProgress | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
+  } catch {
+    return null;
+  }
+}
 
 type PendingAction =
   | { kind: 'SUMMON_CELL'; card: CardInstance }
@@ -106,9 +131,11 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const [screen, setScreen] = useState<'EXPLORE' | 'TITLE' | 'BATTLE'>('EXPLORE');
-  const [defeatedBosses, setDefeatedBosses] = useState<OpponentId[]>([]);
-  const [collectedCardIds, setCollectedCardIds] = useState<string[]>(['p_bio1', 'p_bio3', 'p_bio4']);
+  const [screen, setScreen] = useState<'START' | 'EXPLORE' | 'TITLE' | 'BATTLE'>('START');
+  const [worldProgress, setWorldProgress] = useState<WorldProgress>(() => readSavedProgress() ?? DEFAULT_PROGRESS);
+  const [savedSnapshot, setSavedSnapshot] = useState<WorldProgress | null>(() => readSavedProgress());
+  const [showSettings, setShowSettings] = useState(false);
+  const [volumeLevel, setVolumeLevel] = useState(6);
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentId>('boss1');
   const [state, setState] = useState<GameState>(() => createInitialGame('boss1'));
 
@@ -198,8 +225,50 @@ export default function App() {
   };
 
   const toggleMute = () => {
-    sfx.muted = !muted;
-    setMuted(!muted);
+    const nextMuted = !muted;
+    sfx.muted = nextMuted;
+    setMuted(nextMuted);
+  };
+
+  const handleChangeVolume = (lvl: number) => {
+    sfx.volumeLevel = lvl;
+    sfx.muted = false;
+    setMuted(false);
+    setVolumeLevel(lvl);
+  };
+
+  const handleSaveProgress = () => {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(worldProgress));
+      setSavedSnapshot(worldProgress);
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
+  const handleLoadProgress = () => {
+    const loaded = readSavedProgress();
+    if (loaded) {
+      setWorldProgress(loaded);
+      setSavedSnapshot(loaded);
+      setScreen('EXPLORE');
+    }
+  };
+
+  const handleEraseSave = () => {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      // ignore
+    }
+    setSavedSnapshot(null);
+  };
+
+  const saveSummary: SaveSummary = {
+    exists: savedSnapshot !== null,
+    collectedCount: savedSnapshot?.collectedCardIds.length ?? 0,
+    verifiedCount: savedSnapshot?.verifiedRoots.length ?? 0,
+    defeatedCount: savedSnapshot?.defeatedBosses.length ?? 0,
   };
 
   const playerFrontline = useMemo(() => getFrontlineRow(state.player), [state.player]);
@@ -230,11 +299,16 @@ export default function App() {
     if (state.phase === 'GAME_OVER' && state.winner) {
       sfx.playFanfare(state.winner === 'player');
       if (state.winner === 'player') {
-        setDefeatedBosses((prev) =>
-          prev.includes(state.opponentId) ? prev : [...prev, state.opponentId]
-        );
         const bossReward = state.opponentId === 'boss1' ? 'e1_boss' : 'e2_boss';
-        setCollectedCardIds((prev) => (prev.includes(bossReward) ? prev : [...prev, bossReward]));
+        setWorldProgress((prev) => ({
+          ...prev,
+          defeatedBosses: prev.defeatedBosses.includes(state.opponentId)
+            ? prev.defeatedBosses
+            : [...prev.defeatedBosses, state.opponentId],
+          collectedCardIds: prev.collectedCardIds.includes(bossReward)
+            ? prev.collectedCardIds
+            : [...prev.collectedCardIds, bossReward],
+        }));
       }
     }
   }, [state.phase, state.winner, state.opponentId]);
@@ -677,18 +751,70 @@ export default function App() {
         </div>
       ));
 
-  // ======================== 2.5D 立体箱庭探索模式（默认入口：探索解谜 + 收集 + 触发卡牌战） ========================
+  // ======================== 零文字本体论开始界面（NO GAME, NO LIFE） ========================
+  if (screen === 'START') {
+    return (
+      <>
+        <StartScreen
+          saveSummary={saveSummary}
+          onContinue={() => {
+            const loaded = readSavedProgress();
+            if (loaded) setWorldProgress(loaded);
+            setScreen('EXPLORE');
+          }}
+          onNewGame={() => {
+            setWorldProgress(DEFAULT_PROGRESS);
+            setScreen('EXPLORE');
+          }}
+          onOpenSettings={() => setShowSettings(true)}
+          onOpenCardArena={() => setScreen('TITLE')}
+          onOpenCodex={() => setShowRules(true)}
+        />
+        {showSettings && (
+          <SettingsModal
+            volumeLevel={volumeLevel}
+            muted={muted}
+            saveSummary={saveSummary}
+            canSaveNow={false}
+            onChangeVolume={handleChangeVolume}
+            onToggleMute={toggleMute}
+            onLoad={handleLoadProgress}
+            onEraseSave={handleEraseSave}
+            onClose={() => setShowSettings(false)}
+          />
+        )}
+        {showRules && <RulesCompendiumModal onClose={() => setShowRules(false)} />}
+      </>
+    );
+  }
+
+  // ======================== 2.5D 立体箱庭探索模式（探索解谜 + 收集 + 触发卡牌战） ========================
   if (screen === 'EXPLORE') {
     return (
-      <DioramaGame
-        defeatedBosses={defeatedBosses}
-        collectedCardIds={collectedCardIds}
-        onCollectCard={(tplId) =>
-          setCollectedCardIds((prev) => (prev.includes(tplId) ? prev : [...prev, tplId]))
-        }
-        onStartBossBattle={(bossId) => startBattle(bossId)}
-        onSwitchToCardGame={() => setScreen('TITLE')}
-      />
+      <>
+        <DioramaGame
+          progress={worldProgress}
+          onUpdateProgress={(updater) => setWorldProgress((prev) => updater(prev))}
+          onStartBossBattle={(bossId) => startBattle(bossId)}
+          onSwitchToCardGame={() => setScreen('TITLE')}
+          onOpenSettings={() => setShowSettings(true)}
+          onReturnToStart={() => setScreen('START')}
+        />
+        {showSettings && (
+          <SettingsModal
+            volumeLevel={volumeLevel}
+            muted={muted}
+            saveSummary={saveSummary}
+            canSaveNow={true}
+            onChangeVolume={handleChangeVolume}
+            onToggleMute={toggleMute}
+            onSave={handleSaveProgress}
+            onLoad={handleLoadProgress}
+            onEraseSave={handleEraseSave}
+            onClose={() => setShowSettings(false)}
+          />
+        )}
+      </>
     );
   }
 

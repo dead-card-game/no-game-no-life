@@ -141,6 +141,11 @@
     <h1>林野牌谱 · 零文字象形 & 三进制开发词表</h1>
     <p class="subtitle">直观对照所有 SVG 象形造字、阶梯三进制圆环扇形（1–3 纯扇形 / 4–9 两层 / 10–27 三层）、卡面四角配色与十大元素色板。</p>
 
+    <h2>★、游戏本体论与系统词表（No Game No Life · 开始界面与设置）</h2>
+    <p class="subtitle" style="margin-bottom:12px">本文明以「游戏（棋盘即宇宙）」为本体论核心；标题与设置按钮共用同一套原子词根（例如「否定」同时出现在标题、静音与删档中，玩家通过交互即可自然破译）。</p>
+    <div class="grid" id="onto-grid"></div>
+    <div class="grid-wide" id="onto-phrase-grid" style="margin-top:10px"></div>
+
     <h2>〇、叙事原子词根表（21 个可复用象形词根）</h2>
     <p class="subtitle" style="margin-bottom:12px">所有单位名、事件名与世界观叙事石碑均由以下 21 个原子象形词根拼接而成；玩家在打牌中认识词根，就能在剧情中自然读懂叙事。</p>
     <div class="grid" id="root-grid"></div>
@@ -332,6 +337,39 @@
     const uGrid = document.getElementById('ui-grid');
     uiList.forEach(([id, label, svg]) => {
       uGrid.innerHTML += `<div class="item"><div class="icon-box"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div><div class="meta"><div class="title">${label}</div><div class="code">${id}</div></div></div>`;
+    });
+
+    // ★ 游戏本体论与系统词表（9 个核心象形 + 6 条组合界面短语）
+    const ONTO = {
+      negation: ['否定（非/无/抹）', '空虚断环 + 斜斩；用于标题、静音、删档', '<path d="M10 12 A11 11 0 0 1 25 10"/><path d="M26 24 A11 11 0 0 1 11 26"/><line x1="7" y1="29" x2="29" y2="7" stroke-width="2.8"/>'],
+      game:     ['游戏（本体论单字）', '菱形世界棋盘 + 十字经纬 + 一实一虚对弈双子', '<polygon points="18,4 32,18 18,32 4,18" fill="#d9a441" fill-opacity="0.22"/><line x1="11" y1="11" x2="25" y2="25"/><line x1="25" y1="11" x2="11" y2="25"/><circle cx="18" cy="11.5" r="2.6" fill="#2a211d"/><circle cx="18" cy="24.5" r="2.6" fill="#f9f3e3"/>'],
+      life:     ['生命（灵火脉动）', '扎根大地、双叶舒展、顶端燃起微火', '<line x1="18" y1="30" x2="18" y2="12"/><path d="M18 24 C11 23 8 18 9 13 C14 13 17 17 18 22" fill="#5e8a58" fill-opacity="0.3"/><path d="M18 24 C25 23 28 18 27 13 C22 13 19 17 18 22" fill="#5e8a58" fill-opacity="0.3"/><path d="M18 5 C15 9 15 11.5 18 12.5 C21 11.5 21 9 18 5 Z" fill="#c4573b" fill-opacity="0.55"/><line x1="12" y1="30" x2="24" y2="30"/>'],
+      sound:    ['声响（音量）', '共鸣铜铃 + 向外扩散声波弧', '<path d="M14 9 C10 9 8 13 8 19 L6 23 H22 L20 19 C20 13 18 9 14 9 Z" fill="#d9a441" fill-opacity="0.28"/><circle cx="14" cy="26" r="2" fill="#2a211d"/><path d="M25 13 Q29 18 25 23"/><path d="M29 9 Q34 18 29 27"/>'],
+      save:     ['铭刻（存档）', '将棋局印记向下凿入石碑封存', '<path d="M9 12 H27 V29 H9 Z" fill="#c28e53" fill-opacity="0.24"/><line x1="18" y1="5" x2="18" y2="20"/><polyline points="13,15 18,21 23,15"/><circle cx="18" cy="25" r="1.8" fill="#2a211d"/>'],
+      load:     ['唤回（读档）', '从石碑中向上召回封存的棋迹', '<path d="M9 14 H27 V30 H9 Z" fill="#4a7b9d" fill-opacity="0.24"/><line x1="18" y1="22" x2="18" y2="6"/><polyline points="13,11 18,5 23,11"/>'],
+      tune:     ['校准（设置）', '三轨星盘滑杆天平', '<line x1="7" y1="10" x2="29" y2="10"/><circle cx="14" cy="10" r="3" fill="#f9f3e3"/><line x1="7" y1="18" x2="29" y2="18"/><circle cx="23" cy="18" r="3" fill="#f9f3e3"/><line x1="7" y1="26" x2="29" y2="26"/><circle cx="16" cy="26" r="3" fill="#f9f3e3"/>'],
+      enter:    ['启局（开始）', '拱形圣门 + 步入棋盘箭头', '<path d="M10 30 V14 A8 8 0 0 1 26 14 V30"/><line x1="18" y1="29" x2="18" y2="15"/><polyline points="13,20 18,14 23,20"/>'],
+      resume:   ['续局（继续）', '衔接棋迹圆点向前延伸', '<circle cx="11" cy="18" r="5" fill="#5e8a58" fill-opacity="0.25"/><line x1="16" y1="18" x2="29" y2="18"/><polyline points="23,12 29,18 23,24"/>']
+    };
+    function ontoSvg(id, sz = 28) {
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 36 36" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ONTO[id][2]}</svg>`;
+    }
+    const oGrid = document.getElementById('onto-grid');
+    Object.entries(ONTO).forEach(([id, [zh, desc]]) => {
+      oGrid.innerHTML += `<div class="item"><div class="icon-box">${ontoSvg(id, 28)}</div><div class="meta"><div class="title">${zh} <span class="code">${id}</span></div><div class="desc">${desc}</div></div></div>`;
+    });
+    const opGrid = document.getElementById('onto-phrase-grid');
+    [
+      [['negation', 'game', 'negation', 'life'], 'NO GAME, NO LIFE（无游戏，无生命 · 标题）'],
+      [['enter', 'game'], '启局 · 开始新游戏'],
+      [['resume', 'game'], '续局 · 继续存档'],
+      [['negation', 'sound'], '非声 · 静音'],
+      [['save', 'game'], '刻戏 · 保存当前存档'],
+      [['load', 'game'], '读戏 · 读取存档'],
+      [['negation', 'save'], '非刻 · 抹除存档']
+    ].forEach(([seq, gloss]) => {
+      const icons = seq.map(k => ontoSvg(k, 24)).join('<span style="opacity:.35">·</span>');
+      opGrid.innerHTML += `<div class="item"><div class="icon-box" style="width:auto;padding:4px 8px;gap:3px">${icons}</div><div class="meta"><div class="desc" style="color:#2a211d;font-weight:700">${gloss}</div></div></div>`;
     });
 
     // 0. 21 个叙事原子词根

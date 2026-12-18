@@ -1062,3 +1062,124 @@ export const CardCostGlyphs: React.FC<{ keywords: string[]; size?: number }> = (
     </div>
   );
 };
+
+/* ==================== 6. 游戏本体论与系统词表（No Game No Life / 音量 / 存档） ==================== */
+export type OntoGlyphId =
+  | 'negation' // 否定（非 / 无 / 抹去 / 静音）
+  | 'game'     // 游戏（此文明的本体论核心：棋盘即宇宙，双子对弈于世界之盘）
+  | 'life'     // 生命（从根系升腾的灵火与双叶脉动）
+  | 'sound'    // 声响（共鸣铃舌与扩散声波 -> 音量）
+  | 'save'     // 铭刻（将棋局刻入石碑 -> 存档）
+  | 'load'     // 唤回（从石碑召回棋局 -> 读档）
+  | 'tune'     // 校准（天平与调节旋钮 -> 设置）
+  | 'enter'    // 启局（推开圣门步入棋盘 -> 新游戏/开始）
+  | 'resume';  // 续局（衔接棋迹继续前行 -> 继续游戏）
+
+/**
+ * 以「游戏为本体论」文明的最高阶象形字：
+ * - 标题：NO GAME, NO LIFE = [negation][game] · [negation][life]
+ * - 静音：[negation][sound]
+ * - 删档：[negation][save]
+ * - 存档：[save][game] / 读档：[load][game]
+ */
+export const OntoGlyph: React.FC<{ id: OntoGlyphId; size?: number; color?: string; strokeWidth?: number }> = ({
+  id,
+  size = 32,
+  color = '#2a211d',
+  strokeWidth = 2.4,
+}) => {
+  const s = {
+    stroke: color,
+    strokeWidth,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    fill: 'none',
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" style={{ display: 'block', flexShrink: 0 }}>
+      <g {...s}>
+        {id === 'negation' && (
+          /* 否定：空虚断环 + 凌厉斜斩（复用于标题、静音、删档，让玩家在界面中自然破译「否定」） */
+          <>
+            <path d="M10 12 A11 11 0 0 1 25 10" />
+            <path d="M26 24 A11 11 0 0 1 11 26" />
+            <line x1="7" y1="29" x2="29" y2="7" strokeWidth={strokeWidth + 0.5} />
+          </>
+        )}
+        {id === 'game' && (
+          /* 游戏（文明本体论单字）：菱形世界棋盘 + 十字经纬 + 对立双子（一实一虚，即对弈即存在） */
+          <>
+            <polygon points="18,4 32,18 18,32 4,18" fill="#d9a441" fillOpacity="0.22" />
+            <line x1="11" y1="11" x2="25" y2="25" />
+            <line x1="25" y1="11" x2="11" y2="25" />
+            <circle cx="18" cy="11.5" r="2.6" fill={color} />
+            <circle cx="18" cy="24.5" r="2.6" fill="#f9f3e3" />
+          </>
+        )}
+        {id === 'life' && (
+          /* 生命：扎根大地、双叶舒展、顶端燃起微火的生命灵芽 */
+          <>
+            <line x1="18" y1="30" x2="18" y2="12" />
+            <path d="M18 24 C11 23 8 18 9 13 C14 13 17 17 18 22" fill="#5e8a58" fillOpacity="0.3" />
+            <path d="M18 24 C25 23 28 18 27 13 C22 13 19 17 18 22" fill="#5e8a58" fillOpacity="0.3" />
+            <path d="M18 5 C15 9 15 11.5 18 12.5 C21 11.5 21 9 18 5 Z" fill="#c4573b" fillOpacity="0.55" />
+            <line x1="12" y1="30" x2="24" y2="30" />
+          </>
+        )}
+        {id === 'sound' && (
+          /* 声响：绘本铜铃与向外扩散的声波弧 */
+          <>
+            <path d="M14 9 C10 9 8 13 8 19 L6 23 H22 L20 19 C20 13 18 9 14 9 Z" fill="#d9a441" fillOpacity="0.28" />
+            <circle cx="14" cy="26" r="2" fill={color} />
+            <path d="M25 13 Q29 18 25 23" />
+            <path d="M29 9 Q34 18 29 27" />
+          </>
+        )}
+        {id === 'save' && (
+          /* 铭刻（存档）：将印记凿入石碑向下封存 */
+          <>
+            <path d="M9 12 H27 V29 H9 Z" fill="#c28e53" fillOpacity="0.24" />
+            <line x1="18" y1="5" x2="18" y2="20" />
+            <polyline points="13,15 18,21 23,15" />
+            <circle cx="18" cy="25" r="1.8" fill={color} />
+          </>
+        )}
+        {id === 'load' && (
+          /* 唤回（读档）：从石碑中向上升起棋迹 */
+          <>
+            <path d="M9 14 H27 V30 H9 Z" fill="#4a7b9d" fillOpacity="0.24" />
+            <line x1="18" y1="22" x2="18" y2="6" />
+            <polyline points="13,11 18,5 23,11" />
+          </>
+        )}
+        {id === 'tune' && (
+          /* 校准（设置）：三轨星盘滑杆天平 */
+          <>
+            <line x1="7" y1="10" x2="29" y2="10" />
+            <circle cx="14" cy="10" r="3" fill="#f9f3e3" />
+            <line x1="7" y1="18" x2="29" y2="18" />
+            <circle cx="23" cy="18" r="3" fill="#f9f3e3" />
+            <line x1="7" y1="26" x2="29" y2="26" />
+            <circle cx="16" cy="26" r="3" fill="#f9f3e3" />
+          </>
+        )}
+        {id === 'enter' && (
+          /* 启局（开始新游戏）：拱形石门 + 踏入箭头 */
+          <>
+            <path d="M10 30 V14 A8 8 0 0 1 26 14 V30" />
+            <line x1="18" y1="29" x2="18" y2="15" />
+            <polyline points="13,20 18,14 23,20" />
+          </>
+        )}
+        {id === 'resume' && (
+          /* 续局（继续游戏）：双圆衔接向前推进 */
+          <>
+            <circle cx="11" cy="18" r="5" fill="#5e8a58" fillOpacity="0.25" />
+            <line x1="16" y1="18" x2="29" y2="18" />
+            <polyline points="23,12 29,18 23,24" />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+};

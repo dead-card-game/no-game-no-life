@@ -19,17 +19,28 @@ import type { WorldInteractable } from './map';
 import type { OpponentId } from '../game/types';
 import { createCardInstance } from '../game/engine';
 import { CardView } from '../components/CardView';
-import { RootGlyph, UIGlyph } from '../components/Glyphs';
+import { OntoGlyph, RootGlyph, UIGlyph } from '../components/Glyphs';
 import type { NarrativeRootId } from '../components/Glyphs';
 import { TernaryDial } from '../components/TernaryDial';
 import { sfx } from '../audio/sfx';
 
-interface Props {
+export interface WorldProgress {
   defeatedBosses: OpponentId[];
   collectedCardIds: string[];
-  onCollectCard: (templateId: string) => void;
+  discoveredRoots: NarrativeRootId[];
+  verifiedRoots: NarrativeRootId[];
+  openedChests: string[];
+  switchSolved: boolean;
+  gateOpen: boolean;
+}
+
+interface Props {
+  progress: WorldProgress;
+  onUpdateProgress: (updater: (prev: WorldProgress) => WorldProgress) => void;
   onStartBossBattle: (bossId: OpponentId) => void;
   onSwitchToCardGame: () => void;
+  onOpenSettings: () => void;
+  onReturnToStart: () => void;
 }
 
 /**
@@ -424,12 +435,23 @@ const TileSwatch: React.FC<{ tileId: TileId }> = ({ tileId }) => {
 };
 
 export const DioramaGame: React.FC<Props> = ({
-  defeatedBosses,
-  collectedCardIds,
-  onCollectCard,
+  progress,
+  onUpdateProgress,
   onStartBossBattle,
   onSwitchToCardGame,
+  onOpenSettings,
+  onReturnToStart,
 }) => {
+  const {
+    defeatedBosses,
+    collectedCardIds,
+    discoveredRoots,
+    verifiedRoots,
+    openedChests,
+    switchSolved,
+    gateOpen,
+  } = progress;
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef({
     x: PLAYER_SPAWN.col * TILE_SIZE,
@@ -441,8 +463,8 @@ export const DioramaGame: React.FC<Props> = ({
   });
   // 塞尔达推石块实时坐标
   const blockRef = useRef({
-    x: INITIAL_PUSH_BLOCK.col * TILE_SIZE,
-    y: INITIAL_PUSH_BLOCK.row * TILE_SIZE,
+    x: (switchSolved ? SWITCH_TARGET_TILE.col + 0.5 : INITIAL_PUSH_BLOCK.col) * TILE_SIZE,
+    y: (switchSolved ? SWITCH_TARGET_TILE.row + 0.5 : INITIAL_PUSH_BLOCK.row) * TILE_SIZE,
   });
   const camRef = useRef({
     x: PLAYER_SPAWN.col * TILE_SIZE,
@@ -457,10 +479,6 @@ export const DioramaGame: React.FC<Props> = ({
   const [showTileAtlas, setShowTileAtlas] = useState(false);
   const [showCollection, setShowCollection] = useState(false);
   const [rewardCardPopup, setRewardCardPopup] = useState<string | null>(null);
-  const [switchSolved, setSwitchSolved] = useState(false);
-  const [openedChests, setOpenedChests] = useState<string[]>([]);
-  const [discoveredRoots, setDiscoveredRoots] = useState<NarrativeRootId[]>(['crown', 'ward']);
-  const [verifiedRoots, setVerifiedRoots] = useState<NarrativeRootId[]>([]);
   // 笔记本验证页当前摆放：pageId -> [root|null, root|null, root|null]
   const [notebookSlots, setNotebookSlots] = useState<Record<string, (NarrativeRootId | null)[]>>({
     page_1: [null, null, null],
@@ -468,9 +486,7 @@ export const DioramaGame: React.FC<Props> = ({
     page_3: [null, null, null],
   });
   const [pickedRoot, setPickedRoot] = useState<NarrativeRootId | null>(null);
-  const [gateOpen, setGateOpen] = useState(false);
   const [gateSlots, setGateSlots] = useState<[NarrativeRootId | null, NarrativeRootId | null]>([null, null]);
-  const [muted, setMuted] = useState(false);
 
   const nearbyRef = useRef<WorldInteractable | null>(null);
   const gateOpenRef = useRef(false);
@@ -505,19 +521,23 @@ export const DioramaGame: React.FC<Props> = ({
 
   const openInteract = (prop: WorldInteractable) => {
     if (prop.glyphSentence) {
-      setDiscoveredRoots((prev) => {
-        const set = new Set(prev);
+      onUpdateProgress((prev) => {
+        const set = new Set(prev.discoveredRoots);
         prop.glyphSentence!.forEach((r) => set.add(r));
-        return Array.from(set);
+        return { ...prev, discoveredRoots: Array.from(set) };
       });
     }
     // 开启卡牌宝箱 -> 收集卡牌 + 弹出炫酷卡片展示
     if (prop.kind === 'CARD_CHEST' && prop.rewardCardId) {
       if (!openedChestsRef.current.includes(prop.id)) {
         sfx.playFanfare(true);
-        setOpenedChests((prev) => [...prev, prop.id]);
-        onCollectCard(prop.rewardCardId);
-        setRewardCardPopup(prop.rewardCardId);
+        const rid = prop.rewardCardId;
+        onUpdateProgress((prev) => ({
+          ...prev,
+          openedChests: prev.openedChests.includes(prop.id) ? prev.openedChests : [...prev.openedChests, prop.id],
+          collectedCardIds: prev.collectedCardIds.includes(rid) ? prev.collectedCardIds : [...prev.collectedCardIds, rid],
+        }));
+        setRewardCardPopup(rid);
       } else {
         sfx.playClick();
         setRewardCardPopup(prop.rewardCardId);
@@ -620,7 +640,7 @@ export const DioramaGame: React.FC<Props> = ({
               blk.x = swX;
               blk.y = swY;
               sfx.playFanfare(true);
-              setSwitchSolved(true);
+              onUpdateProgress((prev) => ({ ...prev, switchSolved: true }));
             }
           }
 
@@ -781,7 +801,10 @@ export const DioramaGame: React.FC<Props> = ({
     const page = VERIFICATION_PAGES.find((p) => p.id === pageId);
     if (page && page.entries.every((e, i) => nextSlots[i] === e.root)) {
       sfx.playFanfare(true);
-      setVerifiedRoots((prev) => Array.from(new Set([...prev, ...page.entries.map((e) => e.root)])));
+      onUpdateProgress((prev) => ({
+        ...prev,
+        verifiedRoots: Array.from(new Set([...prev.verifiedRoots, ...page.entries.map((e) => e.root)])),
+      }));
     }
   };
 
@@ -797,7 +820,7 @@ export const DioramaGame: React.FC<Props> = ({
     setGateSlots(next);
     if (next[0] === activeDialog.lockSolution[0] && next[1] === activeDialog.lockSolution[1]) {
       sfx.playFanfare(true);
-      setGateOpen(true);
+      onUpdateProgress((prev) => ({ ...prev, gateOpen: true }));
     }
   };
 
@@ -912,11 +935,22 @@ export const DioramaGame: React.FC<Props> = ({
             className="btn-storybook"
             style={{ padding: '7px 9px', display: 'flex', alignItems: 'center' }}
             onClick={() => {
-              sfx.muted = !muted;
-              setMuted(!muted);
+              sfx.playClick();
+              onOpenSettings();
             }}
           >
-            <UIGlyph id={muted ? 'sound_off' : 'sound_on'} size={18} />
+            <OntoGlyph id="tune" size={18} />
+          </button>
+
+          <button
+            className="btn-storybook"
+            style={{ padding: '7px 9px', display: 'flex', alignItems: 'center' }}
+            onClick={() => {
+              sfx.playClick();
+              onReturnToStart();
+            }}
+          >
+            <UIGlyph id="home" size={18} />
           </button>
         </div>
       </header>
