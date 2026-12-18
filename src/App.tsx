@@ -48,6 +48,7 @@ import {
   ZoneInspectModal,
 } from './components/Modals';
 import { sfx } from './audio/sfx';
+import { DioramaGame } from './diorama/DioramaGame';
 
 type PendingAction =
   | { kind: 'SUMMON_CELL'; card: CardInstance }
@@ -105,7 +106,7 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const [screen, setScreen] = useState<'TITLE' | 'BATTLE'>('TITLE');
+  const [screen, setScreen] = useState<'EXPLORE' | 'TITLE' | 'BATTLE'>('EXPLORE');
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentId>('boss1');
   const [state, setState] = useState<GameState>(() => createInitialGame('boss1'));
 
@@ -667,6 +668,11 @@ export default function App() {
         </div>
       ));
 
+  // ======================== 2.5D 立体箱庭探索模式（默认入口） ========================
+  if (screen === 'EXPLORE') {
+    return <DioramaGame onSwitchToCardGame={() => setScreen('TITLE')} />;
+  }
+
   // ======================== 零文字标题选关界面 ========================
   if (screen === 'TITLE') {
     return (
@@ -721,18 +727,31 @@ export default function App() {
               </div>
             </div>
 
-            <button
-              className="btn-storybook"
-              style={{ padding: '9px 16px', display: 'flex', alignItems: 'center', gap: 8 }}
-              onClick={() => {
-                sfx.playClick();
-                setShowRules(true);
-              }}
-            >
-              <UIGlyph id="codex" size={22} />
-              <ElementGlyph element="火" size={20} />
-              <TernaryDial value={5} size={22} fill="#d9a441" minRings={2} />
-            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                className="btn-storybook btn-sage"
+                style={{ padding: '9px 14px', display: 'flex', alignItems: 'center', gap: 6 }}
+                onClick={() => {
+                  sfx.playClick();
+                  setScreen('EXPLORE');
+                }}
+              >
+                <UIGlyph id="board" size={20} color="#fffaf0" />
+                <UIGlyph id="move" size={18} color="#fffaf0" />
+              </button>
+              <button
+                className="btn-storybook"
+                style={{ padding: '9px 16px', display: 'flex', alignItems: 'center', gap: 8 }}
+                onClick={() => {
+                  sfx.playClick();
+                  setShowRules(true);
+                }}
+              >
+                <UIGlyph id="codex" size={22} />
+                <ElementGlyph element="火" size={20} />
+                <TernaryDial value={5} size={22} fill="#d9a441" minRings={2} />
+              </button>
+            </div>
           </div>
 
           {/* 两位 Boss 对手卡片（纯立绘 + 象形特征符号） */}
