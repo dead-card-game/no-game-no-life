@@ -339,11 +339,10 @@
       uGrid.innerHTML += `<div class="item"><div class="icon-box"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div><div class="meta"><div class="title">${label}</div><div class="code">${id}</div></div></div>`;
     });
 
-    // ★ 游戏本体论与系统词表（9 个核心象形 + 6 条组合界面短语）
+    // ★ 游戏本体论与系统词表（游戏与生命合并为同一本体论圣字）
     const ONTO = {
       negation: ['否定（非/无/抹）', '空虚断环 + 斜斩；用于标题、静音、删档', '<path d="M10 12 A11 11 0 0 1 25 10"/><path d="M26 24 A11 11 0 0 1 11 26"/><line x1="7" y1="29" x2="29" y2="7" stroke-width="2.8"/>'],
-      game:     ['游戏（本体论单字）', '菱形世界棋盘 + 十字经纬 + 一实一虚对弈双子', '<polygon points="18,4 32,18 18,32 4,18" fill="#d9a441" fill-opacity="0.22"/><line x1="11" y1="11" x2="25" y2="25"/><line x1="25" y1="11" x2="11" y2="25"/><circle cx="18" cy="11.5" r="2.6" fill="#2a211d"/><circle cx="18" cy="24.5" r="2.6" fill="#f9f3e3"/>'],
-      life:     ['生命（灵火脉动）', '扎根大地、双叶舒展、顶端燃起微火', '<line x1="18" y1="30" x2="18" y2="12"/><path d="M18 24 C11 23 8 18 9 13 C14 13 17 17 18 22" fill="#5e8a58" fill-opacity="0.3"/><path d="M18 24 C25 23 28 18 27 13 C22 13 19 17 18 22" fill="#5e8a58" fill-opacity="0.3"/><path d="M18 5 C15 9 15 11.5 18 12.5 C21 11.5 21 9 18 5 Z" fill="#c4573b" fill-opacity="0.55"/><line x1="12" y1="30" x2="24" y2="30"/>'],
+      game:     ['游戏 = 生命（同词圣字）', '菱形世界棋盘 + 中心生息双叶 + 对弈双子；本文明中「游戏」与「生命」不分彼此', '<polygon points="18,4 32,18 18,32 4,18" fill="#d9a441" fill-opacity="0.22"/><line x1="18" y1="9" x2="18" y2="27"/><path d="M18 19 C13 18.5 11 15.5 12 13 C15 13 17 15.5 18 18" fill="#5e8a58" fill-opacity="0.35"/><path d="M18 19 C23 18.5 25 15.5 24 13 C21 13 19 15.5 18 18" fill="#5e8a58" fill-opacity="0.35"/><circle cx="18" cy="10.5" r="2.3" fill="#2a211d"/><circle cx="18" cy="25.5" r="2.3" fill="#f9f3e3"/>'],
       sound:    ['声响（音量）', '共鸣铜铃 + 向外扩散声波弧', '<path d="M14 9 C10 9 8 13 8 19 L6 23 H22 L20 19 C20 13 18 9 14 9 Z" fill="#d9a441" fill-opacity="0.28"/><circle cx="14" cy="26" r="2" fill="#2a211d"/><path d="M25 13 Q29 18 25 23"/><path d="M29 9 Q34 18 29 27"/>'],
       save:     ['铭刻（存档）', '将棋局印记向下凿入石碑封存', '<path d="M9 12 H27 V29 H9 Z" fill="#c28e53" fill-opacity="0.24"/><line x1="18" y1="5" x2="18" y2="20"/><polyline points="13,15 18,21 23,15"/><circle cx="18" cy="25" r="1.8" fill="#2a211d"/>'],
       load:     ['唤回（读档）', '从石碑中向上召回封存的棋迹', '<path d="M9 14 H27 V30 H9 Z" fill="#4a7b9d" fill-opacity="0.24"/><line x1="18" y1="22" x2="18" y2="6"/><polyline points="13,11 18,5 23,11"/>'],
@@ -360,7 +359,7 @@
     });
     const opGrid = document.getElementById('onto-phrase-grid');
     [
-      [['negation', 'game', 'negation', 'life'], 'NO GAME, NO LIFE（无游戏，无生命 · 标题）'],
+      [['negation', 'game', 'negation', 'game'], 'NO GAME, NO LIFE（无戏即无命 · 同词叠句标题）'],
       [['enter', 'game'], '启局 · 开始新游戏'],
       [['resume', 'game'], '续局 · 继续存档'],
       [['negation', 'sound'], '非声 · 静音'],

@@ -1066,8 +1066,8 @@ export const CardCostGlyphs: React.FC<{ keywords: string[]; size?: number }> = (
 /* ==================== 6. 游戏本体论与系统词表（No Game No Life / 音量 / 存档） ==================== */
 export type OntoGlyphId =
   | 'negation' // 否定（非 / 无 / 抹去 / 静音）
-  | 'game'     // 游戏（此文明的本体论核心：棋盘即宇宙，双子对弈于世界之盘）
-  | 'life'     // 生命（从根系升腾的灵火与双叶脉动）
+  | 'game'     // 游戏 = 生命（此文明的本体论核心：游戏与生命为同一词，棋盘即生息）
+  | 'life'     // 与 game 同词同形（保留类型别名以便语义标注）
   | 'sound'    // 声响（共鸣铃舌与扩散声波 -> 音量）
   | 'save'     // 铭刻（将棋局刻入石碑 -> 存档）
   | 'load'     // 唤回（从石碑召回棋局 -> 读档）
@@ -1077,7 +1077,8 @@ export type OntoGlyphId =
 
 /**
  * 以「游戏为本体论」文明的最高阶象形字：
- * - 标题：NO GAME, NO LIFE = [negation][game] · [negation][life]
+ * - 「游戏」与「生命」在本文明中为同一个词（[game] = Game / Life）
+ * - 标题：NO GAME, NO LIFE = [negation][game] · [negation][game]
  * - 静音：[negation][sound]
  * - 删档：[negation][save]
  * - 存档：[save][game] / 读档：[load][game]
@@ -1106,24 +1107,15 @@ export const OntoGlyph: React.FC<{ id: OntoGlyphId; size?: number; color?: strin
             <line x1="7" y1="29" x2="29" y2="7" strokeWidth={strokeWidth + 0.5} />
           </>
         )}
-        {id === 'game' && (
-          /* 游戏（文明本体论单字）：菱形世界棋盘 + 十字经纬 + 对立双子（一实一虚，即对弈即存在） */
+        {(id === 'game' || id === 'life') && (
+          /* 游戏 = 生命（文明本体论唯一圣字）：菱形世界棋盘 + 中心生息脉动双叶 + 顶底对弈双子 */
           <>
             <polygon points="18,4 32,18 18,32 4,18" fill="#d9a441" fillOpacity="0.22" />
-            <line x1="11" y1="11" x2="25" y2="25" />
-            <line x1="25" y1="11" x2="11" y2="25" />
-            <circle cx="18" cy="11.5" r="2.6" fill={color} />
-            <circle cx="18" cy="24.5" r="2.6" fill="#f9f3e3" />
-          </>
-        )}
-        {id === 'life' && (
-          /* 生命：扎根大地、双叶舒展、顶端燃起微火的生命灵芽 */
-          <>
-            <line x1="18" y1="30" x2="18" y2="12" />
-            <path d="M18 24 C11 23 8 18 9 13 C14 13 17 17 18 22" fill="#5e8a58" fillOpacity="0.3" />
-            <path d="M18 24 C25 23 28 18 27 13 C22 13 19 17 18 22" fill="#5e8a58" fillOpacity="0.3" />
-            <path d="M18 5 C15 9 15 11.5 18 12.5 C21 11.5 21 9 18 5 Z" fill="#c4573b" fillOpacity="0.55" />
-            <line x1="12" y1="30" x2="24" y2="30" />
+            <line x1="18" y1="9" x2="18" y2="27" />
+            <path d="M18 19 C13 18.5 11 15.5 12 13 C15 13 17 15.5 18 18" fill="#5e8a58" fillOpacity="0.35" />
+            <path d="M18 19 C23 18.5 25 15.5 24 13 C21 13 19 15.5 18 18" fill="#5e8a58" fillOpacity="0.35" />
+            <circle cx="18" cy="10.5" r="2.3" fill={color} />
+            <circle cx="18" cy="25.5" r="2.3" fill="#f9f3e3" />
           </>
         )}
         {id === 'sound' && (
