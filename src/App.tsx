@@ -111,7 +111,7 @@ export default function App() {
     function draw() {
       if (cancelled || !levels) return;
       const m = near();
-      view.draw(levels[z], state, player, wide, m);
+      view.draw(levels[z], state, player, wide);
       if (player.moving) return;
       levelEl.dataset.pos = `${player.x} , ${player.y}`;
       levelEl.dataset.floor = String(z);

@@ -7,8 +7,24 @@ import {
   Texture,
 } from 'pixi.js';
 import { S } from './map';
-import type { Level, Point, Story, Tile } from './map';
+import type { Level, Story, Tile } from './map';
 import type { Walker } from './movement';
+
+const uprightEvents = new Set([
+  'Warden',
+  'Locked',
+  'Opposite',
+  'Seal',
+  'GreenDoor',
+  'GreenOut',
+  'GreenKey',
+  'Add',
+  'Subtract',
+  'Multiply',
+  'Divide',
+  'Secret',
+  'Fissure',
+]);
 
 function frame(tex: Texture, x: number, y: number, w = S, h = S) {
   return new Texture({ source: tex.source, frame: new Rectangle(x, y, w, h) });
@@ -33,9 +49,6 @@ export class View {
   private lights = new Container();
   private hero = new Sprite();
   private guard = new Sprite();
-  private marker = new Graphics()
-    .roundRect(2, 2, 44, 44, 5)
-    .stroke({ width: 2, color: 0xffdf92 });
   private sheet: Texture[] = [];
   private atlas?: Texture;
   private glow = halo();
@@ -55,7 +68,7 @@ export class View {
     this.ready = true;
     this.app.stop();
     this.actors.sortableChildren = true;
-    this.app.stage.addChild(this.ground, this.actors, this.lights, this.marker);
+    this.app.stage.addChild(this.ground, this.actors, this.lights);
     const tex = Texture.from(hero);
     this.sheet = Array.from({ length: 12 }, (_, i) =>
       frame(tex, (i % 3) * 72, Math.floor(i / 3) * 72, 72, 72),
@@ -111,7 +124,11 @@ export class View {
       if (t.t === 24 || t.t === 26) light(x, y, 0xff9132);
     };
     l.ground.forEach((t) => paint(t, this.ground));
-    l.props.forEach((t) => paint(t, this.actors));
+    l.props.forEach((t) => {
+      const gx = Math.round(t.px[0] / S),
+        gy = Math.round(t.px[1] / S);
+      paint(t, l.solid[gy * l.w + gx] ? this.actors : this.ground);
+    });
     for (const e of l.events) {
       const x = e.x * S,
         y = e.y * S;
@@ -124,9 +141,12 @@ export class View {
         continue;
       if (!state.active(e)) continue;
       if (!tex) continue;
-      const sp = this.actors.addChild(new Sprite(tex));
+      const upright = uprightEvents.has(e.n);
+      const sp = (upright ? this.actors : this.ground).addChild(
+        new Sprite(tex),
+      );
       sp.position.set(x, top);
-      sp.zIndex = top + S + 1;
+      sp.zIndex = top + S + (e.n === 'GreenKey' ? 1 : 0);
       if (e.n === 'Skylight')
         this.lights.addChild(
           new Graphics()
@@ -147,7 +167,7 @@ export class View {
     }
     this.actors.addChild(this.guard, this.hero);
   }
-  draw(l: Level, state: Story, player: Walker, wide: boolean, near?: Point) {
+  draw(l: Level, state: Story, player: Walker, wide: boolean) {
     if (!this.ready) return;
     const key = [
       state.opened.size,
@@ -185,9 +205,6 @@ export class View {
     this.hero.texture = this.sheet[player.face * 3 + player.pose];
     this.hero.position.set(x + 24, y + 48);
     this.hero.zIndex = y + 49;
-    this.marker.visible =
-      !!near && !['Fissure', 'Secret'].includes(near.n) && !player.moving;
-    if (near) this.marker.position.set(near.x * S, near.y * S);
     this.app.render();
   }
 }
