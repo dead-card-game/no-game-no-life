@@ -23,6 +23,7 @@ const paths: Record<string, string> = {
   ext: 'M18 5H27V14M27 5L15 17M23 18V26H6V9H14',
   wave: 'M2 12Q6 7 11 12T21 12T31 12M2 21Q6 16 11 21T21 21T31 21',
   bars: 'M5 4V28M12 4V28M20 4V28M27 4V28M2 8H30M2 24H30',
+  codex: 'M5 5H21L27 11V27H5Z M21 5V11H27 M10 15H22 M10 20H18 M10 10H15',
 };
 
 export const icon = (k: string, off = false, cls = '') =>

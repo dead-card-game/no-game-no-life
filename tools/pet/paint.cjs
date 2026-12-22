@@ -98,13 +98,13 @@ function book(x, y, c) {
   rect(cream, x + 4, y + 2, 19, 3);
 }
 function key() {
-  oval(ink, 16, 16, 11);
-  oval(gold, 16, 16, 9);
-  oval(wood, 16, 16, 5);
-  line(ink, 8, 23, 23, 38, 38);
-  line(gold, 5, 21, 21, 38, 38);
-  line(gold, 4, 31, 31, 36, 26, 40, 30, 36, 34);
-  star(cream, 12, 11, 5);
+  oval(ink, 20, 21, 6.8);
+  oval(gold, 20, 21, 5.2);
+  oval(wood, 20, 21, 2.7);
+  line(ink, 5.5, 23.9, 24.9, 32.6, 33.6);
+  line(gold, 2.9, 22.8, 23.8, 32.6, 33.6);
+  line(gold, 2.3, 28.6, 29.6, 31.5, 26.7, 33.8, 29, 31.5, 31.3);
+  star(cream, 17.5, 18, 3.3);
 }
 function doll(d, p, guard = false) {
   g.save();
@@ -136,34 +136,62 @@ function doll(d, p, guard = false) {
     rect('#acb8a3', 9, 13, 30, 4, 2);
   }
   if (!back) {
-    oval('#382e2b', 24 - shift, 21, 12, 9);
-    if (!guard) {
-      oval('#ffdc9a', 24 - shift, 22, 10, 7);
+    if (side && !guard) {
+      // Narrower side-profile face opening so the hood wraps wider over the side of the head
+      oval('#382e2b', 16.5, 21.5, 8.5, 8.2);
+      oval('#ffdc9a', 16, 22.5, 6.8, 6.4);
       poly(
         '#683c29',
-        13 - shift,
-        20,
-        16 - shift,
-        14,
-        32 - shift,
-        14,
-        34 - shift,
-        20,
-        27 - shift,
-        16,
-        23 - shift,
-        19,
-        21 - shift,
-        17,
+        9.2,
+        20.5,
+        11.2,
+        15.5,
+        21.8,
+        15.5,
+        23.5,
+        21.5,
+        19.6,
+        18.2,
+        16.5,
+        20.4,
+        13.2,
+        18.2,
       );
+      oval(ink, 13.2, 22.4, 1.5, 2.5);
+      rect('#ffbd49', 11, 28, 26, 5, 2);
+      oval(ink, 17.5, 33, 4);
+      oval(gold, 17.5, 32, 3);
+      oval(cream, 16.5, 31, 1);
+    } else {
+      oval('#382e2b', 24 - shift, 21, 12, 9);
+      if (!guard) {
+        oval('#ffdc9a', 24 - shift, 22, 10, 7);
+        poly(
+          '#683c29',
+          13 - shift,
+          20,
+          16 - shift,
+          14,
+          32 - shift,
+          14,
+          34 - shift,
+          20,
+          27 - shift,
+          16,
+          23 - shift,
+          19,
+          21 - shift,
+          17,
+        );
+      }
+      for (let i of [-1, 1])
+        if (!side || i < 0)
+          oval(guard ? gold : ink, 24 - shift + i * 5, 22, 1.6, 2.6);
+      rect(guard ? red : '#ffbd49', 11, 28, 26, 5, 2);
+      oval(ink, 24 - shift, 33, 4);
+      oval(gold, 24 - shift, 32, 3);
+      oval(cream, 23 - shift, 31, 1);
     }
-    for (let i of [-1, 1])
-      if (!side || i < 0)
-        oval(guard ? gold : ink, 24 - shift + i * 5, 22, 1.6, 2.6);
-    rect(guard ? red : '#ffbd49', 11, 28, 26, 5, 2);
-    oval(ink, 24 - shift, 33, 4);
-    oval(gold, 24 - shift, 32, 3);
-    oval(cream, 23 - shift, 31, 1);
   } else {
     rect(ink, 15, 28, 18, 12, 3);
     rect(wood, 16, 28, 16, 9, 3);
@@ -228,8 +256,6 @@ for (let t = 0; t < 60; t++) {
     }
     if (t === 14) line('#7c7762', 1.5, 32, 1, 26, 7, 32, 10, 30, 17);
   } else {
-    if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 34, 36, 41].includes(t))
-      oval(shade, 24, 39, 22, 6);
     switch (t) {
       case 16:
         rect(ink, 2, 8, 44, 34, 4);
@@ -404,23 +430,26 @@ for (let t = 0; t < 60; t++) {
         if (t >= 52) shine(24, 22, 24);
         break;
       case 31:
-        oval(shade, 25, 39, 15, 5);
-        oval(ink, 16, 16, 11);
-        oval('#379e7c', 16, 16, 9);
-        oval('#1f4f42', 16, 16, 5);
-        line(ink, 8, 23, 23, 38, 38);
-        line('#45b590', 5, 21, 21, 38, 38);
-        line(ink, 7, 31, 31, 36, 26, 40, 30, 36, 34);
-        line('#57c9a3', 4, 31, 31, 36, 26, 40, 30, 36, 34);
-        star('#c8ffe8', 12, 11, 5);
+        oval(ink, 19.9, 20.9, 6.8);
+        oval('#379e7c', 19.9, 20.9, 5.2);
+        oval('#1f4f42', 19.9, 20.9, 2.7);
+        line(ink, 5.5, 23.9, 24.9, 32.6, 33.6);
+        line(ink, 4.9, 28.6, 29.6, 31.5, 26.7, 33.8, 29, 31.5, 31.3);
+        line('#45b590', 2.9, 22.8, 23.8, 32.6, 33.6);
+        line('#57c9a3', 2.3, 28.6, 29.6, 31.5, 26.7, 33.8, 29, 31.5, 31.3);
+        star('#c8ffe8', 17.5, 18, 3.3);
         break;
       case 32:
-        rect(dark, 7, 4, 34, 41, 16);
-        rect('#7cb9b1', 10, 7, 28, 34, 13);
-        rect('#b6d7ba', 11, 24, 26, 15);
-        for (let x of [17, 27]) rect(dark, x, 6, 4, 35);
-        rect(dark, 6, 22, 36, 4);
-        slab(4, 39, 40, 7, '#dad0ad');
+        // Recessed arched barred window set into the front face of a stone wall (y = 19..45),
+        // keeping the wall's top coping (y = 0..18) intact.
+        rect('#575849', 10, 19, 28, 25, [13, 13, 2, 2]);
+        rect(dark, 12, 21, 24, 22, [11, 11, 1, 1]);
+        rect('#7cb9b1', 14, 23, 20, 18, [9, 9, 0, 0]);
+        rect('#b6d7ba', 14, 32, 20, 9);
+        poly('#d9f0df55', 16, 24, 22, 24, 17, 40, 14, 40);
+        for (let x of [19, 26]) rect(dark, x, 22, 3, 20);
+        rect(dark, 13, 31, 22, 3);
+        slab(9, 40, 30, 5, '#c7be9e');
         break;
       case 34:
         oval(wood, 24, 31, 14, 8);

@@ -72,7 +72,6 @@ const barriers = new Set([
   'Secret',
   'Out',
   'GreenDoor',
-  'GreenOut',
   'Seal',
   'Warden',
   'Fissure',
@@ -83,22 +82,32 @@ const barriers = new Set([
 ]);
 export class Story {
   seen = new Set<string>();
+  seenSentences: string[] = [];
   opened = new Set<Point>();
   pass = false;
   key = false;
   greenKey = false;
   cache = false;
+  beacon = false;
+  underGrate = false;
   wardenX: number | null = null;
+  recordSentence(id: string) {
+    if (!this.seenSentences.includes(id)) {
+      this.seenSentences.push(id);
+    }
+  }
   active(e: Point) {
     return !(
       this.opened.has(e) ||
       e.n === 'Spawn' ||
       (e.n === 'Warden' && this.pass) ||
       (e.n === 'Cache' && this.cache) ||
-      (e.n === 'GreenKey' && this.greenKey)
+      (e.n === 'GreenKey' && this.greenKey) ||
+      (e.n === 'Beacon' && this.beacon)
     );
   }
   canEnter(l: Level, x: number, y: number) {
+    if (this.underGrate) return false;
     return (
       x >= 0 &&
       x < l.w &&

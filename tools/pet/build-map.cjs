@@ -53,22 +53,33 @@ const kinds = {
   GrateA: 47,
   GrateB: 47,
   GrateC: 47,
-  UpA: 53,
-  UpB: 53,
-  UpC: 53,
+  UpA: 48,
+  UpB: 48,
+  UpC: 48,
   Stair: 48,
-  Down: 48,
+  Down: 47,
   Cache: 43,
   Secret: 50,
   Out: 58,
   Seal: 45,
   GreenDoor: 29,
-  GreenOut: 29,
+  EastExit: 54,
+  GreenOut: 54,
   GreenKey: 31,
-  Beacon: 51,
+  Beacon: 42,
   Exit: 58,
-  Skylight: 52,
+  Skylight: 48,
+  SanctumVent: 48,
+  SanctumDrop: 43,
   Fixed: 30,
+  StudySign1: 30,
+  StudySign2: 30,
+  StudySign3: 30,
+  StudySign4: 30,
+  CellSign1: 30,
+  CellSign2: 30,
+  CellSign3: 30,
+  CellSign4: 30,
 };
 
 D.entities = Object.entries(kinds).map(([identifier, t], i) => ({
@@ -237,7 +248,7 @@ function level(u) {
     for (let a = x; a < x + w; a++) for (let b = y; b < y + h; b++) fl(a, b, t);
   }
   if (u === 0) {
-    area(3, 9, 49, 1, 54);
+    area(3, 9, 50, 1, 54);
     area(2, 9, 4, 2);
     ev(5, 8, 'Secret');
     ev(2, 9, 'Exit');
@@ -254,7 +265,6 @@ function level(u) {
         fl(x + 3, h, b ? 4 : 0);
         if (b) {
           for (let a = 0; a < 5; a++) if (!j || a !== 3) prop(x + a, y, 36);
-          prop(x + 6, y, 24);
           prop(x, y + 3, 19);
           prop(x + 6, y + 4, 36);
           prop(x + 1, y + 5, 20);
@@ -263,25 +273,27 @@ function level(u) {
           ev(x + 3, y + 2, ['Add', 'Subtract', 'Multiply', 'Divide'][i + j * 2]);
           c[id(x + 3, y + 2)] = 1;
           ev(x + 5, d, 'Fixed');
-          prop(x + 1, h, 24);
           prop(x + 5, h, 25);
+          ev(x + 2, h, ['StudySign1', 'StudySign2', 'StudySign3', 'StudySign4'][i + j * 2]);
         } else {
           for (let a = 0; a < 7; a++) if (a !== 3) prop(x + a, h, 46);
           if (i === 3) ev(x + 3, h, 'Locked');
           else if (!j) ev(x + 3, h, 'Opposite');
+          ev(x + 2, h, ['CellSign1', 'CellSign2', 'CellSign3', 'CellSign4'][(i - 2) + j * 2]);
           prop(x, y, 16);
           prop(x + 1, y, 17);
-          prop(x + 3, y + (j ? 5 : 0), 32);
+          prop(x + 3, y + (j ? 6 : -1), 32);
           prop(x + 6, y, 28);
           prop(x, y + 4, 18);
           prop(x + 1, y + 4, 34, false);
           prop(x + 5, y + 3, j ? 33 : 23, false);
           ev(x + 2, y + 2, [['Witness', 'Origin'], ['Archive', 'Escape']][i - 2][j]);
-          ev(x + 5, d, i === 2 ? (j ? 'GrateC' : 'Fixed') : j ? 'GrateB' : 'GrateA');
+          ev(x + 5, d, j ? (i === 2 ? 'GrateC' : 'GrateB') : 'Fixed');
         }
       }
     ev(33, 14, 'Spawn');
-    ev(51, 9, 'GreenDoor');
+    ev(48, 9, 'GreenDoor');
+    ev(52, 9, 'EastExit');
     for (const a of [9, 17, 19, 27, 29, 37, 39, 47, 50])
       for (const y of [8, 10]) prop(a, y, 26);
   } else if (u === 1) {
@@ -289,9 +301,16 @@ function level(u) {
     for (const x of [15, 25, 35, 45]) {
       area(x, 3, 1, 13);
       for (const y of [3, 15])
-        ev(x, y, x === 45 ? (y === 3 ? 'UpA' : 'UpB') : x === 35 && y === 15 ? 'UpC' : 'Skylight');
+        ev(x, y, y === 15 && x === 45 ? 'UpB' : y === 15 && x === 35 ? 'UpC' : 'Skylight');
     }
     for (const y of [3, 15]) area(15, y, 31, 1);
+    // 通往东侧翡翠圣殿底下的排水管道通路与排水口
+    area(46, 9, 5, 1);
+    area(50, 8, 1, 3);
+    ev(50, 8, 'SanctumVent');
+    ev(50, 10, 'SanctumDrop');
+    prop(48, 8, 26);
+    prop(48, 10, 26);
     fl(4, 10);
     ev(4, 10, 'Stair');
     for (const [x, y] of [
@@ -310,22 +329,23 @@ function level(u) {
     area(8, 3, 5, 5, 4);
     for (let y = 4; y <= 6; y++) fl(10, y, 54);
     prop(10, 2, 25);
-    prop(8, 3, 24);
     prop(12, 3, 19);
     prop(8, 6, 21);
     prop(12, 6, 22);
     ev(10, 4, 'Cache');
     ev(10, 8, 'Out');
   } else {
-    area(7, 3, 7, 5, 4);
-    for (let x = 6; x <= 12; x++) fl(x, 5, 54);
-    prop(10, 2, 25);
-    prop(8, 3, 24);
-    prop(12, 3, 24);
-    prop(13, 3, 36);
-    prop(13, 7, 19);
+    area(7, 3, 8, 5, 4);
+    for (let x = 0; x <= 12; x++) fl(x, 5, 54);
+    prop(3, 4, 26);
+    prop(3, 6, 26);
+    prop(11, 2, 25);
+    prop(14, 3, 36);
+    prop(14, 7, 19);
+    prop(8, 7, 19);
     ev(12, 5, 'Beacon');
     ev(6, 5, 'GreenOut');
+    ev(11, 7, 'Fixed');
   }
   const open = c.slice();
   for (const t of G.gridTiles) open[t.d[0]] = 0;
@@ -348,9 +368,7 @@ function level(u) {
       }
   if (u === 0) {
     put(G, 5, 8, 12);
-    c[id(51, 9)] = 1;
   }
-  if (u === 3) c[id(6, 5)] = 1;
 }
 
 level(0);
