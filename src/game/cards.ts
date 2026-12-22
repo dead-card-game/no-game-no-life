@@ -1,4 +1,47 @@
-import type { CardTemplate, OpponentId } from './types';
+import type { CardInstance, CardTemplate, OpponentId, PlayerId } from './types';
+
+export function getEffectiveBaseAttack(card: CardInstance): number {
+  const raw =
+    card.baseAttack +
+    card.attackMod +
+    (card.statuses.strong ?? 0) -
+    (card.statuses.weak ?? 0);
+  return Math.max(0, raw);
+}
+
+export function createShowcaseCard(
+  templateId: string,
+  owner: PlayerId = 'player',
+): CardInstance {
+  const tpl = ALL_TEMPLATES[templateId];
+  if (!tpl) {
+    throw new Error(`Unknown card template: ${templateId}`);
+  }
+  return {
+    uid: `showcase_${tpl.id}`,
+    templateId: tpl.id,
+    owner,
+    sheetCode: tpl.sheetCode,
+    name: tpl.name,
+    type: tpl.type,
+    baseAttack: tpl.attack ?? 0,
+    attackMod: 0,
+    maxHp: tpl.maxHp ?? 0,
+    hp: tpl.maxHp ?? 0,
+    mana: tpl.mana,
+    element: tpl.element,
+    rarity: tpl.rarity,
+    effectText: tpl.effectText,
+    costEffectText: tpl.costEffectText,
+    keywords: [...tpl.keywords],
+    isSelf: Boolean(tpl.isSelf),
+    art: tpl.art,
+    statuses: {},
+    hasAttacked: false,
+    hasMoved: false,
+    hasUsedEffect: false,
+  };
+}
 
 // ======================== 包1：玩家标准卡池 ========================
 export const PLAYER_CARDS: Record<string, CardTemplate> = {

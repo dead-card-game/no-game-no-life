@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import type { CardInstance } from '../game/types';
 import { ELEMENT_THEMES } from '../game/elements';
-import { getEffectiveBaseAttack } from '../game/engine';
+import { getEffectiveBaseAttack } from '../game/cards';
 import { EventIllustration } from './EventIllustration';
 import { TernaryDial } from './TernaryDial';
 import {
