@@ -1,0 +1,9 @@
+{
+  "name": "pet-asset-tools",
+  "private": true,
+  "type": "commonjs",
+  "description": "Procedural tile painter and E20 LoRA gouache blending pipeline for Pet",
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.88"
+  }
+}

@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local AI LoRA models, HuggingFace SDXL cache, Python venv & E20 intermediate renders
+models/
+hf_cache/
+.venv/
+tools/pet/node_modules/
+tools/pet/e20/guides/
+tools/pet/e20/raw/
+tools/pet/e20/*.png
+tools/pet/e20/*.json
+tools/pet/e20/*.log

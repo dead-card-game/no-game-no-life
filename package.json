@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pet:map": "node tools/pet/build-map.cjs",
+    "lora:check": "node tools/pet/verify-lora.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.93.0",
