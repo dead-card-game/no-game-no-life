@@ -134,6 +134,49 @@
       gap: 12px;
       margin-top: 12px;
     }
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 8px 32px;
+      }
+      .page {
+        padding: 16px 14px;
+        border-radius: 14px;
+        border-width: 2px;
+      }
+      h1 {
+        font-size: 19px;
+        line-height: 1.35;
+      }
+      h2 {
+        margin: 20px 0 10px;
+        font-size: 15.5px;
+      }
+      .subtitle {
+        font-size: 12.5px;
+        margin-bottom: 14px;
+      }
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+        gap: 8px;
+      }
+      .grid-wide {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .item {
+        padding: 8px 10px;
+        gap: 9px;
+      }
+      .icon-box {
+        width: 38px;
+        height: 38px;
+      }
+      .dial-card {
+        width: calc(33.333% - 7px);
+        min-width: 88px;
+        padding: 8px 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -141,22 +184,12 @@
     <h1>林野牌谱 · 零文字象形 & 三进制开发词表</h1>
     <p class="subtitle">直观对照所有 SVG 象形造字、阶梯三进制圆环扇形（1–3 纯扇形 / 4–9 两层 / 10–27 三层）、卡面四角配色与十大元素色板。</p>
 
-    <h2>★、游戏本体论与系统词表（No Game No Life · 开始界面与设置）</h2>
-    <p class="subtitle" style="margin-bottom:12px">本文明以「游戏（棋盘即宇宙）」为本体论核心；标题与设置按钮共用同一套原子词根（例如「否定」同时出现在标题、静音与删档中，玩家通过交互即可自然破译）。</p>
+    <h2>一、游戏本体论与系统词表（No Game No Life · 开始界面与设置）</h2>
+    <p class="subtitle" style="margin-bottom:12px">本文明以「游戏（棋盘即宇宙）」为本体论核心；标题与设置按钮共用同一套原子符号（例如「否定」同时出现在标题、静音与删档中，玩家通过交互即可自然破译）。</p>
     <div class="grid" id="onto-grid"></div>
     <div class="grid-wide" id="onto-phrase-grid" style="margin-top:10px"></div>
 
-    <h2>〇、叙事原子词根表（21 个可复用象形词根）</h2>
-    <p class="subtitle" style="margin-bottom:12px">所有单位名、事件名与世界观叙事石碑均由以下 21 个原子象形词根拼接而成；玩家在打牌中认识词根，就能在剧情中自然读懂叙事。</p>
-    <div class="grid" id="root-grid"></div>
-
-    <h2>一、卡牌双词根复合名表（30 张卡 = 词根 A · 词根 B）</h2>
-    <div class="grid-wide" id="sigil-grid"></div>
-
-    <h2>二、叙事石碑句式示例（零文字剧情拼接）</h2>
-    <div class="grid-wide" id="lore-grid"></div>
-
-    <h2>三、阶梯三进制完整数学语法（基础 / 四则运算 / 大数 / 小数 / 负数 / 分数 / 高中代数 / 常数与角度）</h2>
+    <h2>二、阶梯三进制完整数学语法（基础 / 四则运算 / 大数 / 小数 / 负数 / 分数 / 高中代数 / 常数与角度）</h2>
     <div class="dial-row" id="ternary-grid"></div>
     <div class="grid-wide" id="ternary-ops-grid" style="margin-top:12px"></div>
     <div class="grid-wide" id="ternary-ext-grid" style="margin-top:12px"></div>
@@ -165,13 +198,19 @@
     <div class="grid-wide" id="ternary-const-grid" style="margin-top:12px"></div>
     <div class="corner-demo" id="corner-grid"></div>
 
-    <h2>四、十大元素色板与象形（ElementGlyph）</h2>
+    <h2>二·续、象形变量语言：正反双套三辐星盘虚位（x y z 系 & 反向第二套）</h2>
+    <p class="subtitle" style="margin-bottom:12px">两套变量共用同一套<strong>虚线星盘圆轮</strong>语法，以<strong>正向 / 反向</strong>对称区分：<strong>第一套（正向）</strong>按 <code>90° / -30° / 210°</code> 逐次增线，满三起在对应线上加外圆弧进阶；<strong>第二套（反向）</strong>将射线整体翻转至 <code>-90° / 30° / -210°</code>，用于第二套未知数或定参指代（如甲乙丙丁 / a b c d）。右下角仍可挂微型三进制盘做下标扩展。</p>
+    <div class="grid" id="var-unknown-grid"></div>
+    <div class="grid" id="var-label-grid" style="margin-top:10px"></div>
+    <div class="grid-wide" id="var-usage-grid" style="margin-top:10px"></div>
+
+    <h2>三、十大元素色板与象形（ElementGlyph）</h2>
     <div class="grid" id="element-grid"></div>
 
-    <h2>五、关键词与状态单符号（KeywordGlyph · 共 22 个）</h2>
+    <h2>四、关键词与状态单符号（KeywordGlyph · 共 22 个）</h2>
     <div class="grid-wide" id="keyword-grid"></div>
 
-    <h2>六、UI 与动作基础词表（UIGlyph）</h2>
+    <h2>五、UI 与动作基础词表（UIGlyph）</h2>
     <div class="grid" id="ui-grid"></div>
   </div>
 
@@ -321,9 +360,55 @@
 
     // 高中代数全套视觉语法：未知数、方程、不等式、绝对值、函数、数列求和、阶乘、集合、三角函数
     const algGrid = document.getElementById('ternary-alg-grid');
-    const varX = `<svg width="28" height="28" viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="4" fill="#f9f3e3" stroke="${INK}" stroke-width="2.4" stroke-dasharray="4 2.5"/></svg>`;
-    const varY = `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,4 28,16 16,28 4,16" fill="#f9f3e3" stroke="#4b80a6" stroke-width="2.4" stroke-dasharray="4 2.5"/></svg>`;
-    const varZ = `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="16,5 28,26 4,26" fill="#f9f3e3" stroke="#5e8a58" stroke-width="2.4" stroke-dasharray="4 2.5"/></svg>`;
+    // 1) 正反双套三辐星盘未知数（正向：90°/-30°/210°；反向：-90°/30°/-210°）
+    const UNKNOWN_SPECS = {
+      x: { rays: 1, arcs: false, c: '#c4573b', title: '正向 · x', code: '90° 单线', desc: '虚线圆轮内 1 根线指向正上方 90°（第一未知数 / 卡牌变数 X）' },
+      y: { rays: 2, arcs: false, c: '#4b80a6', title: '正向 · y', code: '90° / -30°', desc: '2 根线分别指向 90° 与 -30°（第二未知数 / 函数输出 Y）' },
+      z: { rays: 3, arcs: false, c: '#5e8a58', title: '正向 · z', code: '90°/-30°/210°', desc: '3 根线指向 90°、-30°、210° 互成 120°（第三未知数 Z）' },
+      w: { rays: 1, arcs: true,  c: '#5f4b6b', title: '正向 · w', code: '90° + 弧', desc: '回到 90° 单线并在其外侧加 1 道圆弧（第四未知数 W）' },
+      u: { rays: 2, arcs: true,  c: '#b57a12', title: '正向 · u', code: '双线 + 弧', desc: '90° 与 -30° 双线各加外侧圆弧（第五未知数）' },
+      v: { rays: 3, arcs: true,  c: '#3d7a74', title: '正向 · v', code: '三线 + 弧', desc: '90°、-30°、210° 三线各加外侧圆弧（第六未知数）' }
+    };
+    const REVERSE_VAR_SPECS = {
+      jia:  { rays: 1, arcs: false, c: '#c4573b', title: '反向 · 甲 (a)', code: '-90° 单线', desc: '反向单线指向正下方 -90°（第二套第 1 变量 / 甲）' },
+      yi:   { rays: 2, arcs: false, c: '#4b80a6', title: '反向 · 乙 (b)', code: '-90° / 30°', desc: '反向双线指向 -90° 与 30°（第二套第 2 变量 / 乙）' },
+      bing: { rays: 3, arcs: false, c: '#5e8a58', title: '反向 · 丙 (c)', code: '-90°/30°/-210°', desc: '反向三线指向 -90°、30°、-210°（第二套第 3 变量 / 丙）' },
+      ding: { rays: 1, arcs: true,  c: '#5f4b6b', title: '反向 · 丁 (d)', code: '-90° + 弧', desc: '回到 -90° 单线并加外侧圆弧（第二套第 4 变量 / 丁）' },
+      wu:   { rays: 2, arcs: true,  c: '#b57a12', title: '反向 · 戊 (e)', code: '反双线 + 弧', desc: '-90° 与 30° 双线各加外侧圆弧（第二套第 5 变量 / 戊）' },
+      ji:   { rays: 3, arcs: true,  c: '#3d7a74', title: '反向 · 己 (f)', code: '反三线 + 弧', desc: '-90°、30°、-210° 三线各加外侧圆弧（第二套第 6 变量 / 己）' }
+    };
+    function buildWheelVarSvg(spec, baseAngles, sz = 30) {
+      const angles = baseAngles.slice(0, spec.rays);
+      const pt = (r, deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return [16 + r * Math.cos(rad), 16 - r * Math.sin(rad)];
+      };
+      let inner = `<circle cx="16" cy="16" r="9.2" fill="#f9f3e3" stroke="${spec.c}" stroke-width="2" stroke-dasharray="3.8 2.8"/>`;
+      angles.forEach((deg) => {
+        const [x0, y0] = pt(3.2, deg);
+        const [x1, y1] = pt(12.2, deg);
+        inner += `<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke="${spec.c}" stroke-width="2.3" stroke-linecap="round"/>`;
+        if (spec.arcs) {
+          const [ax0, ay0] = pt(14.1, deg - 26);
+          const [ax1, ay1] = pt(14.1, deg + 26);
+          inner += `<path d="M ${ax0.toFixed(2)} ${ay0.toFixed(2)} A 14.1 14.1 0 0 0 ${ax1.toFixed(2)} ${ay1.toFixed(2)}" fill="none" stroke="${spec.c}" stroke-width="2.2" stroke-linecap="round"/>`;
+        }
+      });
+      inner += `<circle cx="16" cy="16" r="3.2" fill="#f9f3e3" stroke="${spec.c}" stroke-width="2"/>`;
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32">${inner}</svg>`;
+    }
+    function makeUnknownSvg(kind, sz = 30) {
+      return buildWheelVarSvg(UNKNOWN_SPECS[kind], [90, -30, 210], sz);
+    }
+    function makeLabelVarSvg(key, sz = 30) {
+      return buildWheelVarSvg(REVERSE_VAR_SPECS[key], [-90, 30, -210], sz);
+    }
+    const subWrap = (glyphHtml, idx) => `<span style="display:inline-flex;align-items:flex-end">${glyphHtml}<span style="margin-left:-5px;transform:translateY(4px)">${makeDialSVG(idx,{size:15,fill:'#d9a441',outerFill:'#b57a12',bgFill:'#f9f3e3'})}</span></span>`;
+
+    const varX = makeUnknownSvg('x', 30);
+    const varY = makeUnknownSvg('y', 30);
+    const varZ = makeUnknownSvg('z', 30);
+    const varW = makeUnknownSvg('w', 30);
     const plusSvg = `<svg width="16" height="16" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><line x1="10" y1="3" x2="10" y2="17" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
     const minusSvg = `<svg width="16" height="16" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10" stroke="#c4573b" stroke-width="2.6" stroke-linecap="round"/></svg>`;
     const neqSvg = `<svg width="36" height="22" viewBox="0 0 36 22"><line x1="2" y1="7" x2="12" y2="7" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><line x1="24" y1="7" x2="34" y2="7" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><line x1="2" y1="15" x2="12" y2="15" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><line x1="24" y1="15" x2="34" y2="15" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><line x1="12" y1="19" x2="24" y2="3" stroke="#c4573b" stroke-width="2.8" stroke-linecap="round"/></svg>`;
@@ -339,7 +424,7 @@
     const trigTan = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="16" cy="18" r="11" fill="none" stroke="#8c7b6b" stroke-width="1.8"/><line x1="16" y1="18" x2="27" y2="7" stroke="${INK}" stroke-width="2"/><line x1="27" y1="7" x2="27" y2="18" stroke="#588f52" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 
     [
-      ['未知数 · x, y, z', '虚线空棋格：方格=x、菱格=y、三角=z（待填之位）', `<div style="display:flex;align-items:center;gap:12px">${varX}${varY}${varZ}</div>`],
+      ['未知数 · x, y, z', '虚线星盘圆轮：90° 单线=x、90°/-30° 双线=y、三线=z（满三加弧为 w/u/v）', `<div style="display:flex;align-items:center;gap:12px">${varX}${varY}${varZ}</div>`],
       ['一元二次方程 · x² - 1 = 0', '空棋格直接参与指数、剥离减法与等号运算', `<div style="display:flex;align-items:center;gap:4px"><span style="display:inline-flex;align-items:flex-end">${varX}<span style="transform:translateY(-12px)">${makeDialSVG(2,{size:18,fill:'#d9a441'})}</span></span>${opSub}${makeDialSVG(1,{size:28})}${eqSvg}${makeDialSVG(0,{size:28})}</div>`],
       ['不等式 · x ≤ 3 且 x ≠ 1', '倾斜星轨天平（高侧更大，绿支点表可等）；断轨斜斩表不等', `<div style="display:flex;align-items:center;gap:6px">${varX}${leqSvg}${makeDialSVG(3,{size:28})}<span style="opacity:.35">|</span>${varX}${neqSvg}${makeDialSVG(1,{size:28})}</div>`],
       ['绝对值 · | -3 | = 3', '金色双月牙聚光护环，向心收束剥离负向极性', `<div style="display:flex;align-items:center;gap:8px">${absWrap(negPrefix + makeDialSVG(3,{size:28,bgFill:'#EAE4EE',fill:'#635c6b'}))}${eqSvg}${makeDialSVG(3,{size:28})}</div>`],
@@ -381,6 +466,29 @@
       ['右下 产费 Yield', '#FBF0CD', '#D99B26', '#B57A12', 5]
     ].forEach(([name, bg, fill, outer, val]) => {
       cGrid.innerHTML += `<div class="item" style="min-width:210px">${makeDialSVG(val, { size: 42, bgFill: bg, fill, outerFill: outer })}<div class="meta"><div class="title">${name}</div><div class="desc"><span class="swatch" style="background:${bg}"></span> ${bg} / ${fill}</div></div></div>`;
+    });
+
+    // 三·续：象形变量语言渲染（正向 90°/-30°/210° + 反向 -90°/30°/-210° + 联用示例）
+    const vlGrid = document.getElementById('var-label-grid');
+    Object.entries(REVERSE_VAR_SPECS).forEach(([key, spec]) => {
+      vlGrid.innerHTML += `<div class="item"><div class="icon-box">${makeLabelVarSvg(key, 34)}</div><div class="meta"><div class="title">${spec.title} <span class="code">${spec.code}</span></div><div class="desc">${spec.desc}</div></div></div>`;
+    });
+
+    const vuGrid = document.getElementById('var-unknown-grid');
+    Object.entries(UNKNOWN_SPECS).forEach(([k, spec]) => {
+      vuGrid.innerHTML += `<div class="item"><div class="icon-box">${makeUnknownSvg(k, 34)}</div><div class="meta"><div class="title">${spec.title} <span class="code">${spec.code}</span></div><div class="desc">${spec.desc}</div></div></div>`;
+    });
+
+    const swapMini = `<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12 H24 L20 8"/><path d="M26 20 H8 L12 24"/></svg>`;
+    const poisonMini = `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5 C11 13 8 17 8 21 A8 8 0 0 0 24 21 C24 17 21 13 16 5 Z" fill="#7c4f94" fill-opacity="0.45"/><circle cx="13.5" cy="20" r="1.5" fill="${INK}"/><circle cx="18.5" cy="20" r="1.5" fill="${INK}"/><line x1="13" y1="24" x2="19" y2="24"/></svg>`;
+    const vuUsage = document.getElementById('var-usage-grid');
+    [
+      ['一元二次方程通式 · 甲·x² + 乙·x + 丙 = 0', '反向轮作参量（甲乙丙），正向轮作主未知数（x）', `<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center">${makeLabelVarSvg('jia',26)}<span style="display:inline-flex;align-items:flex-end">${makeUnknownSvg('x',26)}<span style="transform:translateY(-10px)">${makeDialSVG(2,{size:15,fill:'#d9a441'})}</span></span>${opAdd}${makeLabelVarSvg('yi',26)}${makeUnknownSvg('x',26)}${opAdd}${makeLabelVarSvg('bing',26)}${eqSvg}${makeDialSVG(0,{size:24})}</div>`],
+      ['线性方程 / 函数 · y = 甲·x + 乙', '正向 x、y 与反向参量甲、乙一眼区分', `<div style="display:flex;align-items:center;gap:4px">${makeUnknownSvg('y',28)}${eqSvg}${makeLabelVarSvg('jia',28)}${makeUnknownSvg('x',28)}${opAdd}${makeLabelVarSvg('yi',28)}</div>`],
+      ['无限下标扩展 · 甲₁, 甲₂ / x₁, x₂', '正反两套圆轮均可在右下角挂微型三进制盘做下标', `<div style="display:flex;align-items:center;gap:10px">${subWrap(makeLabelVarSvg('jia',28),1)}${subWrap(makeLabelVarSvg('jia',28),2)}<span style="opacity:.35">|</span>${subWrap(makeUnknownSvg('x',28),1)}${subWrap(makeUnknownSvg('x',28),2)}</div>`],
+      ['牌局实体指代 & 可变数值 · 甲 ⇄ 乙 / 中毒 x', '反向轮指代不同目标对象（甲与乙交换）；正向轮指代动态数值 X', `<div style="display:flex;align-items:center;gap:8px">${makeLabelVarSvg('jia',28)}${swapMini}${makeLabelVarSvg('yi',28)}<span style="opacity:.35">|</span>${poisonMini}${makeUnknownSvg('x',28)}</div>`]
+    ].forEach(([title, desc, html]) => {
+      vuUsage.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:62px;padding:6px 4px;background:#f4ead4;border-radius:8px;border:1px dashed #b8a88e">${html}</div><div><div class="title">${title}</div><div class="desc">${desc}</div></div></div>`;
     });
 
     // 2. 十大元素
@@ -493,91 +601,6 @@
     ].forEach(([seq, gloss]) => {
       const icons = seq.map(k => ontoSvg(k, 24)).join('<span style="opacity:.35">·</span>');
       opGrid.innerHTML += `<div class="item"><div class="icon-box" style="width:auto;padding:4px 8px;gap:3px">${icons}</div><div class="meta"><div class="desc" style="color:#2a211d;font-weight:700">${gloss}</div></div></div>`;
-    });
-
-    // 0. 21 个叙事原子词根
-    const ROOTS = {
-      crown:     ['冠', '己身、主宰、契约核心', '<path d="M5 20 L7 9 L12 14 L14 6 L16 14 L21 9 L23 20 Z"/><line x1="6" y1="23" x2="22" y2="23"/>'],
-      ward:      ['守', '盾壁、驻守、庇护阻挡', '<path d="M14 4 L22 7 V14 C22 19 18 22 14 24 C10 22 6 19 6 14 V7 Z"/><line x1="14" y1="9" x2="14" y2="19"/>'],
-      lantern:   ['灯', '微火、灯灵、引路之光', '<path d="M14 4 C12 7 12 9 14 10 C16 9 16 7 14 4 Z"/><rect x="9" y="11" width="10" height="11" rx="3"/><line x1="11" y1="24" x2="17" y2="24"/>'],
-      offer:     ['献', '薪柴、祭坛、化为代价', '<path d="M8 12 H20 L17 19 H11 Z"/><line x1="14" y1="19" x2="14" y2="24"/><line x1="10" y1="24" x2="18" y2="24"/><path d="M11 8 Q14 4 17 8"/>'],
-      leaf:      ['林', '草木、生长、林野生机', '<path d="M6 22 C6 12 13 6 22 6 C22 15 16 22 6 22 Z"/><line x1="6" y1="22" x2="17" y2="11"/>'],
-      venom:     ['毒', '紫露、沼泽、缓慢侵蚀', '<path d="M14 4 C10 11 7 14 7 18 A7 7 0 0 0 21 18 C21 14 18 11 14 4 Z"/><circle cx="12" cy="18" r="1.2" fill="#2a211d"/><circle cx="16" cy="18" r="1.2" fill="#2a211d"/>'],
-      spring:    ['泉', '流水、水镜、满溢之源', '<path d="M5 11 Q10 7 14 11 T23 11"/><path d="M5 17 Q10 13 14 17 T23 17"/><circle cx="14" cy="22" r="2"/>'],
-      beast:     ['兽', '林野走兽、有耳灵兽', '<path d="M9 11 L7 5 L12 9 M19 11 L21 5 L16 9"/><circle cx="14" cy="16" r="6"/><circle cx="12" cy="15.5" r="1" fill="#2a211d"/><circle cx="16" cy="15.5" r="1" fill="#2a211d"/>'],
-      ember:     ['烬', '余火、灼热、焚烧之焰', '<path d="M14 4 C9 10 7 15 9 20 C11 23 17 23 19 20 C21 15 19 10 14 4 Z"/><circle cx="14" cy="17" r="2.2" fill="#2a211d"/>'],
-      shell:     ['壳', '甲壳、石屋、坚硬载体', '<path d="M5 20 A9 10 0 0 1 23 20 Z"/><line x1="5" y1="20" x2="23" y2="20"/><path d="M14 10 V20"/>'],
-      spark:     ['雷', '疾电、闪击、骤然撤阵', '<polygon points="16,4 8,15 14,15 12,24 20,12 14,12"/>'],
-      wing:      ['翼', '飞禽、滑翔、高空来客', '<path d="M4 16 Q11 6 24 8 Q18 15 14 21 Q9 21 4 16 Z"/><path d="M10 15 Q15 12 20 11"/>'],
-      journey:   ['旅', '行囊、归途、迁徙置换', '<rect x="7" y="10" width="14" height="12" rx="3"/><path d="M11 10 V7 A3 3 0 0 1 17 7 V10"/><line x1="7" y1="15" x2="21" y2="15"/>'],
-      shepherd:  ['牧', '牧杖、汇聚、召唤驱使', '<path d="M14 24 V9 A4 4 0 0 1 22 9"/><circle cx="9" cy="15" r="2"/><circle cx="9" cy="21" r="2"/>'],
-      gaze:      ['窥', '慧眼、预知、审视后阵', '<path d="M4 14 Q14 6 24 14 Q14 22 4 14 Z"/><circle cx="14" cy="14" r="3"/><circle cx="14" cy="14" r="1" fill="#2a211d"/>'],
-      mist:      ['雾', '无色、褪色、遗忘之境', '<circle cx="14" cy="14" r="8" stroke-dasharray="3.5 3"/><path d="M9 14 H19"/>'],
-      shadow:    ['影', '暗幕、夜色、钟楼低语', '<path d="M18 6 A9 9 0 1 0 21 20 A7 7 0 1 1 18 6 Z"/><circle cx="20" cy="11" r="1.4" fill="#2a211d"/>'],
-      hourglass: ['时', '沙漏、钟楼、轮回终焉', '<line x1="7" y1="5" x2="21" y2="5"/><line x1="7" y1="23" x2="21" y2="23"/><path d="M9 5 L19 23 M19 5 L9 23"/>'],
-      vial:      ['药', '秘药瓶、灾厄容器', '<line x1="11" y1="5" x2="17" y2="5"/><path d="M12 5 V10 L7 19 A4 4 0 0 0 11 23 H17 A4 4 0 0 0 21 19 L16 10 V5"/><line x1="9" y1="18" x2="19" y2="18"/>'],
-      puppet:    ['傀', '丝线木偶、替身造物', '<line x1="6" y1="6" x2="22" y2="6"/><line x1="10" y1="6" x2="10" y2="14"/><line x1="18" y1="6" x2="18" y2="14"/><circle cx="14" cy="18" r="5"/>'],
-      frost:     ['霜', '寒冰、凝滞、冬霜', '<line x1="14" y1="4" x2="14" y2="24"/><line x1="5.5" y1="9" x2="22.5" y2="19"/><line x1="22.5" y1="9" x2="5.5" y2="19"/>']
-    };
-
-    function rootSvg(id, sz = 24) {
-      return `<svg width="${sz}" height="${sz}" viewBox="0 0 28 28" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ROOTS[id][2]}</svg>`;
-    }
-
-    const rGrid = document.getElementById('root-grid');
-    Object.entries(ROOTS).forEach(([id, [zh, desc]]) => {
-      rGrid.innerHTML += `<div class="item"><div class="icon-box">${rootSvg(id, 26)}</div><div class="meta"><div class="title">${zh} <span class="code">${id}</span></div><div class="desc">${desc}</div></div></div>`;
-    });
-
-    // 1. 30 张卡牌双词根复合名表
-    const compounds = [
-      ['p_bio1', '冠守', 'crown', 'ward', '包1·生物1 · 戴冠的己身守护者'],
-      ['p_bio2', '灯薪', 'lantern', 'offer', '包1·生物2 · 愿化作薪火的烛灵'],
-      ['p_bio3', '林露', 'leaf', 'venom', '包1·生物3 · 携带林间毒露的蛙'],
-      ['p_bio4', '泉兽', 'spring', 'beast', '包1·生物4 · 抱持满溢之泉的水獭'],
-      ['p_bio5', '烬狐', 'ember', 'beast', '包1·生物5 · 尾燃余烬的火兽'],
-      ['p_bio6', '壳沼', 'shell', 'venom', '包1·生物6 · 背负毒沼小屋的巨龟'],
-      ['p_bio7', '雷翼', 'spark', 'wing', '包1·生物7 · 越过前线闪击的飞鼠'],
-      ['p_bio8', '烬旅', 'ember', 'journey', '包1·生物8 · 燃尽即归牌堆的旅猬'],
-      ['p_bio9', '灯牧', 'lantern', 'shepherd', '包1·生物9 · 牧养「灯薪」的夜鸮'],
-      ['p_evt1', '烬愈', 'ember', 'leaf', '包1·事件1 · 灼伤而后新生愈合'],
-      ['p_evt2', '林拾', 'leaf', 'journey', '包1·事件2 · 林野行囊采撷'],
-      ['p_evt3', '镜守', 'spring', 'ward', '包1·事件3 · 水镜折射援护'],
-      ['p_evt4', '泉窥', 'spring', 'gaze', '包1·事件4 · 映泉窥视命运牌顶'],
-      ['p_evt5', '雷归', 'spark', 'journey', '包1·事件5 · 疾雷掩护前线撤回'],
-      ['p_evt6', '烬漫', 'ember', 'shepherd', '包1·事件6 · 驱使余烬蔓延战场'],
-      ['p_evt7', '雾褪', 'mist', 'shell', '包1·事件7 · 雾幕吞没全场色彩'],
-      ['p_evt8', '囊换', 'journey', 'shell', '包1·事件8 · 行囊与保留区置换'],
-      ['p_evt9', '雾献', 'mist', 'offer', '包1·事件9 · 五色归一化作祭费'],
-      ['e1_boss', '时鸦', 'hourglass', 'wing', '对手1·代表 · 执掌沙漏的钟楼鸦官'],
-      ['e1_bio1', '影壳', 'shadow', 'shell', '对手1·生物1 · 暗影铜钟嘲讽甲虫'],
-      ['e1_bio2', '灯守', 'lantern', 'ward', '对手1·生物2 · 钟楼微光守灯人'],
-      ['e1_evt1', '影蚀', 'shadow', 'mist', '对手1·事件1 · 暗影低语永久削攻'],
-      ['e2_boss', '药牧', 'vial', 'shepherd', '对手2·代表 · 驱使四瓶傀儡的药师猫'],
-      ['e2_bio1', '毒傀', 'venom', 'puppet', '对手2·生物1 · 施毒引唤木偶'],
-      ['e2_bio2', '烬傀', 'ember', 'puppet', '对手2·生物2 · 施燃引唤木偶'],
-      ['e2_bio3', '霜傀', 'frost', 'puppet', '对手2·生物3 · 施冻引唤木偶'],
-      ['e2_bio4', '影傀', 'shadow', 'puppet', '对手2·生物4 · 施弱引唤木偶'],
-      ['e2_bio5', '石傀', 'shell', 'puppet', '对手2·生物5 · 怒火固定的石偶'],
-      ['e2_evt1', '翼窥', 'wing', 'gaze', '对手2·事件1 · 俯瞰后阵过牌'],
-      ['e2_evt2', '灾瓶', 'vial', 'venom', '对手2·事件2 · 四重异常秘药瓶']
-    ];
-    const sGrid = document.getElementById('sigil-grid');
-    compounds.forEach(([id, zh, r1, r2, desc]) => {
-      sGrid.innerHTML += `<div class="item"><div class="icon-box" style="width:66px;gap:3px">${rootSvg(r1, 22)}<span style="opacity:.4">·</span>${rootSvg(r2, 22)}</div><div class="meta"><div class="title">${zh} <span class="code">${ROOTS[r1][0]}+${ROOTS[r2][0]}</span></div><div class="desc">${desc}</div></div></div>`;
-    });
-
-    // 2. 叙事句式示例
-    const loreSamples = [
-      [['lantern', 'shepherd', 'offer', 'lantern'], '「灯牧以灯为薪，献光引路」—— 解释生物9与生物2的同源羁绊'],
-      [['hourglass', 'wing', 'ward', 'shadow'], '「时鸦居影而守，暗蚀万物」—— 钟楼关卡 Boss 1 碑文'],
-      [['vial', 'shepherd', 'puppet', 'venom', 'ember', 'frost'], '「药牧牵傀，毒烬霜影齐降」—— 药师猫关卡 Boss 2 碑文'],
-      [['crown', 'ward', 'journey', 'mist', 'spring'], '「冠守携囊入雾，映泉窥命」—— 玩家旅途开篇石碑']
-    ];
-    const lGrid = document.getElementById('lore-grid');
-    loreSamples.forEach(([seq, gloss]) => {
-      const icons = seq.map(r => rootSvg(r, 24)).join('<span style="opacity:.35;margin:0 2px">·</span>');
-      lGrid.innerHTML += `<div class="item" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="display:flex;align-items:center;background:#eadcc0;padding:8px 12px;border-radius:10px;border:1.5px solid #2a211d;width:100%;justify-content:center">${icons}</div><div class="desc" style="color:#2a211d;font-weight:600">${gloss}</div></div>`;
     });
   </script>
 </body>
