@@ -426,7 +426,14 @@ export default function App() {
       const [dx, dy] = dirs[face];
       const find = (a: number, b: number) =>
         levels![z].events.find((e) => state.active(e) && e.x === a && e.y === b);
-      return find(x + dx, y + dy) ?? find(x, y);
+      const across = levels![z].events.find(
+        (e) =>
+          state.active(e) &&
+          e.n === 'GrateGleam' &&
+          e.x === x + dx * 2 &&
+          e.y === y + dy * 2,
+      );
+      return find(x + dx, y + dy) ?? find(x, y) ?? across;
     }
 
     function getViewportTiles(): [number, number] {
@@ -576,6 +583,7 @@ export default function App() {
         id === 'Cache' ||
         id === 'Beacon' ||
         id === 'SanctumDrop' ||
+        id === 'GrateGleam' ||
         id === 'open' ||
         id === 'greenOpen'
       ) {
@@ -746,14 +754,14 @@ export default function App() {
         return;
       }
       if (n === 'SanctumVent') {
-        const target = levels?.[3].events.find((ev) => ev.n === 'Fixed');
-        if (!target) return;
+        const gx = e.x;
+        const gy = e.y;
         transitionMap('peekUp', () => {
           checkpointSave();
-          z = 3;
+          z = 0;
           state.underGrate = true;
-          player.face = 3;
-          player.reset(target.x, target.y);
+          player.face = 0;
+          player.reset(gx, gy);
           lastStepX = player.x;
           lastStepY = player.y;
           checkpointSave();

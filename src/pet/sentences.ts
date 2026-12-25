@@ -265,6 +265,20 @@ export const SENTENCE_DEFS: Record<string, SentenceDef> = {
     ],
   },
 
+  GrateGleam: {
+    id: 'GrateGleam',
+    category: 'passage',
+    meaning: '铁栅栏对面洁净水道深处闪烁着微光',
+    literal: '铁栅栏 · 洁净水流 → 彼端微光 · 凝望',
+    tokens: [
+      { kind: 'symbol', glyphId: 'sym:bars', name: 'bars', tone: 'ink' },
+      { kind: 'symbol', glyphId: 'sym:wave', name: 'wave', tone: 'jade' },
+      { kind: 'ui', glyphId: 'ui:arrow_r', id: 'arrow_r', color: '#594b42', size: 24 },
+      { kind: 'symbol', glyphId: 'sym:sun', name: 'sun', tone: 'gold' },
+      { kind: 'symbol', glyphId: 'sym:eye', name: 'eye', tone: 'ink' },
+    ],
+  },
+
   MicrowaveNote: {
     id: 'MicrowaveNote',
     category: 'passage',

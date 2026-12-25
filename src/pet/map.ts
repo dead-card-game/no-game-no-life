@@ -49,6 +49,7 @@ export function parse(p: Project) {
       t: e.__tile,
     }));
     return {
+      id,
       w,
       h,
       solid,
@@ -107,6 +108,9 @@ export class Story {
       e.n === 'Spawn' ||
       e.n === 'MessyBedL' ||
       e.n === 'MessyBedR' ||
+      e.n === 'GorePile' ||
+      e.n === 'ExecBlock' ||
+      e.n === 'ExecRack' ||
       (e.n === 'Warden' && this.pass) ||
       (e.n === 'Cache' && this.cache) ||
       (e.n === 'GreenKey' && this.greenKey) ||

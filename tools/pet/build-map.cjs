@@ -23,7 +23,7 @@ const petDir = path.resolve(__dirname, '../../public/pet');
 const ldtkPath = path.join(petDir, 'Pet.ldtk');
 const p = JSON.parse(fs.readFileSync(ldtkPath, 'utf8'));
 
-const W = 45,
+const W = 53,
   H = 17,
   S = 48,
   A = W * S,
@@ -72,6 +72,10 @@ const kinds = {
   VaultVent: 48,
   SanctumVent: 48,
   SanctumDrop: 43,
+  GrateGleam: 42,
+  GorePile: 27,
+  ExecBlock: 20,
+  ExecRack: 21,
   Fixed: 30,
   StudySign1: 30,
   StudySign2: 30,
@@ -258,7 +262,7 @@ function level(u) {
     for (let a = x; a < x + w; a++) for (let b = y; b < y + h; b++) fl(a, b, t);
   }
   if (u === 0) {
-    area(2, 8, 43, 1, 54);
+    area(2, 8, 47, 1, 54);
     ev(2, 8, 'Exit');
     ev(4, 7, 'Secret');
     ev(7, 8, 'Warden');
@@ -359,26 +363,50 @@ function level(u) {
     ev(34, 11, 'MessyBedL');
     ev(38, 12, 'MessyBedR');
     ev(40, 8, 'GreenDoor');
-    ev(44, 8, 'EastExit');
-    for (const a of [9, 15, 17, 23, 25, 31, 33, 39, 42])
+    // 东侧第 6 列（x = 42..48, 7x5 ≈ 1.5 倍面积）：上方翡翠圣殿，正对面下方处刑场
+    // 1) 上方：翡翠圣殿 (x = 42..48, y = 2..6)，门口居中 (45, 7)，排水口沿用牢房同列规则 x+4 = 46 -> (46, 2)
+    area(42, 2, 7, 5, 4);
+    fl(45, 7, 54);
+    area(43, 3, 5, 3, 54);
+    fl(45, 6, 54);
+    prop(42, 2, 36);
+    prop(43, 2, 28);
+    prop(47, 2, 33);
+    prop(48, 2, 36);
+    prop(42, 6, 17);
+    prop(48, 6, 19);
+    ev(45, 4, 'Beacon');
+    c[id(45, 4)] = 1;
+    ev(46, 2, 'Fixed');
+    // 2) 下方：处刑场 (x = 42..48, y = 10..14)，门口居中 (45, 9)，排水口同样位于 x+4 = 46 -> (46, 14)
+    area(42, 10, 7, 5, 0);
+    fl(45, 9, 0);
+    for (const bx of [43, 44, 46, 47]) prop(bx, 9, 46);
+    ev(45, 12, 'ExecBlock');
+    c[id(45, 12)] = 1;
+    ev(42, 10, 'ExecRack');
+    c[id(42, 10)] = 1;
+    ev(48, 10, 'ExecRack');
+    c[id(48, 10)] = 1;
+    ev(42, 14, 'GorePile');
+    c[id(42, 14)] = 1;
+    ev(46, 14, 'Fixed');
+    for (const a of [9, 15, 17, 23, 25, 31, 33, 39, 41, 43, 47])
       for (const y of [7, 9]) prop(a, y, 26);
   } else if (u === 1) {
-    // 下水道与上方 5 列房间（x=6, 14, 22, 30, 38）完全整齐对齐：3 条横向主干道 + 5 条纵向支道
+    // 下水道与上方 6 列房间（x=6, 14, 22, 30, 38, 46）完全整齐对齐：3 条横向主干道 + 6 条纵向支道
     for (const y of [2, 8, 14]) {
-      // 左侧下游排水暗渠延伸至地图左边缘 (x=0)，铁栅栏挡住通路，水流顺势将垃圾冲积在栅栏右侧
+      // 左侧下游排水暗渠延伸至地图左边缘 (x=0)，铁栅栏统一在 x=4
       area(0, y, 6, 1);
       prop(4, y, 46);
-      prop(5, y, 27);
-      // 主干道
-      area(6, y, 33, 1);
+      if (y !== 8) prop(5, y, 27);
+      // 主干道 (x=6..46)
+      area(6, y, 41, 1);
+      // 右侧上游进水暗渠延伸至地图右边缘 (x=52)，三条道右侧铁栅栏纵向对齐于 x=48
+      area(47, y, 6, 1);
+      prop(48, y, 46);
     }
-    // 右侧上下两条主干道上游进水暗渠延伸至地图右边缘 (x=44)，水流将外来垃圾冲积在栅栏右侧
-    for (const y of [2, 14]) {
-      area(39, y, 6, 1);
-      prop(40, y, 46);
-      prop(41, y, 27);
-    }
-    for (const x of [6, 14, 22, 30, 38]) {
+    for (const x of [6, 14, 22, 30, 38, 46]) {
       area(x, 2, 1, 13);
       for (const y of [2, 14]) {
         const name =
@@ -386,36 +414,38 @@ function level(u) {
             ? 'Stair'
             : x === 6 && y === 2
               ? 'VaultVent'
-              : y === 14 && x === 38
-                ? 'UpB'
-                : y === 14 && x === 30
-                  ? 'UpC'
-                  : 'Skylight';
+              : x === 46 && y === 2
+                ? 'SanctumVent'
+                : y === 14 && x === 38
+                  ? 'UpB'
+                  : y === 14 && x === 30
+                    ? 'UpC'
+                    : 'Skylight';
         ev(x, y, name);
       }
     }
-    // 通往东侧翡翠圣殿底下的排水管道通路与排水口 + 上游暗渠延伸至地图右边缘 (x=44)
-    area(39, 8, 6, 1);
-    prop(43, 8, 46);
-    prop(44, 8, 27);
-    area(42, 7, 1, 3);
-    ev(42, 7, 'SanctumVent');
-    ev(42, 9, 'SanctumDrop');
-    prop(40, 7, 26);
-    prop(40, 9, 26);
+    // 右侧三条道特色布置：
+    // 1) 上方道 (y=2)：通往翡翠圣殿井盖 (46, 2) + 遗落物 (47, 2) + 栏杆外侧冲积垃圾 (49, 2)
+    ev(47, 2, 'SanctumDrop');
+    prop(49, 2, 27);
+    // 2) 中间道 (y=8)：洁净无垃圾，铁栅栏 (48, 8) 对面放置交互光点 (49, 8)
+    ev(49, 8, 'GrateGleam');
+    // 3) 下方道 (y=14)：来自处刑场排水口 (46, 14)，口旁与栏杆迎水面堆积残缺白骨、生锈武器与锁链垃圾
+    ev(47, 14, 'GorePile');
+    c[id(47, 14)] = 1;
+    ev(49, 14, 'GorePile');
+    c[id(49, 14)] = 1;
     for (const [x, y] of [
       [34, 14],
       [34, 2],
-      [26, 8],
       [22, 11],
-      [18, 8],
       [14, 5],
       [14, 6],
       [10, 2],
     ])
       prop(x, y, 27);
     ev(14, 5, 'GreenKey');
-    for (const x of [6, 14, 22, 30, 38]) for (const y of [5, 11]) prop(x - 1, y, 26);
+    for (const x of [6, 14, 22, 30, 38, 46]) for (const y of [5, 11]) prop(x - 1, y, 26);
   } else if (u === 2) {
     area(8, 3, 5, 5, 4);
     fl(10, 8, 4);

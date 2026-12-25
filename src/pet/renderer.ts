@@ -805,6 +805,347 @@ function createMessyBedTexture(
 function frame(tex: Texture, x: number, y: number, w = S, h = S) {
   return new Texture({ source: tex.source, frame: new Rectangle(x, y, w, h) });
 }
+function lerpColor(c1: number, c2: number, t: number): number {
+  const k = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 0xff,
+    g1 = (c1 >> 8) & 0xff,
+    b1 = c1 & 0xff;
+  const r2 = (c2 >> 16) & 0xff,
+    g2 = (c2 >> 8) & 0xff,
+    b2 = c2 & 0xff;
+  const r = Math.round(r1 + (r2 - r1) * k);
+  const g = Math.round(g1 + (g2 - g1) * k);
+  const b = Math.round(b1 + (b2 - b1) * k);
+  return (r << 16) | (g << 8) | b;
+}
+
+/** 计算下水道某格的血水浓度（0..1）：自右下处刑场排水口 (x>=46, y=14) 向左逐渐由深红稀释变浅，中间道 y=8 保持洁净 */
+function sewerBloodFactor(gx: number, gy: number): number {
+  if (gy <= 9) return 0;
+  const xRatio = Math.max(0, Math.min(1, gx / 46));
+  // 下方主干道 (y=14)：从右端 ~0.88 平滑稀释至最左侧 ~0.08
+  const bottomBlood = 0.08 + 0.8 * Math.pow(xRatio, 1.35);
+  if (gy >= 14) return bottomBlood;
+  // 处刑场正下方纵道 (x=46) 向上微弱渗染，到 y=9 即完全消退
+  if (gx === 46) {
+    const dy = 14 - gy; // 1..4
+    return bottomBlood * Math.max(0, 1 - dy * 0.24);
+  }
+  // 其余纵道底部 1-2 格随下方主干道浓度轻微回流扩散
+  const dy = 14 - gy;
+  if (dy === 1) return bottomBlood * 0.42;
+  if (dy === 2) return bottomBlood * 0.16;
+  return 0;
+}
+
+/** 处刑场下水道口残缺白骨、肢体剪影、生锈武器与铁链垃圾堆（96x96 高清绘本风） */
+function createGorePileTexture(): Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const ctx = c.getContext('2d')!;
+
+  // 底部暗红污血扩散水洼
+  const pool = ctx.createRadialGradient(48, 56, 8, 48, 56, 44);
+  pool.addColorStop(0, 'rgba(116, 18, 24, 0.78)');
+  pool.addColorStop(0.6, 'rgba(92, 16, 22, 0.44)');
+  pool.addColorStop(1, 'rgba(68, 14, 20, 0)');
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(48, 56, 44, 32, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 底层破布与浸血残骸剪影
+  ctx.fillStyle = '#3d2825';
+  ctx.strokeStyle = '#241614';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(14, 62);
+  ctx.quadraticCurveTo(22, 34, 46, 30);
+  ctx.quadraticCurveTo(72, 28, 84, 54);
+  ctx.quadraticCurveTo(86, 76, 52, 82);
+  ctx.quadraticCurveTo(18, 82, 14, 62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 浸血暗红破布褶皱
+  ctx.fillStyle = '#6e2328';
+  ctx.beginPath();
+  ctx.ellipse(40, 56, 20, 13, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#533d33';
+  ctx.beginPath();
+  ctx.ellipse(61, 50, 16, 11, 0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 生锈断剑 / 长矛刃（斜插在垃圾堆中）
+  ctx.save();
+  ctx.translate(54, 42);
+  ctx.rotate(-0.55);
+  // 锈蚀宽刃
+  ctx.fillStyle = '#6f5a4f';
+  ctx.strokeStyle = '#281d18';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-26, -4);
+  ctx.lineTo(18, -5);
+  ctx.lineTo(28, 0);
+  ctx.lineTo(18, 5);
+  ctx.lineTo(-26, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 铁锈斑块与血迹
+  ctx.fillStyle = '#9c4a2d';
+  ctx.fillRect(-10, -3.5, 16, 4);
+  ctx.fillStyle = '#7d1b20';
+  ctx.fillRect(6, -3, 14, 5);
+  // 剑格与断柄
+  ctx.fillStyle = '#47362b';
+  ctx.fillRect(-30, -10, 5, 20);
+  ctx.fillRect(-40, -3, 11, 6);
+  ctx.restore();
+
+  // 残缺苍白骨骸（肋骨、长骨与半露骷髅）
+  ctx.strokeStyle = '#2b201b';
+  ctx.lineWidth = 2.2;
+  // 长骨
+  ctx.save();
+  ctx.translate(30, 62);
+  ctx.rotate(0.45);
+  ctx.fillStyle = '#dfd5be';
+  ctx.beginPath();
+  ctx.roundRect(-16, -3.5, 32, 7, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-16, -3, 4.2, 0, Math.PI * 2);
+  ctx.arc(-16, 3, 4.2, 0, Math.PI * 2);
+  ctx.arc(16, -3, 4.2, 0, Math.PI * 2);
+  ctx.arc(16, 3, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // 残破苍白头骨
+  ctx.fillStyle = '#e4dac4';
+  ctx.beginPath();
+  ctx.ellipse(62, 62, 11, 9.5, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#2d1c19';
+  ctx.beginPath();
+  ctx.ellipse(58.5, 62, 2.5, 2.8, 0.1, 0, Math.PI * 2);
+  ctx.ellipse(66.5, 63, 2.3, 2.6, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  // 沾血骨裂纹
+  ctx.strokeStyle = '#7c1c22';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(60, 54);
+  ctx.lineTo(63, 59);
+  ctx.stroke();
+
+  // 弯曲肋骨残片
+  ctx.strokeStyle = '#d9ceb5';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(38 + i * 5, 44 + i * 2, 9, Math.PI * 1.05, Math.PI * 1.75);
+    ctx.stroke();
+  }
+
+  // 缠绕生锈粗铁链与镣铐环
+  const chainPts: [number, number][] = [
+    [16, 48],
+    [25, 44],
+    [35, 48],
+    [45, 56],
+    [52, 67],
+    [64, 73],
+    [76, 68],
+  ];
+  for (let i = 0; i < chainPts.length; i++) {
+    const [cx, cy] = chainPts[i];
+    ctx.strokeStyle = '#261e1a';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 5.2, 3.2, (i % 2 ? 0.6 : -0.5), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = i % 2 === 0 ? '#74665c' : '#8e5135';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 5.2, 3.2, (i % 2 ? 0.6 : -0.5), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  return Texture.from(c);
+}
+
+/** 处刑场中央处刑台：染血原木斩台、生锈重斧与铁镣铐（96x96 高清绘本风） */
+function createExecBlockTexture(): Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const ctx = c.getContext('2d')!;
+
+  // 地面暗红血渍
+  const stain = ctx.createRadialGradient(50, 62, 6, 50, 62, 42);
+  stain.addColorStop(0, 'rgba(122, 20, 26, 0.72)');
+  stain.addColorStop(0.65, 'rgba(95, 18, 24, 0.36)');
+  stain.addColorStop(1, 'rgba(72, 14, 20, 0)');
+  ctx.fillStyle = stain;
+  ctx.beginPath();
+  ctx.ellipse(50, 62, 42, 30, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 投影
+  ctx.fillStyle = 'rgba(28, 19, 16, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(48, 76, 30, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 厚重石座与铁环
+  ctx.fillStyle = '#5c5850';
+  ctx.strokeStyle = '#29221d';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.roundRect(18, 46, 60, 28, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // 粗壮暗木斩台（微俯视立体）
+  ctx.fillStyle = '#5c3c27';
+  ctx.beginPath();
+  ctx.roundRect(24, 26, 48, 38, 7);
+  ctx.fill();
+  ctx.stroke();
+
+  // 斩台顶面（带刀痕与暗红血迹）
+  ctx.fillStyle = '#7b5438';
+  ctx.beginPath();
+  ctx.ellipse(48, 32, 22, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 顶面血渍与砍痕
+  ctx.fillStyle = 'rgba(116, 20, 24, 0.72)';
+  ctx.beginPath();
+  ctx.ellipse(46, 33, 14, 6.5, -0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#2d1c14';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(35, 31);
+  ctx.lineTo(58, 34);
+  ctx.moveTo(39, 35);
+  ctx.lineTo(54, 30);
+  ctx.stroke();
+
+  // 劈嵌在木台一侧的生锈处刑重斧
+  ctx.save();
+  ctx.translate(60, 28);
+  ctx.rotate(0.45);
+  // 斧柄
+  ctx.fillStyle = '#6c472c';
+  ctx.strokeStyle = '#261912';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-3, -24, 6, 34, 2);
+  ctx.fill();
+  ctx.stroke();
+  // 宽斧刃
+  ctx.fillStyle = '#6b6560';
+  ctx.beginPath();
+  ctx.moveTo(-2, 0);
+  ctx.lineTo(-18, -8);
+  ctx.quadraticCurveTo(-22, 4, -15, 14);
+  ctx.lineTo(-2, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // 刃口锈血
+  ctx.fillStyle = '#8b2326';
+  ctx.beginPath();
+  ctx.arc(-16, 4, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 两侧铁链镣铐
+  for (const sx of [24, 72]) {
+    ctx.strokeStyle = '#261e1a';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(sx, 62, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#7e7369';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(sx, 62, 6, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  return Texture.from(c);
+}
+
+/** 处刑场靠墙刑具架：悬挂铁链、生锈刀斧与刑枷（96x96 高清绘本风） */
+function createExecRackTexture(): Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = 'rgba(28, 19, 16, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(48, 82, 34, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 深色木架立柱与横梁
+  ctx.fillStyle = '#4e3526';
+  ctx.strokeStyle = '#241712';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 10, 68, 2);
+  ctx.roundRect(72, 14, 10, 68, 2);
+  ctx.roundRect(10, 18, 76, 11, 3);
+  ctx.roundRect(16, 56, 64, 8, 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 悬挂的生锈铁链与手铐
+  for (const cx of [32, 48, 64]) {
+    for (let cy = 32; cy <= 50; cy += 7) {
+      ctx.strokeStyle = '#271e1a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 3.6, 4.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = cy % 2 === 0 ? '#746960' : '#8b4e33';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 3.6, 4.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // 斜靠在架下的生锈长矛与砍刀
+  ctx.strokeStyle = '#271c16';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(28, 78);
+  ctx.lineTo(42, 26);
+  ctx.stroke();
+  ctx.fillStyle = '#7d695d';
+  ctx.beginPath();
+  ctx.moveTo(42, 18);
+  ctx.lineTo(47, 30);
+  ctx.lineTo(37, 29);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  return Texture.from(c);
+}
+
 function halo() {
   const c = document.createElement('canvas');
   c.width = c.height = 216;
@@ -821,10 +1162,14 @@ export class View {
   app = new Application();
   private ready = false;
   private ground = new Container();
+  private waterTint = new Graphics();
   private waterRipples = new Graphics();
   private actors = new Container();
   private lights = new Container();
+  private gleamOrb = new Graphics();
   private waterTiles: [number, number][] = [];
+  private gleamPos: [number, number] | null = null;
+  private isDrains = false;
   private hero = new Sprite();
   private guard = new Sprite();
   private grateMask = new Graphics();
@@ -836,6 +1181,9 @@ export class View {
   private gratePitTex = createGratePitTexture();
   private grateCoverTex = createGrateCoverTexture();
   private openGrateTex = createOpenGrateTexture();
+  private gorePileTex = createGorePileTexture();
+  private execBlockTex = createExecBlockTexture();
+  private execRackTex = createExecRackTexture();
   private messyBeds = new Map<string, Texture>();
   private npcTextures = new Map<string, Texture>();
   private loaded?: Level;
@@ -861,9 +1209,11 @@ export class View {
     this.actors.sortableChildren = true;
     this.app.stage.addChild(
       this.ground,
+      this.waterTint,
       this.waterRipples,
       this.actors,
       this.lights,
+      this.gleamOrb,
     );
     const tex = Texture.from(hero);
     this.sheet = Array.from({ length: 12 }, (_, i) =>
@@ -889,9 +1239,14 @@ export class View {
     this.gratePitTex.destroy(true);
     this.grateCoverTex.destroy(true);
     this.openGrateTex.destroy(true);
+    this.gorePileTex.destroy(true);
+    this.execBlockTex.destroy(true);
+    this.execRackTex.destroy(true);
     this.grateMask.destroy();
     this.secretMask.destroy();
+    this.waterTint.destroy();
     this.waterRipples.destroy();
+    this.gleamOrb.destroy();
     this.atlas?.destroy(true);
     if (this.ready) {
       this.app.destroy(false, { children: true });
@@ -940,12 +1295,55 @@ export class View {
       if (t.t === 26) light(x, y, 0xff9132);
     };
     this.waterTiles = [];
+    this.waterTint.clear();
+    this.gleamPos = null;
+    this.isDrains = l.id === 'Drains';
     l.ground.forEach((t) => {
       paint(t, this.ground);
       if (t.t >= 8 && t.t < 12) {
         this.waterTiles.push([t.px[0], t.px[1]]);
+        if (this.isDrains) {
+          const gx = Math.round(t.px[0] / S);
+          const gy = Math.round(t.px[1] / S);
+          const blood = sewerBloodFactor(gx, gy);
+          if (blood > 0.01) {
+            this.waterTint
+              .rect(t.px[0], t.px[1], S, S)
+              .fill({ color: 0x9b1a23, alpha: blood * 0.62 });
+          }
+        }
       }
     });
+    // 处刑场地板（Kennel 东南角 x=42..48, y=10..14）：由中央处刑台向排水口 (46, 14) 蜿蜒流淌的暗红血迹
+    if (l.id === 'Kennel') {
+      const trail = this.ground.addChild(new Graphics());
+      trail
+        .ellipse(45 * S + 24, 12 * S + 34, 34, 18)
+        .fill({ color: 0x7a1820, alpha: 0.34 })
+        .moveTo(45 * S + 34, 12 * S + 38)
+        .quadraticCurveTo(46 * S + 8, 13 * S + 18, 46 * S + 24, 14 * S + 22)
+        .stroke({ color: 0x7e1921, alpha: 0.42, width: 8, cap: 'round' })
+        .ellipse(46 * S + 24, 14 * S + 24, 22, 16)
+        .fill({ color: 0x6f151d, alpha: 0.36 });
+      trail.zIndex = 12 * S;
+    }
+    // 处刑场下方下水道口 (46, 14) 周围零散血骨碎屑（不阻挡踩踏探头）
+    if (this.isDrains) {
+      const mouthDebris = this.ground.addChild(new Graphics());
+      const mx = 46 * S,
+        my = 14 * S;
+      mouthDebris
+        .ellipse(mx + 24, my + 26, 22, 16)
+        .fill({ color: 0x6c1218, alpha: 0.45 })
+        .circle(mx + 10, my + 36, 3.2)
+        .fill({ color: 0xd9cfb8, alpha: 0.85 })
+        .circle(mx + 39, my + 12, 2.8)
+        .fill({ color: 0x8a4b32, alpha: 0.85 })
+        .moveTo(mx + 6, my + 13)
+        .lineTo(mx + 17, my + 18)
+        .stroke({ color: 0xdad0b8, alpha: 0.82, width: 2.6, cap: 'round' });
+      mouthDebris.zIndex = my + S;
+    }
     l.props.forEach((t) => {
       const gx = Math.round(t.px[0] / S),
         gy = Math.round(t.px[1] / S);
@@ -1038,6 +1436,35 @@ export class View {
           sp.position.set(x + 24, y + 48);
           sp.zIndex = y + 49;
         }
+        continue;
+      }
+      if (e.n === 'GorePile') {
+        const sp = this.actors.addChild(new Sprite(this.gorePileTex));
+        sp.position.set(x, y);
+        sp.width = S;
+        sp.height = S;
+        sp.zIndex = y + S + 1;
+        continue;
+      }
+      if (e.n === 'ExecBlock') {
+        const sp = this.actors.addChild(new Sprite(this.execBlockTex));
+        sp.position.set(x, y);
+        sp.width = S;
+        sp.height = S;
+        sp.zIndex = y + S + 1;
+        continue;
+      }
+      if (e.n === 'ExecRack') {
+        const sp = this.actors.addChild(new Sprite(this.execRackTex));
+        sp.position.set(x, y);
+        sp.width = S;
+        sp.height = S;
+        sp.zIndex = y + S;
+        continue;
+      }
+      if (e.n === 'GrateGleam') {
+        this.gleamPos = [x, y];
+        light(x, y, 0xffe8a3);
         continue;
       }
       if (e.n === 'EastExit') {
@@ -1191,7 +1618,7 @@ export class View {
     const top = Math.min((l.h - h) * S, Math.max(0, y - (h >> 1) * S));
     this.app.stage.position.set(-left, -top);
 
-    // 下水道水面从右往左的轻柔流动波纹效果
+    // 下水道水面从右往左的轻柔流动波纹效果（右下血水由深红向左侧渐变为浅色）
     this.waterRipples.clear();
     if (this.waterTiles.length > 0) {
       const tSec = nowMs / 1000;
@@ -1200,6 +1627,13 @@ export class View {
       for (const [wx, wy] of this.waterTiles) {
         if (wx + S < left || wx > viewR || wy + S < top || wy > viewB) continue;
         const hash = ((wx * 73 + wy * 151) >>> 0) % 97;
+        const blood = this.isDrains
+          ? sewerBloodFactor(Math.round(wx / S), Math.round(wy / S))
+          : 0;
+        const hiColor =
+          blood > 0.01 ? lerpColor(0xa9e0ce, 0xe8898c, blood) : 0xa9e0ce;
+        const loColor =
+          blood > 0.01 ? lerpColor(0x2a5f63, 0x5c1118, blood) : 0x2a5f63;
         // 每格绘制 2 条浅色流动水光 + 1 条深色暗流细纹，自右向左循环漂移
         for (let i = 0; i < 3; i++) {
           const speed = i === 2 ? 16 : 22 + i * 4;
@@ -1219,13 +1653,32 @@ export class View {
             .moveTo(rx, ry + 0.4)
             .quadraticCurveTo(rx + len * 0.5, ry - 1.2, rx + len, ry)
             .stroke({
-              color: isHighlight ? 0xa9e0ce : 0x2a5f63,
+              color: isHighlight ? hiColor : loColor,
               alpha: (isHighlight ? 0.36 : 0.28) * fade,
               width: isHighlight ? 1.5 : 1.3,
               cap: 'round',
             });
         }
       }
+    }
+    // 中间道栏杆对面的交互微光光点（脉动呼吸效果）
+    this.gleamOrb.clear();
+    if (this.gleamPos) {
+      const [gx, gy] = this.gleamPos;
+      const pulse = 0.5 + 0.5 * Math.sin(nowMs / 380);
+      const cx = gx + S * 0.5;
+      const cy = gy + S * 0.5;
+      const arm = 7 + pulse * 4;
+      this.gleamOrb
+        .circle(cx, cy, 11 + pulse * 4)
+        .fill({ color: 0xffe394, alpha: 0.16 + pulse * 0.12 })
+        .circle(cx, cy, 4.5 + pulse * 1.6)
+        .fill({ color: 0xfff6d2, alpha: 0.72 + pulse * 0.24 })
+        .moveTo(cx - arm, cy)
+        .lineTo(cx + arm, cy)
+        .moveTo(cx, cy - arm)
+        .lineTo(cx, cy + arm)
+        .stroke({ color: 0xfff9e2, alpha: 0.78, width: 1.8, cap: 'round' });
     }
     const secretEv = l.events.find((e) => e.n === 'Secret');
     if (secretEv) {
