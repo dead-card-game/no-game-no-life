@@ -77,8 +77,9 @@ const kinds = {
   GrateGleam: 42,
   FallenGrate: 46,
   GorePile: 27,
-  ExecBlock: 20,
   ExecRack: 21,
+  BloodMopBucket: 22,
+  WallFaucet: 23,
   Fixed: 30,
   StudySign1: 30,
   StudySign2: 30,
@@ -457,16 +458,17 @@ function level(u) {
     area(7, 3, 7, 5, 0);
     fl(10, 2, 0);
     ev(10, 2, 'ExecOut');
-    // 最右侧 (13, 4..6) 为 3x1 废物投弃口（不可踩入，周围 x=12,y=3..7 与 (13,3),(13,7) 为深红镂空排水栅栏地板）
-    for (const y of [4, 5, 6]) c[id(13, y)] = 1;
-    ev(9, 5, 'ExecBlock');
-    c[id(9, 5)] = 1;
+    // 下侧中央 (9..11, 7) 为 3x1 废物投弃口（不可踩入，周围 (8,7),(12,7),(8..12,6) 为深红镂空排水栅栏地板）
+    for (const x of [9, 10, 11]) c[id(x, 7)] = 1;
+    // 装饰全部靠四角摆放：上方两角晾刀具架，左下角泛红拖把与水桶，右下角水龙头
     ev(7, 3, 'ExecRack');
     c[id(7, 3)] = 1;
-    ev(7, 7, 'ExecRack');
+    ev(13, 3, 'ExecRack');
+    c[id(13, 3)] = 1;
+    ev(7, 7, 'BloodMopBucket');
     c[id(7, 7)] = 1;
-    ev(8, 7, 'GorePile');
-    c[id(8, 7)] = 1;
+    ev(13, 7, 'WallFaucet');
+    c[id(13, 7)] = 1;
     prop(9, 2, 26);
     prop(11, 2, 26);
   }

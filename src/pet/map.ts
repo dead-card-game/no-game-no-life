@@ -111,8 +111,9 @@ export class Story {
       e.n === 'MessyBedR' ||
       e.n === 'FallenGrate' ||
       e.n === 'GorePile' ||
-      e.n === 'ExecBlock' ||
       e.n === 'ExecRack' ||
+      e.n === 'BloodMopBucket' ||
+      e.n === 'WallFaucet' ||
       (e.n === 'Warden' && this.pass) ||
       (e.n === 'Cache' && this.cache) ||
       (e.n === 'GreenKey' && this.greenKey) ||
