@@ -1381,28 +1381,117 @@ export class View {
         }
       }
     });
-    // 处刑场地板（Kennel 东南角 x=42..48, y=10..14）：由中央处刑台向排水口 (46, 14) 蜿蜒流淌的暗红血迹
-    if (l.id === 'Kennel') {
-      const trail = this.ground.addChild(new Graphics());
-      trail
-        .ellipse(45 * S + 24, 12 * S + 34, 34, 18)
-        .fill({ color: 0x7a1820, alpha: 0.34 })
-        .moveTo(45 * S + 34, 12 * S + 38)
-        .quadraticCurveTo(46 * S + 8, 13 * S + 18, 46 * S + 24, 14 * S + 22)
-        .stroke({ color: 0x7e1921, alpha: 0.42, width: 8, cap: 'round' })
-        .ellipse(46 * S + 24, 14 * S + 24, 22, 16)
-        .fill({ color: 0x6f151d, alpha: 0.36 });
-      trail.zIndex = 12 * S;
+    // 东侧圣殿走廊隐藏墙 (10, 9) 往上一格地板 (10, 8)：自下向上渗透出的暗红血迹
+    if (l.id === 'Sanctum') {
+      const seep = this.ground.addChild(new Graphics());
+      const sx = 10 * S,
+        sy = 8 * S;
+      seep
+        // 紧贴隐藏墙底缝的深红血渍
+        .rect(sx + 6, sy + S - 8, S - 12, 8)
+        .fill({ color: 0x7c121a, alpha: 0.62 })
+        // 向上漫延的主血滩（由下往上渐浅）
+        .ellipse(sx + 24, sy + S - 12, 16, 11)
+        .fill({ color: 0x8f1720, alpha: 0.44 })
+        .ellipse(sx + 22, sy + S - 24, 13, 12)
+        .fill({ color: 0xa4222b, alpha: 0.28 })
+        .ellipse(sx + 27, sy + S - 33, 9, 8)
+        .fill({ color: 0xb6333c, alpha: 0.18 })
+        // 两条自下向上延伸的细血痕
+        .moveTo(sx + 17, sy + S)
+        .quadraticCurveTo(sx + 15, sy + S - 18, sx + 19, sy + 11)
+        .stroke({ color: 0x8e1922, alpha: 0.36, width: 3.2, cap: 'round' })
+        .moveTo(sx + 31, sy + S)
+        .quadraticCurveTo(sx + 33, sy + S - 14, sx + 28, sy + 18)
+        .stroke({ color: 0x8e1922, alpha: 0.32, width: 2.6, cap: 'round' });
+      seep.zIndex = sy + S + 1;
     }
-    // 处刑场下方下水道口 (46, 14) 周围零散血骨碎屑（视觉细节）
-    if (this.isDrains) {
-      const mouthDebris = this.ground.addChild(new Graphics());
-      const mx = 46 * S,
-        my = 14 * S;
-      mouthDebris
-        .ellipse(mx + 24, my + 26, 22, 16)
-        .fill({ color: 0x6c1218, alpha: 0.45 });
-      mouthDebris.zIndex = my + S;
+    // 独立处刑场地图 (Execution)：最右侧 3x1 废物投弃口 (13, 4..6)、周围一圈深红镂空排水栅栏地板、以及从投弃口漫延至室外的浅红血地板
+    if (l.id === 'Execution') {
+      const execFloor = this.ground.addChild(new Graphics());
+      // 1) 全场血色渐变：从投弃口 (13, 5) 向左及向北出口 (10, 2) 逐渐由深红变为浅红
+      const floorCoords: [number, number][] = [];
+      for (let gx = 7; gx <= 13; gx++) {
+        for (let gy = 3; gy <= 7; gy++) floorCoords.push([gx, gy]);
+      }
+      floorCoords.push([10, 2]);
+      for (const [gx, gy] of floorCoords) {
+        const dx = 13 - gx;
+        const dy = Math.max(0, Math.abs(gy - 5) - 1);
+        const dist = Math.hypot(dx, dy * 1.05);
+        const isChute = gx === 13 && gy >= 4 && gy <= 6;
+        const isGrateRing =
+          !isChute && ((gx === 12 && gy >= 3 && gy <= 7) || (gx === 13 && (gy === 3 || gy === 7)));
+        if (isChute) continue;
+        const alpha = isGrateRing
+          ? 0.66
+          : Math.max(0.18, 0.56 - dist * 0.068);
+        const color = isGrateRing
+          ? 0x7e0e16
+          : lerpColor(0x8e131b, 0xb8353d, Math.min(1, dist / 6.2));
+        execFloor.rect(gx * S, gy * S, S, S).fill({ color, alpha });
+      }
+      // 2) 投弃口周围一圈镂空排水栅栏地板：(12, 3..7), (13, 3), (13, 7)
+      const grateRingTiles: [number, number][] = [
+        [12, 3],
+        [12, 4],
+        [12, 5],
+        [12, 6],
+        [12, 7],
+        [13, 3],
+        [13, 7],
+      ];
+      for (const [gx, gy] of grateRingTiles) {
+        const px = gx * S,
+          py = gy * S;
+        // 外框暗铁边
+        execFloor
+          .rect(px + 1, py + 1, S - 2, S - 2)
+          .stroke({ color: 0x2b1214, width: 2 });
+        // 镂空排水暗槽（底下透出深红暗渠）
+        for (let sx = 6; sx <= S - 10; sx += 8) {
+          execFloor
+            .rect(px + sx, py + 5, 4, S - 10)
+            .fill({ color: 0x2a070b, alpha: 0.82 })
+            .rect(px + sx + 4, py + 5, 2, S - 10)
+            .fill({ color: 0x5c2b2c, alpha: 0.65 });
+        }
+        // 中央横向铁筋
+        execFloor
+          .rect(px + 3, py + S * 0.5 - 1.5, S - 6, 3)
+          .fill({ color: 0x3b1b1d, alpha: 0.85 });
+      }
+      // 3) 最右侧 3x1 废物投弃口 (13, 4..6)：深黑无底竖井 + 染血锈铁框
+      const cx = 13 * S,
+        cy = 4 * S,
+        cw = S,
+        ch = 3 * S;
+      execFloor
+        // 外圈深红浸血边沿
+        .rect(cx - 2, cy - 2, cw + 4, ch + 4)
+        .fill({ color: 0x5c090f, alpha: 0.96 })
+        // 厚重锈铁井框
+        .rect(cx + 2, cy + 2, cw - 4, ch - 4)
+        .fill({ color: 0x3d2222, alpha: 1 })
+        // 内部深黑无底投弃竖井
+        .rect(cx + 6, cy + 6, cw - 12, ch - 12)
+        .fill({ color: 0x090406, alpha: 0.99 })
+        // 井壁内侧暗红血痕与铁梯/防滑筋
+        .rect(cx + 6, cy + 6, 3, ch - 12)
+        .fill({ color: 0x520b11, alpha: 0.75 })
+        .rect(cx + cw - 9, cy + 6, 3, ch - 12)
+        .fill({ color: 0x3b080c, alpha: 0.65 })
+        .rect(cx + 6, cy + 6, cw - 12, 5)
+        .fill({ color: 0x45090e, alpha: 0.72 });
+      // 投弃口内壁横向暗红滴血与两根横梁
+      for (const barY of [cy + S, cy + 2 * S]) {
+        execFloor
+          .rect(cx + 5, barY - 2, cw - 10, 4)
+          .fill({ color: 0x3a2020, alpha: 0.92 })
+          .rect(cx + 5, barY - 2, cw - 10, 1.5)
+          .fill({ color: 0x7c151d, alpha: 0.75 });
+      }
+      execFloor.zIndex = 7 * S + 1;
     }
     l.props.forEach((t) => {
       const gx = Math.round(t.px[0] / S),
@@ -1539,7 +1628,12 @@ export class View {
         light(x, y, 0xffe4a0);
         continue;
       }
-      if (e.n === 'Out' || e.n === 'FridgeNote' || e.n === 'MicrowaveNote') {
+      if (
+        e.n === 'Out' ||
+        e.n === 'ExecOut' ||
+        e.n === 'FridgeNote' ||
+        e.n === 'MicrowaveNote'
+      ) {
         continue;
       }
       if (e.n === 'GreenOut') {
@@ -1550,7 +1644,7 @@ export class View {
         paintOpenJadeDoor(x, y);
         continue;
       }
-      if (e.n === 'Secret') {
+      if (e.n === 'Secret' || e.n === 'ExecSecret') {
         // 暗道深黑洞口（石门升起后完整显露）+ 底部向地面延伸的微弱暗影
         const hole = this.ground.addChild(
           new Graphics()
@@ -1748,7 +1842,9 @@ export class View {
         .lineTo(cx, cy + arm)
         .stroke({ color: 0xfff9e2, alpha: 0.78, width: 1.8, cap: 'round' });
     }
-    const secretEv = l.events.find((e) => e.n === 'Secret');
+    const secretEv = l.events.find(
+      (e) => e.n === 'Secret' || e.n === 'ExecSecret',
+    );
     if (secretEv) {
       const t = Math.max(0, Math.min(1, state.secretOpen));
       const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;

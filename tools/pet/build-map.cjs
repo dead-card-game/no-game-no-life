@@ -23,7 +23,7 @@ const petDir = path.resolve(__dirname, '../../public/pet');
 const ldtkPath = path.join(petDir, 'Pet.ldtk');
 const p = JSON.parse(fs.readFileSync(ldtkPath, 'utf8'));
 
-const W = 53,
+const W = 45,
   H = 17,
   S = 48,
   A = W * S,
@@ -61,6 +61,8 @@ const kinds = {
   Cache: 43,
   Secret: 50,
   Out: 58,
+  ExecSecret: 50,
+  ExecOut: 58,
   Seal: 45,
   GreenDoor: 29,
   EastExit: 54,
@@ -214,7 +216,7 @@ function level(u) {
     ...L,
     uid,
     iid: uuid(),
-    identifier: ['Kennel', 'Drains', 'Vault', 'Sanctum'][u],
+    identifier: ['Kennel', 'Drains', 'Vault', 'Sanctum', 'Execution'][u],
     worldX: 0,
     worldY: Y,
     pxWid: pw,
@@ -263,7 +265,7 @@ function level(u) {
     for (let a = x; a < x + w; a++) for (let b = y; b < y + h; b++) fl(a, b, t);
   }
   if (u === 0) {
-    area(2, 8, 47, 1, 54);
+    area(2, 8, 40, 1, 54);
     ev(2, 8, 'Exit');
     ev(4, 7, 'Secret');
     ev(7, 8, 'Warden');
@@ -364,45 +366,20 @@ function level(u) {
     ev(34, 11, 'MessyBedL');
     ev(38, 12, 'MessyBedR');
     ev(40, 8, 'GreenDoor');
-    // 东侧第 6 列（x = 42..48, 7x5 ≈ 1.5 倍面积）：上方翡翠圣殿，正对面下方处刑场
-    // 1) 上方：翡翠圣殿 (x = 42..48, y = 2..6)，门口居中 (45, 7)，排水口沿用牢房同列规则 x+4 = 46 -> (46, 2)
-    area(42, 2, 7, 5, 4);
-    fl(45, 7, 54);
-    area(43, 3, 5, 3, 54);
-    fl(45, 6, 54);
-    prop(42, 2, 36);
-    prop(43, 2, 28);
-    prop(47, 2, 33);
-    prop(48, 2, 36);
-    prop(42, 6, 17);
-    prop(48, 6, 19);
-    ev(45, 4, 'Beacon');
-    c[id(45, 4)] = 1;
-    ev(46, 2, 'Fixed');
-    // 2) 下方：处刑场 (x = 42..48, y = 10..14)，门口居中 (45, 9)，排水口同样位于 x+4 = 46 -> (46, 14)
-    area(42, 10, 7, 5, 0);
-    fl(45, 9, 0);
-    for (const bx of [43, 44, 46, 47]) prop(bx, 9, 46);
-    ev(45, 12, 'ExecBlock');
-    c[id(45, 12)] = 1;
-    ev(42, 10, 'ExecRack');
-    c[id(42, 10)] = 1;
-    ev(48, 10, 'ExecRack');
-    c[id(48, 10)] = 1;
-    ev(42, 14, 'GorePile');
-    c[id(42, 14)] = 1;
-    ev(46, 14, 'Fixed');
-    for (const a of [9, 15, 17, 23, 25, 31, 33, 39, 41, 43, 47])
+    ev(41, 8, 'EastExit');
+    for (const a of [9, 15, 17, 23, 25, 31, 33, 39])
       for (const y of [7, 9]) prop(a, y, 26);
   } else if (u === 1) {
-    // 下水道前 5 列（x=6, 14, 22, 30, 38）纵向连通 + 3 条横向主干道（延伸至地图左右边缘 x=0..52）
+    // 下水道与上方 5 列房间（x=6, 14, 22, 30, 38）完全对齐：3 条横向主干道 + 5 条纵向支道
     for (const y of [2, 8, 14]) {
       // 左侧下游排水暗渠延伸至地图左边缘 (x=0)，铁栅栏统一在 x=4
       area(0, y, 6, 1);
       prop(4, y, 46);
       if (y !== 8) prop(5, y, 27);
-      // 主干道 (x=6..52，右侧延伸至地图右边缘 x=52)
-      area(6, y, 47, 1);
+      // 主干道 (x=6..44，右侧延伸至地图右边缘 x=44)
+      area(6, y, 39, 1);
+      // 右侧三个铁栅栏竖直严格对齐在 x=40（翡翠圣殿与处刑场下方均不可通过）
+      prop(40, y, 46);
     }
     for (const x of [6, 14, 22, 30, 38]) {
       area(x, 2, 1, 13);
@@ -420,19 +397,12 @@ function level(u) {
         ev(x, y, name);
       }
     }
-    // 东侧三条道（x=40 栏杆线，与楼上翡翠大门对齐；不打通 x=46 纵向通道，防止绕去处刑场下方）：
-    // 1) 上方道 (y=2)：x=40 的铁栅栏倒在地上（可踩踏通过），玩家可走到翡翠圣殿下方 (46, 2) 探头 + 遗落物 (47, 2)，尽头 (48, 2) 仍由外侧栏杆封边
-    ev(40, 2, 'FallenGrate');
-    ev(46, 2, 'SanctumVent');
-    ev(47, 2, 'SanctumDrop');
-    prop(48, 2, 46);
-    prop(49, 2, 27);
-    // 2) 中间道 (y=8)：铁栅栏左移一格房间至 (40, 8)，保持洁净无垃圾，栏杆右侧对面 (41, 8) 放置交互光点
-    prop(40, 8, 46);
+    // 右侧三条道（x=40 栏杆线外侧布景）：
+    // 1) 上方道 (y=2)：栏杆外侧冲积垃圾 (41, 2)
+    prop(41, 2, 27);
+    // 2) 中间道 (y=8)：洁净无垃圾，铁栅栏 (40, 8) 对面放置交互光点 (41, 8)
     ev(41, 8, 'GrateGleam');
-    // 3) 下方道 (y=14)：铁栅栏左移一格房间至 (40, 14) 阻挡玩家去处刑场下方；
-    //    栏杆右侧（而非左侧）堆积 3 堆残缺尸体/白骨、生锈武器与锁链垃圾（比之前多放一堆）
-    prop(40, 14, 46);
+    // 3) 下方道 (y=14)：来自处刑场方向，栏杆右侧堆积 3 堆残缺尸体/白骨、生锈武器与锁链垃圾
     ev(41, 14, 'GorePile');
     c[id(41, 14)] = 1;
     ev(42, 14, 'GorePile');
@@ -461,18 +431,44 @@ function level(u) {
     ev(10, 4, 'Cache');
     ev(12, 3, 'Fixed');
     ev(10, 8, 'Out');
-  } else {
-    area(7, 3, 8, 5, 4);
-    for (let x = 0; x <= 12; x++) fl(x, 5, 54);
-    prop(3, 4, 26);
-    prop(3, 6, 26);
-    prop(11, 2, 25);
-    prop(14, 3, 28);
-    prop(14, 7, 17);
-    prop(8, 7, 19);
-    ev(12, 5, 'Beacon');
-    ev(6, 5, 'GreenOut');
-    ev(11, 7, 'Fixed');
+  } else if (u === 3) {
+    // 东侧独立地图（以绿色房门为界）：上方 7x5 翡翠圣殿 + 走廊 + 正对面南墙隐藏墙 (10, 9) 通往独立处刑场地图
+    area(0, 8, 15, 1, 54);
+    ev(1, 8, 'GreenOut');
+    // 上方 7x5 翡翠圣殿 (x=7..13, y=2..6)，门口居中 (10, 7)
+    area(7, 2, 7, 5, 4);
+    fl(10, 7, 54);
+    area(8, 3, 5, 3, 54);
+    fl(10, 6, 54);
+    prop(7, 2, 36);
+    prop(8, 2, 28);
+    prop(12, 2, 33);
+    prop(13, 2, 36);
+    prop(7, 6, 17);
+    prop(13, 6, 19);
+    ev(10, 4, 'Beacon');
+    c[id(10, 4)] = 1;
+    ev(11, 2, 'Fixed');
+    // 正对面南墙隐藏门 (10, 9)，往上一格 (10, 8) 地板渲染自下向上渗透的血迹
+    ev(10, 9, 'ExecSecret');
+    for (const a of [4, 8, 12]) for (const y of [7, 9]) prop(a, y, 26);
+  } else if (u === 4) {
+    // 独立处刑场地图 (21x11)：7x5 房间 (x=7..13, y=3..7)，北侧出口 (10, 2) 返回圣殿走廊
+    area(7, 3, 7, 5, 0);
+    fl(10, 2, 0);
+    ev(10, 2, 'ExecOut');
+    // 最右侧 (13, 4..6) 为 3x1 废物投弃口（不可踩入，周围 x=12,y=3..7 与 (13,3),(13,7) 为深红镂空排水栅栏地板）
+    for (const y of [4, 5, 6]) c[id(13, y)] = 1;
+    ev(9, 5, 'ExecBlock');
+    c[id(9, 5)] = 1;
+    ev(7, 3, 'ExecRack');
+    c[id(7, 3)] = 1;
+    ev(7, 7, 'ExecRack');
+    c[id(7, 7)] = 1;
+    ev(8, 7, 'GorePile');
+    c[id(8, 7)] = 1;
+    prop(9, 2, 26);
+    prop(11, 2, 26);
   }
   const open = c.slice();
   for (const t of G.gridTiles) open[t.d[0]] = 0;
@@ -502,12 +498,22 @@ function level(u) {
       (t) => !(t.px[1] === 9 * S && t.px[0] >= 9 * S && t.px[0] <= 11 * S),
     );
   }
+  if (u === 3) {
+    put(G, 10, 9, 12);
+  }
+  if (u === 4) {
+    // 去掉处刑场出口 (10, 2) 正上方自动生成的三格多余石墙 (9..11, 1)
+    G.gridTiles = G.gridTiles.filter(
+      (t) => !(t.px[1] === 1 * S && t.px[0] >= 9 * S && t.px[0] <= 11 * S),
+    );
+  }
 }
 
 level(0);
 level(1);
 level(2);
 level(3);
+level(4);
 
 fs.writeFileSync(ldtkPath, JSON.stringify(p, null, 2));
 console.log('Generated', ldtkPath, `(${p.levels.map((l) => l.identifier).join(', ')})`);

@@ -32,6 +32,7 @@ const FLOOR_TRACKS: readonly BgmTrack[] = [
   'drains',
   'vault',
   'sanctum',
+  'vault',
 ];
 
 const DESTINATIONS: Record<string, [number, string]> = {
@@ -39,6 +40,8 @@ const DESTINATIONS: Record<string, [number, string]> = {
   Return: [0, 'Fissure'],
   Secret: [2, 'Out'],
   Out: [0, 'Secret'],
+  ExecSecret: [4, 'ExecOut'],
+  ExecOut: [3, 'ExecSecret'],
   GreenOut: [0, 'GreenDoor'],
   GrateA: [1, 'UpA'],
   GrateB: [1, 'UpB'],
@@ -361,9 +364,14 @@ export default function App() {
     }
 
     /** 暗门专属过场：先播放 1 秒石门缓缓升起露出黑色洞口，再进入淡入淡出切图 */
-    function enterSecretWithDoorAnim() {
+    function enterSecretWithDoorAnim(
+      destLevel = 2,
+      destEvent = 'Out',
+      destFace: Direction = 3,
+      dyOffset = -1,
+    ) {
       if (transitioning || cancelled || !levels) return;
-      const target = levels[2].events.find((ev) => ev.n === 'Out');
+      const target = levels[destLevel]?.events.find((ev) => ev.n === destEvent);
       if (!target) return;
 
       transitioning = true;
@@ -388,11 +396,11 @@ export default function App() {
             'secret',
             () => {
               checkpointSave();
-              z = 2;
+              z = destLevel;
               state.underGrate = false;
               state.secretOpen = 0;
-              player.face = 3;
-              player.reset(target.x, target.y - 1);
+              player.face = destFace;
+              player.reset(target.x, target.y + dyOffset);
               lastStepX = player.x;
               lastStepY = player.y;
               checkpointSave();
@@ -461,7 +469,8 @@ export default function App() {
       levelEl.dataset.floor = String(z);
       const canInspect = Boolean(state.underGrate || m);
       const isPromptIcon = Boolean(
-        state.underGrate || (m && !['Fissure', 'Secret'].includes(m.n)),
+        state.underGrate ||
+          (m && !['Fissure', 'Secret', 'ExecSecret'].includes(m.n)),
       );
       msgEl.innerHTML = icon(
         isPromptIcon ? 'eye' : z === 1 ? 'wave' : 'sun',
@@ -507,12 +516,12 @@ export default function App() {
               checkpointSave();
               z = 3;
               player.face = 2;
-              player.reset(1, 5);
+              player.reset(2, 8);
               lastStepX = player.x;
               lastStepY = player.y;
               checkpointSave();
             });
-          } else if (z === 3 && player.x === 0 && player.y === 5) {
+          } else if (z === 3 && player.x === 0 && player.y === 8) {
             transitionMap('sanctum', () => {
               checkpointSave();
               z = 0;
@@ -637,6 +646,8 @@ export default function App() {
         state.underGrate = false;
         if (n === 'Out') player.face = 3;
         else if (n === 'Secret') player.face = 0;
+        else if (n === 'ExecOut') player.face = 0;
+        else if (n === 'ExecSecret') player.face = 3;
         else if (n === 'GreenOut') player.face = 2;
         else if (n === 'GreenDoor') player.face = 1;
         player.reset(
@@ -646,7 +657,12 @@ export default function App() {
               : n === 'Fissure' || n === 'GreenDoor'
                 ? -1
                 : 0),
-          e.y + (n === 'Secret' ? 1 : n === 'Out' ? -1 : 0),
+          e.y +
+            (n === 'Secret' || n === 'ExecOut'
+              ? 1
+              : n === 'Out' || n === 'ExecSecret'
+                ? -1
+                : 0),
         );
         lastStepX = player.x;
         lastStepY = player.y;
@@ -656,7 +672,7 @@ export default function App() {
       if (!silent && floorChanged) {
         const kind: TransitionKind =
           sound ??
-          (i === 2 || prevFloor === 2
+          (i === 2 || prevFloor === 2 || i === 4 || prevFloor === 4
             ? 'secret'
             : i === 3 || prevFloor === 3
               ? 'sanctum'
@@ -720,7 +736,7 @@ export default function App() {
           checkpointSave();
           z = 3;
           player.face = 2;
-          player.reset(1, 5);
+          player.reset(2, 8);
           lastStepX = player.x;
           lastStepY = player.y;
           checkpointSave();
@@ -784,7 +800,11 @@ export default function App() {
         return;
       }
       if (n === 'Secret') {
-        enterSecretWithDoorAnim();
+        enterSecretWithDoorAnim(2, 'Out', 3, -1);
+        return;
+      }
+      if (n === 'ExecSecret') {
+        enterSecretWithDoorAnim(4, 'ExecOut', 0, 1);
         return;
       }
       const dest = DESTINATIONS[n];
@@ -841,6 +861,13 @@ export default function App() {
           const outEv = levels[2].events.find((ev) => ev.n === 'Out');
           if (outEv && x === outEv.x && y === outEv.y + 1) {
             jump(0, 'Secret');
+            return false;
+          }
+        }
+        if (z === 4 && !transitioning) {
+          const execOut = levels[4].events.find((ev) => ev.n === 'ExecOut');
+          if (execOut && x === execOut.x && y === execOut.y - 1) {
+            jump(3, 'ExecSecret');
             return false;
           }
         }

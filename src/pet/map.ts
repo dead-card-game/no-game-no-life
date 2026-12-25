@@ -28,7 +28,7 @@ export type Project = {
   }[];
 };
 export function parse(p: Project) {
-  const maps = ['Kennel', 'Drains', 'Vault', 'Sanctum'].map((id) => {
+  const maps = ['Kennel', 'Drains', 'Vault', 'Sanctum', 'Execution'].map((id) => {
     const l = p.levels.find((v) => v.identifier === id)!,
       w = l.pxWid / S,
       h = l.pxHei / S;
@@ -71,6 +71,7 @@ const barriers = new Set([
   'Locked',
   'Opposite',
   'Secret',
+  'ExecSecret',
   'GreenDoor',
   'Seal',
   'Warden',
