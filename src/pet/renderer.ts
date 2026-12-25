@@ -819,23 +819,88 @@ function lerpColor(c1: number, c2: number, t: number): number {
   return (r << 16) | (g << 8) | b;
 }
 
-/** 计算下水道某格的血水浓度（0..1）：自右下处刑场排水口 (x>=46, y=14) 向左逐渐由深红稀释变浅，中间道 y=8 保持洁净 */
+/** 计算下水道某格的血水浓度（0..1）：自右下处刑场来水 (x>=41, y=14) 穿过铁栅栏向左逐渐由深红稀释变浅，中间道 y=8 保持洁净 */
 function sewerBloodFactor(gx: number, gy: number): number {
   if (gy <= 9) return 0;
-  const xRatio = Math.max(0, Math.min(1, gx / 46));
+  const xRatio = Math.max(0, Math.min(1, gx / 41));
   // 下方主干道 (y=14)：从右端 ~0.88 平滑稀释至最左侧 ~0.08
   const bottomBlood = 0.08 + 0.8 * Math.pow(xRatio, 1.35);
   if (gy >= 14) return bottomBlood;
-  // 处刑场正下方纵道 (x=46) 向上微弱渗染，到 y=9 即完全消退
-  if (gx === 46) {
-    const dy = 14 - gy; // 1..4
-    return bottomBlood * Math.max(0, 1 - dy * 0.24);
-  }
-  // 其余纵道底部 1-2 格随下方主干道浓度轻微回流扩散
+  // 纵道底部 1-2 格随下方主干道浓度轻微回流扩散
   const dy = 14 - gy;
   if (dy === 1) return bottomBlood * 0.42;
   if (dy === 2) return bottomBlood * 0.16;
   return 0;
+}
+
+/** 倒伏在浅水中的破损铁栅栏（可踩踏通过，96x96 高清绘本风） */
+function createFallenGrateTexture(): Texture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const ctx = c.getContext('2d')!;
+
+  // 水中暗影
+  ctx.fillStyle = 'rgba(18, 30, 29, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(50, 56, 38, 22, 0.14, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 斜倒平躺的铁栅栏框与栅条
+  ctx.save();
+  ctx.translate(48, 50);
+  ctx.rotate(0.16);
+  // 外框（上/下/左/右铁框，略扁平呈平躺俯视感）
+  ctx.strokeStyle = '#252826';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(-34, -22, 68, 44);
+  ctx.strokeStyle = '#5a6360';
+  ctx.lineWidth = 3.6;
+  ctx.strokeRect(-34, -22, 68, 44);
+
+  // 倒伏的铁栅条（带锈迹）
+  for (const bx of [-22, -11, 0, 11, 22]) {
+    ctx.strokeStyle = '#242725';
+    ctx.lineWidth = 5.4;
+    ctx.beginPath();
+    ctx.moveTo(bx, -22);
+    ctx.lineTo(bx + (bx === 0 ? 2 : 0), 22);
+    ctx.stroke();
+
+    ctx.strokeStyle = bx === 11 ? '#7d4b33' : '#68716d';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(bx, -22);
+    ctx.lineTo(bx + (bx === 0 ? 2 : 0), 22);
+    ctx.stroke();
+  }
+
+  // 中央横梁
+  ctx.strokeStyle = '#242725';
+  ctx.lineWidth = 5.5;
+  ctx.beginPath();
+  ctx.moveTo(-34, 0);
+  ctx.lineTo(34, 0);
+  ctx.stroke();
+  ctx.strokeStyle = '#6f7773';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-34, 0);
+  ctx.lineTo(34, 0);
+  ctx.stroke();
+  ctx.restore();
+
+  // 浅水半浸没的青色反光水纹
+  ctx.strokeStyle = 'rgba(169, 224, 206, 0.42)';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(18, 64);
+  ctx.quadraticCurveTo(36, 60, 52, 65);
+  ctx.moveTo(44, 34);
+  ctx.quadraticCurveTo(60, 31, 76, 36);
+  ctx.stroke();
+
+  return Texture.from(c);
 }
 
 /** 处刑场下水道口残缺白骨、肢体剪影、生锈武器与铁链垃圾堆（96x96 高清绘本风） */
@@ -1181,6 +1246,7 @@ export class View {
   private gratePitTex = createGratePitTexture();
   private grateCoverTex = createGrateCoverTexture();
   private openGrateTex = createOpenGrateTexture();
+  private fallenGrateTex = createFallenGrateTexture();
   private gorePileTex = createGorePileTexture();
   private execBlockTex = createExecBlockTexture();
   private execRackTex = createExecRackTexture();
@@ -1239,6 +1305,7 @@ export class View {
     this.gratePitTex.destroy(true);
     this.grateCoverTex.destroy(true);
     this.openGrateTex.destroy(true);
+    this.fallenGrateTex.destroy(true);
     this.gorePileTex.destroy(true);
     this.execBlockTex.destroy(true);
     this.execRackTex.destroy(true);
@@ -1327,21 +1394,14 @@ export class View {
         .fill({ color: 0x6f151d, alpha: 0.36 });
       trail.zIndex = 12 * S;
     }
-    // 处刑场下方下水道口 (46, 14) 周围零散血骨碎屑（不阻挡踩踏探头）
+    // 处刑场下方下水道口 (46, 14) 周围零散血骨碎屑（视觉细节）
     if (this.isDrains) {
       const mouthDebris = this.ground.addChild(new Graphics());
       const mx = 46 * S,
         my = 14 * S;
       mouthDebris
         .ellipse(mx + 24, my + 26, 22, 16)
-        .fill({ color: 0x6c1218, alpha: 0.45 })
-        .circle(mx + 10, my + 36, 3.2)
-        .fill({ color: 0xd9cfb8, alpha: 0.85 })
-        .circle(mx + 39, my + 12, 2.8)
-        .fill({ color: 0x8a4b32, alpha: 0.85 })
-        .moveTo(mx + 6, my + 13)
-        .lineTo(mx + 17, my + 18)
-        .stroke({ color: 0xdad0b8, alpha: 0.82, width: 2.6, cap: 'round' });
+        .fill({ color: 0x6c1218, alpha: 0.45 });
       mouthDebris.zIndex = my + S;
     }
     l.props.forEach((t) => {
@@ -1436,6 +1496,14 @@ export class View {
           sp.position.set(x + 24, y + 48);
           sp.zIndex = y + 49;
         }
+        continue;
+      }
+      if (e.n === 'FallenGrate') {
+        const sp = this.ground.addChild(new Sprite(this.fallenGrateTex));
+        sp.position.set(x, y);
+        sp.width = S;
+        sp.height = S;
+        sp.zIndex = y + S + 1;
         continue;
       }
       if (e.n === 'GorePile') {

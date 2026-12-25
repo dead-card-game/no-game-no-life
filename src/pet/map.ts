@@ -108,6 +108,7 @@ export class Story {
       e.n === 'Spawn' ||
       e.n === 'MessyBedL' ||
       e.n === 'MessyBedR' ||
+      e.n === 'FallenGrate' ||
       e.n === 'GorePile' ||
       e.n === 'ExecBlock' ||
       e.n === 'ExecRack' ||
