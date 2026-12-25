@@ -266,7 +266,7 @@ function level(u) {
     for (let a = x; a < x + w; a++) for (let b = y; b < y + h; b++) fl(a, b, t);
   }
   if (u === 0) {
-    area(2, 8, 40, 1, 54);
+    area(2, 8, 43, 1, 54);
     ev(2, 8, 'Exit');
     ev(4, 7, 'Secret');
     ev(7, 8, 'Warden');
@@ -367,8 +367,8 @@ function level(u) {
     ev(34, 11, 'MessyBedL');
     ev(38, 12, 'MessyBedR');
     ev(40, 8, 'GreenDoor');
-    ev(41, 8, 'EastExit');
-    for (const a of [9, 15, 17, 23, 25, 31, 33, 39])
+    ev(44, 8, 'EastExit');
+    for (const a of [9, 15, 17, 23, 25, 31, 33, 39, 42])
       for (const y of [7, 9]) prop(a, y, 26);
   } else if (u === 1) {
     // 下水道与上方 5 列房间（x=6, 14, 22, 30, 38）完全对齐：3 条横向主干道 + 5 条纵向支道
