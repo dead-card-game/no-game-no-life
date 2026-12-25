@@ -70,7 +70,6 @@ const barriers = new Set([
   'Locked',
   'Opposite',
   'Secret',
-  'Out',
   'GreenDoor',
   'Seal',
   'Warden',
@@ -79,6 +78,11 @@ const barriers = new Set([
   'Subtract',
   'Multiply',
   'Divide',
+  'Elf',
+  'Orc',
+  'Skeleton',
+  'Naga',
+  'Demon',
 ]);
 export class Story {
   seen = new Set<string>();
@@ -90,7 +94,8 @@ export class Story {
   cache = false;
   beacon = false;
   underGrate = false;
-  wardenX: number | null = null;
+  secretOpen = 0;
+  wardenPos: [number, number] | null = null;
   recordSentence(id: string) {
     if (!this.seenSentences.includes(id)) {
       this.seenSentences.push(id);
@@ -100,6 +105,8 @@ export class Story {
     return !(
       this.opened.has(e) ||
       e.n === 'Spawn' ||
+      e.n === 'MessyBedL' ||
+      e.n === 'MessyBedR' ||
       (e.n === 'Warden' && this.pass) ||
       (e.n === 'Cache' && this.cache) ||
       (e.n === 'GreenKey' && this.greenKey) ||

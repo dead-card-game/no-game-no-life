@@ -172,7 +172,7 @@ export function writeAutoSave(data: PetSaveData): void {
   }
 }
 
-export function createFreshSaveData(spawnX = 33, spawnY = 14): PetSaveData {
+export function createFreshSaveData(spawnX = 28, spawnY = 13): PetSaveData {
   return {
     z: 0,
     x: spawnX,
@@ -245,6 +245,6 @@ export function hydrateStory(levels: Level[], data: PetSaveData): Story {
   s.cache = data.cache;
   s.beacon = data.beacon;
   s.underGrate = Boolean(data.underGrate);
-  s.wardenX = null;
+  s.wardenPos = null;
   return s;
 }

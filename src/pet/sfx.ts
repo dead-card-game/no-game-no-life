@@ -804,7 +804,7 @@ class SoundEngine {
     if (this.longNoiseBuf && this.longNoiseBuf.sampleRate === ctx.sampleRate) {
       return this.longNoiseBuf;
     }
-    const len = Math.floor(ctx.sampleRate * 0.52);
+    const len = Math.floor(ctx.sampleRate * 1.15);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
@@ -958,54 +958,55 @@ class SoundEngine {
       }
 
       if (kind === 'secret') {
-        // 厚重石门缓慢滑开：长时低频石磨轰鸣 + 次低频石壁共鸣 + 到底沉重落锁闷响
+        // 厚重石门 1 秒缓缓升起：持续低频石磨轰鸣 + 次低频石壁共鸣 + 升顶落锁沉重闷响
         const rumble = ctx.createBufferSource();
         rumble.buffer = this.getLongNoiseBuffer(ctx);
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(260, now);
-        lp.frequency.exponentialRampToValueAtTime(115, now + 0.42);
-        lp.Q.setValueAtTime(1.6, now);
+        lp.frequency.setValueAtTime(250, now);
+        lp.frequency.exponentialRampToValueAtTime(110, now + 0.95);
+        lp.Q.setValueAtTime(1.7, now);
 
         const rg = ctx.createGain();
         rg.gain.setValueAtTime(0.0001, now);
-        rg.gain.linearRampToValueAtTime(0.58, now + 0.06);
-        rg.gain.setValueAtTime(0.5, now + 0.28);
-        rg.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+        rg.gain.linearRampToValueAtTime(0.56, now + 0.1);
+        rg.gain.setValueAtTime(0.48, now + 0.78);
+        rg.gain.exponentialRampToValueAtTime(0.0001, now + 1.02);
 
         rumble.connect(lp);
         lp.connect(rg);
         rg.connect(this.sfxGain);
         rumble.start(now);
-        rumble.stop(now + 0.48);
+        rumble.stop(now + 1.06);
 
-        // 巨石滑动的低频机身共鸣
+        // 巨石升起的低频机身共鸣
         const sub = ctx.createOscillator();
         const subG = ctx.createGain();
         sub.type = 'triangle';
-        sub.frequency.setValueAtTime(92, now);
-        sub.frequency.exponentialRampToValueAtTime(54, now + 0.38);
+        sub.frequency.setValueAtTime(88, now);
+        sub.frequency.exponentialRampToValueAtTime(52, now + 0.92);
         subG.gain.setValueAtTime(0.0001, now);
-        subG.gain.linearRampToValueAtTime(0.28, now + 0.05);
-        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        subG.gain.linearRampToValueAtTime(0.28, now + 0.08);
+        subG.gain.setValueAtTime(0.22, now + 0.75);
+        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.98);
         sub.connect(subG);
         subG.connect(this.sfxGain);
         sub.start(now);
-        sub.stop(now + 0.44);
+        sub.stop(now + 1.02);
 
-        // 石门完全打开落位时的厚重闷响（"咚"）
+        // 石门升到顶卡位时的厚重闷响（"咚"）
         const thud = ctx.createOscillator();
         const thudG = ctx.createGain();
         thud.type = 'sine';
-        thud.frequency.setValueAtTime(78, now + 0.34);
-        thud.frequency.exponentialRampToValueAtTime(36, now + 0.47);
-        thudG.gain.setValueAtTime(0.0001, now + 0.34);
-        thudG.gain.linearRampToValueAtTime(0.42, now + 0.352);
-        thudG.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        thud.frequency.setValueAtTime(76, now + 0.88);
+        thud.frequency.exponentialRampToValueAtTime(34, now + 1.05);
+        thudG.gain.setValueAtTime(0.0001, now + 0.88);
+        thudG.gain.linearRampToValueAtTime(0.45, now + 0.895);
+        thudG.gain.exponentialRampToValueAtTime(0.0001, now + 1.08);
         thud.connect(thudG);
         thudG.connect(this.sfxGain);
-        thud.start(now + 0.34);
-        thud.stop(now + 0.52);
+        thud.start(now + 0.88);
+        thud.stop(now + 1.1);
         return;
       }
 

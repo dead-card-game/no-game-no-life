@@ -18,7 +18,21 @@ html,
 body,
 #root {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -27,8 +41,14 @@ body {
   background: radial-gradient(ellipse at 50% 35%, #647660, #32493f 78%);
   color: #edd7a1;
   user-select: none;
+  -webkit-user-select: none;
   -webkit-user-drag: none;
   font-family: var(--font-sans);
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 body::after {
@@ -44,8 +64,16 @@ body::after {
 /* ==================== Pet 主界面样式 ==================== */
 
 #pet-root {
-  width: min(97.5vw, calc((100svh - 58px) * (21 / 11)));
-  padding: 4px 0;
+  width: min(97.5vw, calc((100dvh - 58px) * (21 / 11)));
+  max-width: 100%;
+  padding: max(4px, env(safe-area-inset-top))
+    max(0px, env(safe-area-inset-right))
+    max(4px, env(safe-area-inset-bottom))
+    max(0px, env(safe-area-inset-left));
+}
+
+#pet-root[data-layout='desktop'][data-touch-controls='on'] {
+  width: min(97.5vw, calc((100dvh - 224px) * (21 / 11)));
 }
 
 #pet-root [hidden] {
@@ -134,7 +162,7 @@ body::after {
   background: #0d1211;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms ease-in-out;
+  transition: opacity 420ms ease-in-out;
   z-index: 6;
 }
 
@@ -169,18 +197,26 @@ body::after {
   display: block;
 }
 
-#pet-root button:hover,
-#pet-root label:hover,
 #pet-root button:focus-visible,
 #pet-root label:focus-visible,
-#dlg button:hover,
 #dlg button:focus-visible,
-.pet-icon-btn:hover,
 .pet-icon-btn:focus-visible {
   color: #fff5ca;
   background: #567162;
   outline: 2px solid #ffda82;
   outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #pet-root button:hover,
+  #pet-root label:hover,
+  #dlg button:hover,
+  .pet-icon-btn:hover {
+    color: #fff5ca;
+    background: #567162;
+    outline: 2px solid #ffda82;
+    outline-offset: 2px;
+  }
 }
 
 #pet-root button:active,
@@ -213,12 +249,313 @@ body::after {
   color: #ffd76e;
 }
 
+@keyframes useReadyPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 0 #263329,
+      0 0 0 2px rgba(255, 218, 130, 0.72),
+      0 0 14px rgba(228, 179, 91, 0.48);
+  }
+  50% {
+    box-shadow:
+      0 4px 0 #263329,
+      0 0 0 4px rgba(255, 232, 163, 0.96),
+      0 0 22px rgba(236, 191, 95, 0.78);
+  }
+}
+
 #pet-root #use {
-  background: #e4b35b;
-  color: #473529;
-  width: 54px;
-  height: 54px;
-  padding: 11px;
+  background: linear-gradient(180deg, #f0c975 0%, #d8a244 100%);
+  color: #3a2a1f;
+  width: 66px;
+  height: 66px;
+  padding: 15px;
+  border: 2px solid #57432d;
+  box-shadow:
+    0 4px 0 #263329,
+    inset 0 1px 0 rgba(255, 250, 232, 0.75);
+  touch-action: manipulation;
+  transition:
+    transform 0.08s ease,
+    filter 0.14s ease,
+    box-shadow 0.2s ease;
+}
+
+#pet-root #use.use-ready {
+  background: linear-gradient(180deg, #ffe08a 0%, #e1aa44 100%);
+  color: #2a211d;
+  animation: useReadyPulse 1.5s ease-in-out infinite;
+}
+
+#pet-root #use:active {
+  transform: translateY(2px) scale(0.96);
+}
+
+/* ==================== 移动端触控手柄与双端形态 ==================== */
+
+#pet-root footer.touch-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 6px 4px;
+  gap: 12px;
+  width: 100%;
+}
+
+#pet-root footer.touch-controls-bar.controls-hidden {
+  display: none !important;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 50px);
+  grid-template-rows: repeat(3, 50px);
+  gap: 5px;
+  padding: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(31, 52, 43, 0.86) 0%, rgba(24, 41, 35, 0.68) 72%, rgba(24, 41, 35, 0.2) 100%);
+  border: 1.5px solid rgba(219, 190, 129, 0.42);
+  box-shadow:
+    0 8px 20px rgba(14, 24, 20, 0.42),
+    inset 0 0 0 1px rgba(255, 243, 206, 0.12);
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+#pet-root .touch-dpad .dpad-btn {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  padding: 10px;
+  background: linear-gradient(180deg, #355045 0%, #24382f 100%);
+  border: 1.5px solid #bfa372;
+  box-shadow: 0 3px 0 #1c2822;
+  color: #f2dcab;
+  touch-action: none;
+  transition:
+    background 0.08s ease,
+    transform 0.08s ease,
+    border-color 0.08s ease;
+}
+
+#pet-root .touch-dpad .dpad-btn.dpad-active,
+#pet-root .touch-dpad .dpad-btn:active {
+  background: linear-gradient(180deg, #e7bc65 0%, #c99639 100%);
+  color: #2a211d;
+  border-color: #fff0c4;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1c2822;
+}
+
+.dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad-hub {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.dpad-hub::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  background: rgba(219, 190, 129, 0.32);
+  border: 1.5px solid rgba(219, 190, 129, 0.65);
+}
+
+.dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dpad-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.touch-action-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  flex-shrink: 0;
+}
+
+/* 手机竖屏形态：顶栏 + 居中近景 11x11 地图框 + 底部舒适拇指操控区 */
+#pet-root[data-layout='portrait'] {
+  width: 100%;
+  max-width: 540px;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+}
+
+#pet-root[data-layout='portrait'] header.pet-minimal-bar {
+  width: 100%;
+  padding: 0 2px;
+}
+
+#pet-root[data-layout='portrait'] header.pet-minimal-bar button {
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+}
+
+#pet-root[data-layout='portrait'] #frame {
+  width: min(
+    100%,
+    calc(100dvh - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+  margin: auto 0;
+}
+
+@media (max-width: 375px), (max-height: 670px) {
+  #pet-root[data-layout='portrait'] .touch-dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+    padding: 6px;
+  }
+  #pet-root[data-layout='portrait'] #use {
+    width: 58px;
+    height: 58px;
+    padding: 13px;
+  }
+  #pet-root[data-layout='portrait'] #frame {
+    width: min(
+      100%,
+      calc(100dvh - 238px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
+  }
+}
+
+#pet-root[data-layout='portrait'][data-touch-controls='off'] #frame {
+  width: min(
+    100%,
+    calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+}
+
+#pet-root[data-layout='portrait'] #frame::before,
+#pet-root[data-layout='portrait'] #frame::after {
+  width: 9px;
+  height: 9px;
+}
+
+#pet-root[data-layout='portrait'] #frame::before {
+  left: -6px;
+}
+
+#pet-root[data-layout='portrait'] #frame::after {
+  right: -6px;
+}
+
+#pet-root[data-layout='portrait'] footer.touch-controls-bar {
+  padding: 4px 6px 2px;
+}
+
+/* 手机横屏形态：满高 21:11 掌机宽屏 + 悬浮半透明左右操控键 */
+#pet-root[data-layout='landscape-mobile'] {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  padding: max(6px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#pet-root[data-layout='landscape-mobile'] header.pet-minimal-bar {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 30;
+  padding: 0;
+}
+
+#pet-root[data-layout='landscape-mobile'] header.pet-minimal-bar button {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  background: rgba(41, 62, 53, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+#pet-root[data-layout='landscape-mobile'] #frame {
+  width: min(
+    calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+    calc((100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * (21 / 11))
+  );
+  padding: 5px;
+}
+
+#pet-root[data-layout='landscape-mobile'] #frame::before,
+#pet-root[data-layout='landscape-mobile'] #frame::after {
+  display: none;
+}
+
+#pet-root[data-layout='landscape-mobile'] .map-fade-veil {
+  inset: 5px;
+}
+
+#pet-root[data-layout='landscape-mobile'] footer.touch-controls-bar {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: auto;
+  z-index: 28;
+  padding: 0;
+  pointer-events: none;
+}
+
+#pet-root[data-layout='landscape-mobile'] .touch-dpad {
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+  padding: 6px;
+  pointer-events: auto;
+  opacity: 0.88;
+}
+
+#pet-root[data-layout='landscape-mobile'] .touch-action-zone {
+  pointer-events: auto;
+  opacity: 0.9;
+}
+
+#pet-root[data-layout='landscape-mobile'] #use {
+  width: 60px;
+  height: 60px;
+  padding: 13px;
+}
+
+#pet-root[data-layout='landscape-mobile'] .touch-status-emblem {
+  display: none;
 }
 
 #folder {
@@ -380,7 +717,10 @@ dialog#dlg::backdrop {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
 }
 
 .parchment-panel {
@@ -396,7 +736,7 @@ dialog#dlg::backdrop {
 
 .showcase-panel {
   width: min(1080px, 96vw);
-  height: min(86svh, 780px);
+  height: min(88dvh, 780px);
   display: flex;
   flex-direction: column;
   padding: 16px;
@@ -477,7 +817,7 @@ dialog#dlg::backdrop {
 
 .glossary-panel {
   width: min(1160px, 96vw);
-  height: min(90svh, 860px);
+  height: min(90dvh, 860px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -568,9 +908,11 @@ dialog#dlg::backdrop {
     filter 0.15s ease;
 }
 
-.btn-storybook:hover:not(:disabled) {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-storybook:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
 }
 
 .btn-storybook:active:not(:disabled) {
@@ -591,15 +933,21 @@ dialog#dlg::backdrop {
 /* ==================== No Game No Life 开始菜单与设置/存档石碑样式 ==================== */
 
 .start-screen {
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: max(16px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .start-watermark {
@@ -712,7 +1060,7 @@ dialog#dlg::backdrop {
 
 .tablet-modal {
   width: min(560px, 95vw);
-  max-height: 90svh;
+  max-height: 90dvh;
   overflow-y: auto;
   padding: 20px;
   display: flex;
@@ -821,8 +1169,14 @@ dialog#dlg::backdrop {
   min-height: 34px;
 }
 
+.settings-touch-chip {
+  flex: 1;
+  min-height: 40px;
+}
+
 .volume-bar {
   flex: 1;
+  min-width: 16px;
   border-radius: 4px;
   border: 1.5px solid var(--ink);
   background: rgba(42, 33, 29, 0.12);
@@ -1122,7 +1476,7 @@ button.glyph-token-btn:active {
   padding: 5px 11px;
   border-radius: 8px;
   white-space: nowrap;
-  max-width: 200px;
+  max-width: min(200px, 68vw);
   overflow: hidden;
   text-overflow: ellipsis;
   font-family: var(--font-serif);
@@ -1138,6 +1492,16 @@ button.glyph-token-btn:active {
     visibility 0.14s ease;
   z-index: 40;
   box-shadow: 0 8px 18px rgba(15, 22, 18, 0.42);
+}
+
+@media (max-width: 520px) {
+  .glyph-tooltip {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    max-width: min(168px, 52vw);
+    width: max-content;
+  }
 }
 
 .glyph-tooltip::after {
@@ -1172,7 +1536,6 @@ button.glyph-token-btn:active {
   border-color: rgba(42, 33, 29, 0.84) transparent transparent transparent;
 }
 
-.glyph-token-btn:hover .glyph-tooltip,
 .glyph-token-btn:focus-visible .glyph-tooltip,
 .glyph-token-readonly.glyph-token-revealed .glyph-tooltip {
   opacity: 1;
@@ -1180,11 +1543,19 @@ button.glyph-token-btn:active {
   transform: translateX(-50%) translateY(0);
 }
 
-/* 普通页面只读字符（不可点击编辑，无 transform 避免影响 fixed 鼠标进度条） */
+@media (hover: hover) and (pointer: fine) {
+  .glyph-token-btn:hover .glyph-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* 普通页面只读字符（不可点击编辑，桌面端悬停读条、移动端轻点切换注释） */
 .glyph-token-readonly {
   position: relative;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 5px 6px 8px;
   border-radius: 11px;
   border: 1.5px solid transparent;
@@ -1193,16 +1564,25 @@ button.glyph-token-btn:active {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  cursor: default;
+  cursor: pointer;
+  touch-action: manipulation;
   transition:
     background 0.14s ease,
     border-color 0.14s ease;
 }
 
-.glyph-token-readonly:hover {
-  background: rgba(217, 164, 65, 0.16);
-  border-color: rgba(181, 131, 42, 0.72);
-  z-index: 12;
+.glyph-token-readonly.glyph-token-revealed {
+  background: rgba(217, 164, 65, 0.22);
+  border-color: rgba(181, 131, 42, 0.85);
+  z-index: 16;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glyph-token-readonly:hover {
+    background: rgba(217, 164, 65, 0.16);
+    border-color: rgba(181, 131, 42, 0.72);
+    z-index: 12;
+  }
 }
 
 /* 跟随鼠标的环形悬停进度条 */
@@ -1312,8 +1692,8 @@ button.glyph-editor-btn {
 
 /* 图鉴页面面板 */
 .codex-panel {
-  width: min(760px, 95vw);
-  height: min(84svh, 720px);
+  width: min(760px, 96vw);
+  height: min(88dvh, 720px);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -1780,19 +2160,258 @@ button.glyph-editor-btn {
   .codex-answer-grid {
     grid-template-columns: 1fr;
   }
+  .codex-panel {
+    width: 100%;
+    height: min(92dvh, 720px);
+    padding: 12px;
+    gap: 10px;
+  }
+  .codex-header {
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .codex-header .tablet-tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .codex-header .tablet-tab {
+    padding: 7px 10px;
+    gap: 4px;
+    min-height: 38px;
+  }
+  .codex-tab-label {
+    font-size: 12px;
+  }
+  .codex-region-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .codex-wing-card {
+    flex: unset;
+    padding: 7px 8px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: center;
+  }
+  .codex-wing-glyph {
+    width: 34px;
+    height: 34px;
+  }
+  .codex-wing-rooms {
+    gap: 4px;
+  }
+  .codex-room-pip {
+    width: 24px;
+    height: 24px;
+  }
+  .codex-reset-filter {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .codex-scroll {
+    padding: 28px 2px 8px;
+  }
+  .codex-sentence-card {
+    padding: 10px 11px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .codex-glyph-grid {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+  }
+  .codex-book-head {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .codex-book-title {
+    font-size: 15.5px;
+  }
+  .codex-book-subtitle {
+    font-size: 11.5px;
+  }
+  .codex-book-page-tag {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+  .codex-book-pager {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .codex-page-arrow {
+    padding: 8px 10px;
+    min-height: 40px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .codex-page-dots {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 2px 0;
+    scrollbar-width: none;
+  }
+  .codex-page-dots::-webkit-scrollbar {
+    display: none;
+  }
+  .codex-page-pill {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+  }
 }
 
 @media (max-width: 760px) {
+  .showcase-panel {
+    width: 100%;
+    height: min(92dvh, 780px);
+    padding: 12px;
+    gap: 10px;
+  }
+  .showcase-toolbar {
+    gap: 8px;
+  }
+  .showcase-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+  .showcase-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .showcase-pill {
+    flex-shrink: 0;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 6px 8px;
+  }
+  .showcase-divider {
+    flex-shrink: 0;
+  }
   .showcase-content {
     grid-template-columns: 1fr;
     overflow-y: auto;
+    gap: 10px;
   }
   .showcase-preview {
     height: auto;
+    padding: 8px;
   }
   .showcase-grid {
     height: auto;
     overflow-y: visible;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+    padding: 4px;
+  }
+}
+
+@media (max-width: 520px) {
+  .start-panel {
+    width: 100%;
+    padding: 22px 16px 20px;
+    gap: 18px;
+  }
+  .start-medallion-sm {
+    width: 46px;
+    height: 46px;
+  }
+  .start-medallion-lg {
+    width: 68px;
+    height: 68px;
+  }
+  .start-title-tablet {
+    padding: 14px 10px;
+    gap: 8px;
+  }
+  .start-title-half svg {
+    width: 38px;
+    height: 38px;
+  }
+  .start-main-btn {
+    flex: 1 1 130px;
+    padding: 12px 18px;
+    min-height: 52px;
+  }
+  .start-sub-btn {
+    min-width: 54px;
+    min-height: 46px;
+    padding: 10px 14px;
+  }
+  .tablet-modal {
+    width: 100%;
+    padding: 15px 14px;
+    gap: 12px;
+  }
+  .settings-volume-row {
+    gap: 6px;
+  }
+  .settings-pill {
+    padding: 7px 10px;
+    min-height: 42px;
+  }
+  .settings-audio-chip {
+    min-height: 44px;
+  }
+  .showcase-preview .card-3d-shell {
+    transform: scale(0.82);
+    transform-origin: center;
+    margin: -26px 0;
+  }
+  .codex-page-arrow span:not(.codex-page-arrow-svg) {
+    display: none;
+  }
+  .glyph-editor-backdrop {
+    align-items: flex-start;
+    padding-top: max(18dvh, 48px);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .start-panel {
+    width: min(560px, 94vw);
+    padding: 14px 18px;
+    gap: 12px;
+  }
+  .start-medallion-sm {
+    width: 36px;
+    height: 36px;
+  }
+  .start-medallion-lg {
+    width: 52px;
+    height: 52px;
+  }
+  .start-title-tablet {
+    padding: 10px 12px;
+  }
+  .start-title-half svg {
+    width: 36px;
+    height: 36px;
+  }
+  .start-actions {
+    gap: 10px;
+  }
+  .start-main-btn {
+    padding: 8px 18px;
+  }
+  .start-sub-btn {
+    padding: 7px 14px;
+  }
+  dialog#dlg {
+    width: min(460px, 84vw);
+    max-height: 90dvh;
+    padding: 10px;
+  }
+  #body {
+    min-height: 86px;
+    padding: 10px;
   }
 }
 
@@ -1801,20 +2420,8 @@ button.glyph-editor-btn {
     flex-wrap: wrap;
     gap: 4px;
   }
-  #frame::after {
-    right: -4px;
-  }
-  #frame::before {
-    left: -4px;
-  }
-  #pet-root button,
-  #pet-root label,
-  .pet-icon-btn {
-    width: 37px;
-    height: 37px;
-  }
   #pet-root nav {
-    gap: 5px;
+    gap: 8px;
   }
   #bag {
     gap: 2px;
@@ -1823,12 +2430,18 @@ button.glyph-editor-btn {
     width: 17px;
   }
   #opts {
-    gap: 6px;
+    gap: 18px;
+  }
+  #opts button {
+    width: 48px;
+    height: 48px;
   }
   dialog#dlg {
+    width: min(440px, 94vw);
+    max-height: 88dvh;
     padding: 12px;
   }
   #msg {
-    margin: 0 7px;
+    margin: 0 6px;
   }
 }

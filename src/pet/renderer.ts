@@ -44,7 +44,7 @@ function drawTernaryOnCanvas(
   // 1..3 => 1 ring [num]; 4 => 2 rings [1, 1]
   const digits = num <= 3 ? [num] : [1, 1];
   const ringCount = digits.length;
-  const centerGap = ringCount === 1 ? 0 : 4.5;
+  const centerGap = ringCount === 1 ? 0 : 3.2;
   const ringWidth = (maxR - centerGap) / ringCount;
   const sectors: [number, number][] = [
     [4, 116],
@@ -52,20 +52,26 @@ function drawTernaryOnCanvas(
     [244, 356],
   ];
 
-  // Parchment medallion backing
+  ctx.save();
+  // 极轻微俯视压扁，与倒梯形木牌透视一致
+  ctx.translate(cx, cy);
+  ctx.scale(1, 0.97);
+  ctx.translate(-cx, -cy);
+
+  // 柔和羊皮纸圆底
   ctx.beginPath();
-  ctx.arc(cx, cy, maxR + 2.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#fbf2d8';
+  ctx.arc(cx, cy, maxR + 1.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#f5e8c8';
   ctx.fill();
-  ctx.lineWidth = 2.6;
-  ctx.strokeStyle = '#2a211d';
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#5c4636';
   ctx.stroke();
 
   for (let ringIdx = 0; ringIdx < ringCount; ringIdx++) {
     const digit = digits[ringIdx];
     const rIn =
-      ringIdx === 0 && ringCount === 1 ? 0 : centerGap + ringIdx * ringWidth + 1;
-    const rOut = centerGap + (ringIdx + 1) * ringWidth - 1;
+      ringIdx === 0 && ringCount === 1 ? 0 : centerGap + ringIdx * ringWidth + 0.8;
+    const rOut = centerGap + (ringIdx + 1) * ringWidth - 0.8;
 
     for (let secIdx = 0; secIdx < 3; secIdx++) {
       const [a0Deg, a1Deg] = sectors[secIdx];
@@ -83,21 +89,22 @@ function drawTernaryOnCanvas(
         ctx.arc(cx, cy, rIn, a1, a0, true);
         ctx.closePath();
       }
-      ctx.fillStyle = lit ? litFill : 'rgba(42, 33, 29, 0.14)';
+      ctx.fillStyle = lit ? litFill : 'rgba(79, 61, 48, 0.13)';
       ctx.fill();
-      ctx.lineWidth = 2.1;
+      ctx.lineWidth = 1.15;
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#2a211d';
+      ctx.strokeStyle = '#5c4636';
       ctx.stroke();
     }
   }
 
   if (ringCount > 1) {
     ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(2, centerGap - 1), 0, Math.PI * 2);
-    ctx.fillStyle = '#2a211d';
+    ctx.arc(cx, cy, Math.max(1.5, centerGap - 0.8), 0, Math.PI * 2);
+    ctx.fillStyle = '#5c4636';
     ctx.fill();
   }
+  ctx.restore();
 }
 
 function createPlaqueTexture(kind: 'Study' | 'Cell', num: number): Texture {
@@ -106,88 +113,110 @@ function createPlaqueTexture(kind: 'Study' | 'Cell', num: number): Texture {
   c.height = 96;
   const ctx = c.getContext('2d')!;
 
-  // Drop shadow on wall/bars
-  ctx.fillStyle = 'rgba(18, 13, 9, 0.42)';
-  ctx.beginPath();
-  ctx.roundRect(12, 18, 72, 68, 10);
-  ctx.fill();
-
-  // Hanging cord / nails
-  ctx.strokeStyle = '#3b2b1d';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(28, 15);
-  ctx.lineTo(48, 6);
-  ctx.lineTo(68, 15);
-  ctx.stroke();
-
-  ctx.fillStyle = '#d9b566';
-  ctx.beginPath();
-  ctx.arc(48, 7, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 1.8;
-  ctx.strokeStyle = '#2a211d';
-  ctx.stroke();
-
-  // Wooden board body
-  const grad = ctx.createLinearGradient(0, 14, 0, 82);
-  if (kind === 'Study') {
-    grad.addColorStop(0, '#c89252');
-    grad.addColorStop(1, '#966530');
-  } else {
-    grad.addColorStop(0, '#9c7856');
-    grad.addColorStop(1, '#6f5139');
-  }
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.roundRect(10, 14, 76, 68, 9);
-  ctx.fill();
-
-  // Subtle woodgrain lines
-  ctx.strokeStyle = 'rgba(42, 28, 16, 0.22)';
-  ctx.lineWidth = 1.6;
-  for (const gy of [26, 40, 68, 76]) {
+  // 倒梯形路径辅助：正俯视下上面比下面微微宽一点
+  const traceTrapezoid = (
+    topY: number,
+    botY: number,
+    topHalfW: number,
+    botHalfW: number,
+  ) => {
     ctx.beginPath();
-    ctx.moveTo(15, gy);
-    ctx.lineTo(81, gy);
+    ctx.moveTo(48 - topHalfW, topY);
+    ctx.lineTo(48 + topHalfW, topY);
+    ctx.lineTo(48 + botHalfW, botY);
+    ctx.lineTo(48 - botHalfW, botY);
+    ctx.closePath();
+  };
+
+  // 1. 柔和墙面投影（略向下偏，贴合墙面立面）
+  traceTrapezoid(29, 81, 25.5, 24.5);
+  ctx.fillStyle = 'rgba(34, 24, 17, 0.24)';
+  ctx.fill();
+
+  // 2. 顶部小巧挂钉与细挂绳（与右侧红旗高度、色调协调）
+  ctx.strokeStyle = '#634d3b';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(36, 25);
+  ctx.lineTo(48, 18);
+  ctx.lineTo(60, 25);
+  ctx.stroke();
+
+  ctx.fillStyle = '#e2be76';
+  ctx.beginPath();
+  ctx.arc(48, 18, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = '#5a4536';
+  ctx.stroke();
+
+  // 3. 俯视微倒梯形木牌主体（上宽 51px，下宽 49px，上下差 ~3.9%）
+  const grad = ctx.createLinearGradient(0, 25, 0, 77);
+  if (kind === 'Study') {
+    grad.addColorStop(0, '#c69358');
+    grad.addColorStop(1, '#9b6c3a');
+  } else {
+    grad.addColorStop(0, '#a3805e');
+    grad.addColorStop(1, '#795a41');
+  }
+  traceTrapezoid(25, 77, 25.5, 24.5);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 4. 顶部微微露出的受光木顶边（强化俯视厚度，与右侧红旗浅木横杆呼应）
+  traceTrapezoid(24, 28, 25.8, 25.5);
+  ctx.fillStyle = kind === 'Study' ? '#e6c382' : '#cfa982';
+  ctx.fill();
+
+  // 轻柔木纹
+  ctx.strokeStyle = 'rgba(72, 50, 32, 0.16)';
+  ctx.lineWidth = 1.1;
+  for (const [gy, hw] of [
+    [37, 21.5],
+    [52, 21],
+    [67, 20.5],
+  ]) {
+    ctx.beginPath();
+    ctx.moveTo(48 - hw, gy);
+    ctx.lineTo(48 + hw, gy);
     ctx.stroke();
   }
 
-  // Board dark ink outline
-  ctx.lineWidth = 3.2;
-  ctx.strokeStyle = '#2a211d';
-  ctx.beginPath();
-  ctx.roundRect(10, 14, 76, 68, 9);
+  // 柔和深棕外框（不再用过重的纯黑粗线）
+  traceTrapezoid(25, 77, 25.5, 24.5);
+  ctx.lineWidth = 1.7;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#523e30';
   ctx.stroke();
 
-  // Inner accent trim distinguishing Study (gold/jade) vs Cell (slate/terracotta)
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = kind === 'Study' ? '#f5d47a' : '#d8b798';
-  ctx.beginPath();
-  ctx.roundRect(15, 19, 66, 58, 6);
+  // 内部淡金/暖砂装饰细框（同步 3.8% 微微收窄）
+  traceTrapezoid(30, 73, 21, 20.2);
+  ctx.lineWidth = 1.15;
+  ctx.strokeStyle = kind === 'Study' ? '#efd086b8' : '#d8ba9ab0';
   ctx.stroke();
 
-  // Corner brass rivets
-  ctx.fillStyle = kind === 'Study' ? '#f2cf66' : '#b7c2c9';
+  // 四角小铜铆钉
+  ctx.fillStyle = kind === 'Study' ? '#ebd07c' : '#c6c9c2';
   for (const [rx, ry] of [
-    [20, 24],
-    [76, 24],
-    [20, 72],
-    [76, 72],
+    [30, 33],
+    [66, 33],
+    [30.8, 70],
+    [65.2, 70],
   ]) {
     ctx.beginPath();
-    ctx.arc(rx, ry, 2.3, 0, Math.PI * 2);
+    ctx.arc(rx, ry, 1.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Clearly visible ternary number dial in the center of the plaque
+  // 中央三进制数字刻度盘（更精致、线条柔和）
   drawTernaryOnCanvas(
     ctx,
     48,
-    48,
-    22,
+    52,
+    14.5,
     num,
-    kind === 'Study' ? '#d99b26' : '#c4573b',
+    kind === 'Study' ? '#d99e32' : '#c25e42',
   );
 
   return Texture.from(c);
@@ -275,6 +304,504 @@ function createGrateCoverTexture(): Texture {
   return Texture.from(c);
 }
 
+/**
+ * 原版半开井盖的高清化版本（96×96）：
+ * 保持克制的半开偏移构图（无梯子），底层纯黑深井口 + 向左下微斜移开的同款高清铁栅格井盖。
+ */
+function createOpenGrateTexture(): Texture {
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 96;
+  const ctx = c.getContext('2d')!;
+
+  // 1. 居中石槽外沿与深不见底纯黑井口（与封死井盖完全同位同规格）
+  ctx.beginPath();
+  ctx.ellipse(48, 52, 40, 32, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#5c5448';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(48, 49, 34, 26, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#070909';
+  ctx.fill();
+
+  // 2. 按原版构图向左侧微斜移开的同款高清铁栅格井盖
+  ctx.save();
+  ctx.translate(48 - 10, 48 + 3);
+  ctx.rotate(-0.3);
+
+  // 轻微投影
+  ctx.beginPath();
+  ctx.ellipse(1.5, 4, 38, 30, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(12, 16, 15, 0.34)';
+  ctx.fill();
+
+  // 井盖内孔（深暗底 + 5 根清晰钢灰铁栅条 + 水平横档）
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 29, 21, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = '#182827';
+  ctx.fillRect(-32, -24, 64, 48);
+  for (const bx of [-20, -10, 0, 10, 20]) {
+    ctx.fillStyle = '#2d3534';
+    ctx.fillRect(bx - 2.2, -24, 4.8, 48);
+    ctx.fillStyle = '#7c8f8a';
+    ctx.fillRect(bx - 1.1, -24, 2.2, 48);
+  }
+  ctx.fillStyle = '#2d3534';
+  ctx.fillRect(-32, -2.2, 64, 4.4);
+  ctx.fillStyle = '#748782';
+  ctx.fillRect(-32, -1.4, 64, 1.8);
+  ctx.restore();
+
+  // 同款高清金属外环
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 37.5, 29.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 29, 21, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#383938';
+  ctx.fill('evenodd');
+
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 35.5, 27.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 29, 21, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#9b987f';
+  ctx.fill('evenodd');
+
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 29, 21, 0, 0, Math.PI * 2);
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = '#2a211d';
+  ctx.stroke();
+
+  ctx.restore();
+  return Texture.from(c);
+}
+
+const INMATE_NAMES = new Set(['Elf', 'Orc', 'Skeleton', 'Naga', 'Demon']);
+
+/**
+ * 使用过的凌乱铺位贴图（96×96，对齐 Deck.png tile 16 的木床框与灰蓝被褥色板）：
+ * - 保留同款木框与暗棕手绘描边，确保与相邻整齐床铺无缝衔接
+ * - 露出起皱米白床单、歪斜压陷的枕头、以及掀开揉皱斜堆的灰蓝棉被
+ */
+type InmateRace = 'Elf' | 'Orc' | 'Skeleton' | 'Naga' | 'Demon';
+
+function createMessyBedTexture(
+  variant: 0 | 1,
+  race?: InmateRace,
+): Texture {
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 96;
+  const ctx = c.getContext('2d')!;
+
+  const ink = '#43372f';
+
+  // 1. 木床外框（与 Deck.png tile 16 同色系：#9a633b / #85522f）
+  ctx.fillStyle = '#99623b';
+  ctx.fillRect(0, 0, 96, 96);
+
+  // 轻微木纹与上下边框阴影，融入整排床架
+  ctx.fillStyle = '#824f2d';
+  ctx.fillRect(0, 0, 96, 6);
+  ctx.fillRect(0, 90, 96, 6);
+  ctx.fillRect(0, 0, 7, 96);
+  ctx.fillRect(88, 0, 8, 96);
+
+  ctx.strokeStyle = 'rgba(67, 55, 47, 0.25)';
+  ctx.lineWidth = 1.5;
+  for (const gy of [16, 48, 80]) {
+    ctx.beginPath();
+    ctx.moveTo(2, gy);
+    ctx.lineTo(94, gy);
+    ctx.stroke();
+  }
+
+  // 外框边线
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(1.2, 1.2, 93.6, 93.6);
+
+  // 2. 床内起皱发旧的泛黄床单底（因棉被被掀开而大片露出）
+  ctx.fillStyle = '#cfc3a3';
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 76, 76, 5);
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  // 床单上的柔和压痕与褶皱阴影
+  ctx.strokeStyle = '#aa9d7e';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  const sheetFolds =
+    variant === 0
+      ? [
+          [20, 22, 56, 30],
+          [16, 42, 50, 36],
+          [24, 60, 64, 70],
+          [32, 76, 74, 73],
+        ]
+      : [
+          [22, 20, 66, 28],
+          [18, 46, 54, 56],
+          [28, 68, 70, 62],
+        ];
+  for (const [x1, y1, x2, y2] of sheetFolds) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 4, x2, y2);
+    ctx.stroke();
+  }
+
+  // 3. 歪斜发黄且中间压出凹痕的旧枕头（靠左侧）
+  ctx.save();
+  ctx.translate(23, variant === 0 ? 44 : 52);
+  ctx.rotate(variant === 0 ? -0.22 : 0.24);
+  // 枕头阴影
+  ctx.fillStyle = 'rgba(67, 55, 47, 0.25)';
+  ctx.beginPath();
+  ctx.roundRect(-8, -23, 21, 50, 7);
+  ctx.fill();
+  // 枕头本体（发旧泛黄、挤压变形）
+  ctx.fillStyle = '#dec992';
+  ctx.beginPath();
+  ctx.moveTo(-9, -24);
+  ctx.quadraticCurveTo(2, -26, 11, -21);
+  ctx.quadraticCurveTo(13, -6, 9.5, 2);
+  ctx.quadraticCurveTo(13, 12, 10, 23);
+  ctx.quadraticCurveTo(0, 26, -10, 22);
+  ctx.quadraticCurveTo(-12, 0, -9, -24);
+  ctx.closePath();
+  ctx.fill();
+  // 枕头中央久睡发黄的暖褐旧渍晕染
+  const stain = ctx.createRadialGradient(1, 0, 2, 1, 0, 16);
+  stain.addColorStop(0, 'rgba(181, 146, 74, 0.52)');
+  stain.addColorStop(0.65, 'rgba(196, 163, 92, 0.22)');
+  stain.addColorStop(1, 'rgba(196, 163, 92, 0)');
+  ctx.fillStyle = stain;
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+  // 枕头中间睡过的深凹折痕
+  ctx.strokeStyle = '#9e844d';
+  ctx.lineWidth = 2.1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-5, -10);
+  ctx.quadraticCurveTo(2.5, -1, -4, 10);
+  ctx.moveTo(5.5, -8);
+  ctx.quadraticCurveTo(-0.5, 1, 4.5, 9);
+  ctx.moveTo(-2, -16);
+  ctx.quadraticCurveTo(2, -13, 6, -15);
+  ctx.stroke();
+
+  // 骷髅：枕头微微泛绿
+  if (race === 'Skeleton') {
+    ctx.fillStyle = 'rgba(102, 166, 108, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(-9, -24);
+    ctx.quadraticCurveTo(2, -26, 11, -21);
+    ctx.quadraticCurveTo(13, -6, 9.5, 2);
+    ctx.quadraticCurveTo(13, 12, 10, 23);
+    ctx.quadraticCurveTo(0, 26, -10, 22);
+    ctx.quadraticCurveTo(-12, 0, -9, -24);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 4. 掀开揉得皱巴巴斜堆的灰蓝旧棉被
+  ctx.save();
+  const traceCrumpledBlanket = (ox: number, oy: number) => {
+    ctx.beginPath();
+    if (variant === 0) {
+      ctx.moveTo(41 + ox, 15 + oy);
+      ctx.quadraticCurveTo(54 + ox, 9 + oy, 64 + ox, 15 + oy);
+      ctx.quadraticCurveTo(75 + ox, 11 + oy, 85 + ox, 19 + oy);
+      ctx.quadraticCurveTo(89 + ox, 31 + oy, 83 + ox, 44 + oy);
+      ctx.quadraticCurveTo(89 + ox, 58 + oy, 84 + ox, 71 + oy);
+      ctx.quadraticCurveTo(79 + ox, 83 + oy, 65 + ox, 81 + oy);
+      ctx.quadraticCurveTo(52 + ox, 86 + oy, 36 + ox, 74 + oy);
+      ctx.quadraticCurveTo(44 + ox, 62 + oy, 38 + ox, 51 + oy);
+      ctx.quadraticCurveTo(47 + ox, 36 + oy, 41 + ox, 15 + oy);
+    } else {
+      ctx.moveTo(35 + ox, 15 + oy);
+      ctx.quadraticCurveTo(51 + ox, 10 + oy, 64 + ox, 16 + oy);
+      ctx.quadraticCurveTo(76 + ox, 11 + oy, 85 + ox, 18 + oy);
+      ctx.quadraticCurveTo(89 + ox, 32 + oy, 82 + ox, 47 + oy);
+      ctx.quadraticCurveTo(87 + ox, 62 + oy, 79 + ox, 78 + oy);
+      ctx.quadraticCurveTo(66 + ox, 84 + oy, 55 + ox, 77 + oy);
+      ctx.quadraticCurveTo(44 + ox, 74 + oy, 42 + ox, 62 + oy);
+      ctx.quadraticCurveTo(32 + ox, 50 + oy, 39 + ox, 37 + oy);
+      ctx.quadraticCurveTo(31 + ox, 26 + oy, 35 + ox, 15 + oy);
+    }
+    ctx.closePath();
+  };
+
+  // 棉被在床单上的投影
+  traceCrumpledBlanket(2.5, 3.5);
+  ctx.fillStyle = 'rgba(54, 46, 39, 0.26)';
+  ctx.fill();
+
+  // 棉被皱团主体
+  traceCrumpledBlanket(0, 0);
+  ctx.fillStyle = '#899c97';
+  ctx.fill();
+
+  // 裁切在棉被内部绘制立体揉皱的暗沟与亮脊
+  ctx.save();
+  traceCrumpledBlanket(0, 0);
+  ctx.clip();
+
+  // 深色揉皱阴影褶谷
+  ctx.fillStyle = 'rgba(80, 99, 94, 0.52)';
+  const shadowPockets =
+    variant === 0
+      ? [
+          [42, 42, 62, 34, 84, 42, 60, 48],
+          [38, 60, 58, 52, 84, 62, 62, 68],
+          [50, 74, 68, 69, 82, 76, 62, 82],
+        ]
+      : [
+          [36, 26, 56, 20, 82, 27, 58, 33],
+          [36, 44, 58, 36, 82, 44, 60, 50],
+          [46, 56, 66, 50, 82, 58, 62, 64],
+        ];
+  for (const [x1, y1, cx1, cy1, x2, y2, cx2, cy2] of shadowPockets) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(cx1, cy1, x2, y2);
+    ctx.quadraticCurveTo(cx2, cy2, x1, y1);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 浅色鼓包布脊高光
+  ctx.fillStyle = 'rgba(182, 198, 193, 0.45)';
+  const ridges =
+    variant === 0
+      ? [
+          [48, 49, 66, 43, 81, 49, 64, 54],
+          [44, 66, 63, 61, 80, 67, 60, 71],
+        ]
+      : [
+          [40, 19, 60, 14, 80, 20, 58, 24],
+          [40, 35, 62, 29, 80, 36, 58, 40],
+        ];
+  for (const [x1, y1, cx1, cy1, x2, y2, cx2, cy2] of ridges) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(cx1, cy1, x2, y2);
+    ctx.quadraticCurveTo(cx2, cy2, x1, y1);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 棉被揉团外描边
+  traceCrumpledBlanket(0, 0);
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  // 翻折过来的皱巴巴浅色被角（带内折痕）
+  ctx.fillStyle = '#bcc9c4';
+  ctx.beginPath();
+  if (variant === 0) {
+    ctx.moveTo(41, 15);
+    ctx.quadraticCurveTo(55, 22, 67, 37);
+    ctx.quadraticCurveTo(56, 44, 48, 39);
+    ctx.quadraticCurveTo(42, 43, 39, 34);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(42, 62);
+    ctx.quadraticCurveTo(56, 50, 74, 59);
+    ctx.quadraticCurveTo(68, 70, 59, 71);
+    ctx.quadraticCurveTo(52, 78, 45, 73);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+
+  // 密集交错的深浅揉皱折痕线
+  ctx.lineCap = 'round';
+  const creases: [number, number, number, number, number, number, string, number][] =
+    variant === 0
+      ? [
+          [45, 26, 54, 30, 61, 36, '#798b86', 1.8],
+          [46, 47, 63, 41, 80, 46, '#566863', 2.2],
+          [41, 56, 59, 61, 79, 53, '#566863', 2.1],
+          [45, 66, 62, 60, 81, 66, '#566863', 2.2],
+          [50, 74, 65, 78, 78, 72, '#566863', 1.9],
+          [66, 20, 74, 29, 71, 41, '#60736e', 1.8],
+          [54, 51, 66, 55, 73, 49, '#b2c2bd', 1.5],
+        ]
+      : [
+          [38, 24, 56, 29, 77, 22, '#566863', 2.2],
+          [39, 35, 58, 30, 79, 36, '#566863', 2.2],
+          [37, 45, 55, 50, 76, 43, '#566863', 2.1],
+          [47, 54, 62, 48, 76, 53, '#566863', 1.9],
+          [50, 64, 60, 61, 69, 64, '#798b86', 1.8],
+          [68, 22, 64, 34, 71, 46, '#60736e', 1.8],
+          [45, 31, 59, 27, 72, 31, '#b2c2bd', 1.5],
+        ];
+  for (const [x1, y1, cx, cy, x2, y2, col, lw] of creases) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(cx, cy, x2, y2);
+    ctx.stroke();
+  }
+
+  // 5. 种族专属细微痕迹（克制叠加，不改变被子原本形态）
+  if (race === 'Elf') {
+    // 精灵：被子与枕边沾着几根纤细的金色发丝
+    ctx.lineCap = 'round';
+    const strands: [number, number, number, number, number, number][] = [
+      [48, 30, 56, 35, 62, 28],
+      [60, 48, 69, 44, 76, 52],
+      [46, 62, 54, 68, 63, 64],
+      [27, 36, 34, 41, 39, 34],
+      [67, 66, 73, 72, 79, 68],
+    ];
+    for (const [x1, y1, cx, cy, x2, y2] of strands) {
+      ctx.strokeStyle = 'rgba(184, 134, 34, 0.45)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + 0.6);
+      ctx.quadraticCurveTo(cx, cy + 0.6, x2, y2 + 0.6);
+      ctx.stroke();
+      ctx.strokeStyle = '#f2cc5c';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(cx, cy, x2, y2);
+      ctx.stroke();
+    }
+  } else if (race === 'Naga') {
+    // 娜迦：被子与床单边缘微微濡湿，带淡淡水晕与零星细小水珠
+    ctx.save();
+    traceCrumpledBlanket(0, 0);
+    ctx.clip();
+    for (const [wx, wy, rx, ry] of [
+      [56, 44, 14, 10],
+      [72, 66, 12, 9],
+      [46, 68, 10, 7],
+    ]) {
+      const wg = ctx.createRadialGradient(wx, wy, 2, wx, wy, rx);
+      wg.addColorStop(0, 'rgba(42, 82, 90, 0.30)');
+      wg.addColorStop(0.75, 'rgba(54, 98, 106, 0.16)');
+      wg.addColorStop(1, 'rgba(54, 98, 106, 0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.ellipse(wx, wy, rx, ry, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    // 几颗微小水珠反光
+    for (const [dx, dy, r] of [
+      [54, 42, 1.4],
+      [61, 47, 1.1],
+      [73, 64, 1.3],
+      [35, 73, 1.2],
+    ]) {
+      ctx.fillStyle = 'rgba(210, 240, 244, 0.62)';
+      ctx.beginPath();
+      ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (race === 'Orc') {
+    // 兽人：被子局部微微脏污，边角有一两处小破口与毛边线头
+    ctx.save();
+    traceCrumpledBlanket(0, 0);
+    ctx.clip();
+    for (const [dx, dy, rx, ry] of [
+      [60, 38, 13, 9],
+      [70, 62, 14, 10],
+      [48, 70, 11, 7],
+    ]) {
+      const dg = ctx.createRadialGradient(dx, dy, 1, dx, dy, rx);
+      dg.addColorStop(0, 'rgba(84, 62, 39, 0.36)');
+      dg.addColorStop(0.7, 'rgba(98, 74, 48, 0.18)');
+      dg.addColorStop(1, 'rgba(98, 74, 48, 0)');
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.ellipse(dx, dy, rx, ry, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    // 两处小小的破口露絮与毛边
+    for (const [tx, ty] of [
+      [64, 52],
+      [52, 68],
+    ]) {
+      ctx.fillStyle = '#4a3d33';
+      ctx.beginPath();
+      ctx.moveTo(tx - 4, ty);
+      ctx.lineTo(tx + 1, ty - 2.5);
+      ctx.lineTo(tx + 4.5, ty + 1);
+      ctx.lineTo(tx - 1, ty + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#d8cfb8';
+      ctx.beginPath();
+      ctx.arc(tx + 0.5, ty + 0.3, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#5c6e69';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tx - 4, ty);
+      ctx.lineTo(tx - 6.5, ty + 1.5);
+      ctx.moveTo(tx + 4.5, ty + 1);
+      ctx.lineTo(tx + 7, ty - 0.5);
+      ctx.stroke();
+    }
+  } else if (race === 'Demon') {
+    // 恶魔：被角与被面边缘有轻微焦黑灼烧痕迹
+    ctx.save();
+    traceCrumpledBlanket(0, 0);
+    ctx.clip();
+    for (const [sx, sy, r] of [
+      [74, 30, 11],
+      [58, 66, 10],
+      [78, 70, 9],
+    ]) {
+      const sg = ctx.createRadialGradient(sx, sy, 1, sx, sy, r);
+      sg.addColorStop(0, 'rgba(28, 20, 17, 0.62)');
+      sg.addColorStop(0.55, 'rgba(115, 58, 28, 0.28)');
+      sg.addColorStop(1, 'rgba(115, 58, 28, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    // 极细微焦黑炭边点
+    ctx.fillStyle = 'rgba(34, 24, 20, 0.72)';
+    ctx.beginPath();
+    ctx.arc(74, 30, 2.2, 0, Math.PI * 2);
+    ctx.arc(58, 66, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (race === 'Skeleton') {
+    // 骷髅：被子也微微泛着阴冷幽绿
+    ctx.save();
+    traceCrumpledBlanket(0, 0);
+    ctx.fillStyle = 'rgba(98, 168, 106, 0.20)';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  return Texture.from(c);
+}
+
 function frame(tex: Texture, x: number, y: number, w = S, h = S) {
   return new Texture({ source: tex.source, frame: new Rectangle(x, y, w, h) });
 }
@@ -294,21 +821,32 @@ export class View {
   app = new Application();
   private ready = false;
   private ground = new Container();
+  private waterRipples = new Graphics();
   private actors = new Container();
   private lights = new Container();
+  private waterTiles: [number, number][] = [];
   private hero = new Sprite();
   private guard = new Sprite();
   private grateMask = new Graphics();
+  private secretDoor = new Sprite();
+  private secretMask = new Graphics();
   private sheet: Texture[] = [];
   private atlas?: Texture;
   private glow = halo();
   private gratePitTex = createGratePitTexture();
   private grateCoverTex = createGrateCoverTexture();
+  private openGrateTex = createOpenGrateTexture();
+  private messyBeds = new Map<string, Texture>();
+  private npcTextures = new Map<string, Texture>();
   private loaded?: Level;
   private version = '';
   private frames = new Map<string, Texture>();
   private plaques = new Map<string, Texture>();
-  async init(canvas: HTMLCanvasElement, hero: HTMLImageElement) {
+  async init(
+    canvas: HTMLCanvasElement,
+    hero: HTMLImageElement,
+    npcs?: Record<string, HTMLImageElement>,
+  ) {
     await this.app.init({
       canvas,
       autoStart: false,
@@ -321,11 +859,21 @@ export class View {
     this.ready = true;
     this.app.stop();
     this.actors.sortableChildren = true;
-    this.app.stage.addChild(this.ground, this.actors, this.lights);
+    this.app.stage.addChild(
+      this.ground,
+      this.waterRipples,
+      this.actors,
+      this.lights,
+    );
     const tex = Texture.from(hero);
     this.sheet = Array.from({ length: 12 }, (_, i) =>
       frame(tex, (i % 3) * 72, Math.floor(i / 3) * 72, 72, 72),
     );
+    if (npcs) {
+      for (const [key, img] of Object.entries(npcs)) {
+        this.npcTextures.set(key, Texture.from(img));
+      }
+    }
     this.hero.anchor.set(0.5, 1);
     this.hero.scale.set(60 / 72);
   }
@@ -334,9 +882,16 @@ export class View {
     this.frames.clear();
     for (const t of this.plaques.values()) t.destroy(true);
     this.plaques.clear();
+    for (const t of this.npcTextures.values()) t.destroy(true);
+    this.npcTextures.clear();
+    for (const t of this.messyBeds.values()) t.destroy(true);
+    this.messyBeds.clear();
     this.gratePitTex.destroy(true);
     this.grateCoverTex.destroy(true);
+    this.openGrateTex.destroy(true);
     this.grateMask.destroy();
+    this.secretMask.destroy();
+    this.waterRipples.destroy();
     this.atlas?.destroy(true);
     if (this.ready) {
       this.app.destroy(false, { children: true });
@@ -360,6 +915,8 @@ export class View {
     this.hero.removeFromParent();
     this.guard.removeFromParent();
     this.grateMask.removeFromParent();
+    this.secretDoor.removeFromParent();
+    this.secretMask.removeFromParent();
     for (const layer of [this.ground, this.actors, this.lights]) {
       for (const obj of layer.removeChildren()) obj.destroy();
     }
@@ -380,9 +937,15 @@ export class View {
       if (t.f & 1) sp.scale.x = -1;
       if (t.f & 2) sp.scale.y = -1;
       sp.zIndex = y + S;
-      if (t.t === 24 || t.t === 26) light(x, y, 0xff9132);
+      if (t.t === 26) light(x, y, 0xff9132);
     };
-    l.ground.forEach((t) => paint(t, this.ground));
+    this.waterTiles = [];
+    l.ground.forEach((t) => {
+      paint(t, this.ground);
+      if (t.t >= 8 && t.t < 12) {
+        this.waterTiles.push([t.px[0], t.px[1]]);
+      }
+    });
     l.props.forEach((t) => {
       const gx = Math.round(t.px[0] / S),
         gy = Math.round(t.px[1] / S);
@@ -419,8 +982,69 @@ export class View {
         sp.zIndex = y + S + 4;
         continue;
       }
+      if (e.n === 'MessyBedL' || e.n === 'MessyBedR') {
+        const variant = ((e.x + e.y) & 1) as 0 | 1;
+        // 查找紧邻该铺位的囚犯，叠加对应种族的细微痕迹
+        const neighbor = l.events.find(
+          (ev) =>
+            INMATE_NAMES.has(ev.n) &&
+            ev.y === e.y &&
+            Math.abs(ev.x - e.x) === 1,
+        );
+        const race = neighbor?.n as InmateRace | undefined;
+        const bedKey = `${variant}:${race ?? 'plain'}`;
+        let bedTex = this.messyBeds.get(bedKey);
+        if (!bedTex) {
+          bedTex = createMessyBedTexture(variant, race);
+          this.messyBeds.set(bedKey, bedTex);
+        }
+        const sp = this.actors.addChild(new Sprite(bedTex));
+        sp.anchor.set(0.5);
+        sp.position.set(x + 24, y + 24);
+        sp.width = S;
+        sp.height = S;
+        if (e.n === 'MessyBedR') sp.scale.x = -Math.abs(sp.scale.x);
+        sp.zIndex = y + S + 1;
+        continue;
+      }
+      if (INMATE_NAMES.has(e.n)) {
+        const npcTex = this.npcTextures.get(e.n);
+        if (npcTex) {
+          if (e.n === 'Naga') {
+            // 娜迦站立地面带有柔和半透明水迹与小水滴
+            const puddle = this.ground.addChild(
+              new Graphics()
+                .ellipse(x + 23, y + 43, 19, 8)
+                .fill({ color: 0x4b8f96, alpha: 0.24 })
+                .ellipse(x + 34, y + 47, 7, 3.2)
+                .fill({ color: 0x4b8f96, alpha: 0.22 })
+                .ellipse(x + 11, y + 46, 4.5, 2.2)
+                .fill({ color: 0x4b8f96, alpha: 0.2 })
+                .ellipse(x + 19, y + 41, 6, 1.6)
+                .fill({ color: 0xdff6f8, alpha: 0.32 }),
+            );
+            puddle.zIndex = y + S + 1;
+          }
+          const shadow = this.ground.addChild(
+            new Graphics()
+              .ellipse(x + 24, y + 44, 15, 5.5)
+              .fill({ color: 0x2a211d, alpha: 0.24 }),
+          );
+          shadow.zIndex = y + S + 2;
+          const sp = this.actors.addChild(new Sprite(npcTex));
+          sp.anchor.set(0.5, 1);
+          const displaySize = e.n === 'Orc' ? 64 : e.n === 'Naga' ? 62 : 60;
+          sp.scale.set(displaySize / 144);
+          sp.position.set(x + 24, y + 48);
+          sp.zIndex = y + 49;
+        }
+        continue;
+      }
       if (e.n === 'EastExit') {
         light(x, y, 0xffe4a0);
+        continue;
+      }
+      if (e.n === 'Out' || e.n === 'FridgeNote' || e.n === 'MicrowaveNote') {
         continue;
       }
       if (e.n === 'GreenOut') {
@@ -432,30 +1056,29 @@ export class View {
         continue;
       }
       if (e.n === 'Secret') {
-        // 暗道：改为普通墙面，微微向上抬起 3px，与地面接壤处发黑透出底缝与微弱阴影
-        const seam = this.ground.addChild(
+        // 暗道深黑洞口（石门升起后完整显露）+ 底部向地面延伸的微弱暗影
+        const hole = this.ground.addChild(
           new Graphics()
-            .rect(x, y + S - 5, S, 6)
-            .fill({ color: 0x0b0f0e, alpha: 0.92 })
-            .rect(x + 1, y + S + 1, S - 2, 3)
+            .rect(x + 1, y + 1, S - 2, S - 1)
+            .fill({ color: 0x070a0a, alpha: 0.98 })
+            .rect(x, y, 2, S)
+            .fill({ color: 0x262924, alpha: 0.75 })
+            .rect(x + S - 2, y, 2, S)
+            .fill({ color: 0x262924, alpha: 0.75 })
+            .rect(x + 1, y + S, S - 2, 3)
             .fill({ color: 0x0b0f0e, alpha: 0.34 }),
         );
-        seam.zIndex = y + S + 1;
+        hole.zIndex = y + S + 1;
 
-        const wall = this.ground.addChild(new Sprite(this.crop(0, S, S, S)));
-        wall.position.set(x, y - 3);
-        wall.zIndex = y + S + 2;
-
-        const rim = this.ground.addChild(
-          new Graphics()
-            .rect(x, y + S - 5, S, 2)
-            .fill({ color: 0x1a1d1b, alpha: 0.65 })
-            .rect(x, y - 3, 1, S - 2)
-            .fill({ color: 0x0f1413, alpha: 0.25 })
-            .rect(x + S - 1, y - 3, 1, S - 2)
-            .fill({ color: 0x0f1413, alpha: 0.25 }),
-        );
-        rim.zIndex = y + S + 3;
+        // 可缓缓向上升起的普通石墙门体（用 mask 裁剪在顶部石槽夹层内）
+        this.secretMask
+          .clear()
+          .rect(x, y - 5, S, S + 5)
+          .fill(0xffffff);
+        this.secretDoor.texture = this.crop(0, S, S, S);
+        this.secretDoor.mask = this.secretMask;
+        this.secretDoor.zIndex = y + S + 2;
+        this.ground.addChild(this.secretMask, this.secretDoor);
         continue;
       }
       const tex = e.t && this.crop(e.t.x, e.t.y, e.t.w, e.t.h),
@@ -474,6 +1097,14 @@ export class View {
         );
         aura.position.set(x, top);
         aura.alpha = 0.72;
+      }
+      if (['GrateA', 'GrateB', 'GrateC', 'Down'].includes(e.n)) {
+        const sp = this.ground.addChild(new Sprite(this.openGrateTex));
+        sp.position.set(x, top);
+        sp.width = S;
+        sp.height = S;
+        sp.zIndex = top + S + 2;
+        continue;
       }
       if (e.n === 'Fixed') {
         const pit = this.ground.addChild(new Sprite(this.gratePitTex));
@@ -496,7 +1127,7 @@ export class View {
       );
       sp.position.set(x, top);
       sp.zIndex = top + S + (e.n === 'GreenKey' ? 1 : 0);
-      if (e.n === 'Skylight' || e.n === 'SanctumVent')
+      if (e.n === 'Skylight' || e.n === 'VaultVent' || e.n === 'SanctumVent')
         this.lights.addChild(
           new Graphics()
             .poly([
@@ -515,7 +1146,7 @@ export class View {
             }),
         );
       if (
-        ['Beacon', 'Skylight', 'SanctumVent', 'UpA', 'UpB', 'UpC', 'GreenKey'].includes(
+        ['Beacon', 'Skylight', 'VaultVent', 'SanctumVent', 'UpA', 'UpB', 'UpC', 'GreenKey'].includes(
           e.n,
         )
       )
@@ -524,7 +1155,14 @@ export class View {
     }
     this.actors.addChild(this.grateMask, this.guard, this.hero);
   }
-  draw(l: Level, state: Story, player: Walker, _wide = false) {
+  draw(
+    l: Level,
+    state: Story,
+    player: Walker,
+    viewCols = 21,
+    viewRows = 11,
+    nowMs = performance.now(),
+  ) {
     if (!this.ready) return;
     const openedSig = Array.from(state.opened)
       .map((p) => `${p.n}@${p.x},${p.y}`)
@@ -543,8 +1181,8 @@ export class View {
       this.loaded = l;
       this.version = key;
     }
-    const w = Math.min(l.w, 21),
-      h = Math.min(l.h, 11);
+    const w = Math.min(l.w, Math.max(7, viewCols)),
+      h = Math.min(l.h, Math.max(7, viewRows));
     if (this.app.screen.width !== w * S || this.app.screen.height !== h * S)
       this.app.renderer.resize(w * S, h * S);
     const x = Math.round(player.rx * S),
@@ -552,16 +1190,75 @@ export class View {
     const left = Math.min((l.w - w) * S, Math.max(0, x - (w >> 1) * S));
     const top = Math.min((l.h - h) * S, Math.max(0, y - (h >> 1) * S));
     this.app.stage.position.set(-left, -top);
-    if (
-      state.wardenX !== null &&
-      l.events.some((e) => e.n === 'Warden')
-    ) {
-      const bob = Math.round(Math.abs(Math.sin(state.wardenX * Math.PI * 2)) * 2);
+
+    // 下水道水面从左往右的轻柔流动波纹效果
+    this.waterRipples.clear();
+    if (this.waterTiles.length > 0) {
+      const tSec = nowMs / 1000;
+      const viewR = left + w * S;
+      const viewB = top + h * S;
+      for (const [wx, wy] of this.waterTiles) {
+        if (wx + S < left || wx > viewR || wy + S < top || wy > viewB) continue;
+        const hash = ((wx * 73 + wy * 151) >>> 0) % 97;
+        // 每格绘制 2 条浅色流动水光 + 1 条深色暗流细纹，自左向右循环漂移
+        for (let i = 0; i < 3; i++) {
+          const speed = i === 2 ? 16 : 22 + i * 4;
+          const phase = ((tSec * speed + hash * 1.9 + i * 17) % S) / S; // 0..1 从左向右
+          const fade = Math.sin(phase * Math.PI);
+          if (fade < 0.05) continue;
+          const len = i === 2 ? 11 : 13;
+          const rx = wx + 3 + phase * (S - len - 6);
+          const ry =
+            wy +
+            9 +
+            i * 14 +
+            ((hash + i * 13) % 7) +
+            Math.sin(tSec * 2.4 + hash + i * 2.1) * 1.1;
+          const isHighlight = i < 2;
+          this.waterRipples
+            .moveTo(rx, ry)
+            .quadraticCurveTo(rx + len * 0.5, ry - 1.2, rx + len, ry + 0.4)
+            .stroke({
+              color: isHighlight ? 0xa9e0ce : 0x2a5f63,
+              alpha: (isHighlight ? 0.36 : 0.28) * fade,
+              width: isHighlight ? 1.5 : 1.3,
+              cap: 'round',
+            });
+        }
+      }
+    }
+    const secretEv = l.events.find((e) => e.n === 'Secret');
+    if (secretEv) {
+      const t = Math.max(0, Math.min(1, state.secretOpen));
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const lift = 3 + ease * 45;
+      const shake =
+        t > 0 && t < 1 ? Math.sin(t * Math.PI * 26) * 0.75 : 0;
+      this.secretDoor.visible = true;
+      this.secretDoor.position.set(
+        Math.round(secretEv.x * S + shake),
+        Math.round(secretEv.y * S - lift),
+      );
+    } else {
+      this.secretDoor.visible = false;
+    }
+    const wardenEv = l.events.find((e) => e.n === 'Warden');
+    if (wardenEv && (state.wardenPos !== null || state.pass)) {
       this.guard.visible = true;
       this.guard.texture = this.crop(9 * S, 4 * S);
-      this.guard.position.set(Math.round(state.wardenX * S), 9 * S - bob);
-      this.guard.zIndex = 9 * S + S;
-      this.guard.alpha = Math.min(1, Math.max(0, (state.wardenX - 2) / 0.75));
+      this.guard.alpha = 1;
+      if (state.wardenPos !== null) {
+        const [wx, wy] = state.wardenPos;
+        const bob = Math.round(
+          Math.abs(Math.sin((wx + wy) * Math.PI * 2)) * 2,
+        );
+        this.guard.position.set(Math.round(wx * S), Math.round(wy * S) - bob);
+        this.guard.zIndex = Math.round(wy * S) + S + 1;
+      } else {
+        // 离开走廊后常驻坐在值班室椅子 (2, 14) 上
+        this.guard.position.set(2 * S, 14 * S - 5);
+        this.guard.zIndex = 14 * S + S + 2;
+      }
     } else {
       this.guard.visible = false;
     }

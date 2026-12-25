@@ -22,6 +22,15 @@ export const CardShowcaseModal: React.FC<CardShowcaseModalProps> = ({ onClose })
   const [kindFilter, setKindFilter] = useState<'all' | '生物' | '事件'>('all');
   const [elemFilter, setElemFilter] = useState<ElementType | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string>(() => allCards[0]?.templateId ?? 'p_bio1');
+  const [compactCards, setCompactCards] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 560 : false,
+  );
+
+  useEffect(() => {
+    const onResize = () => setCompactCards(window.innerWidth <= 560);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -135,7 +144,7 @@ export const CardShowcaseModal: React.FC<CardShowcaseModalProps> = ({ onClose })
               <div key={card.templateId} className="showcase-cell">
                 <CardView
                   card={card}
-                  size="hand"
+                  size={compactCards ? 'hand-mobile' : 'hand'}
                   selected={activeCard?.templateId === card.templateId}
                   onClick={() => setSelectedId(card.templateId)}
                 />

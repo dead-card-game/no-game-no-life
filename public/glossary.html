@@ -134,6 +134,49 @@
       gap: 12px;
       margin-top: 12px;
     }
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 8px 32px;
+      }
+      .page {
+        padding: 16px 14px;
+        border-radius: 14px;
+        border-width: 2px;
+      }
+      h1 {
+        font-size: 19px;
+        line-height: 1.35;
+      }
+      h2 {
+        margin: 20px 0 10px;
+        font-size: 15.5px;
+      }
+      .subtitle {
+        font-size: 12.5px;
+        margin-bottom: 14px;
+      }
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+        gap: 8px;
+      }
+      .grid-wide {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .item {
+        padding: 8px 10px;
+        gap: 9px;
+      }
+      .icon-box {
+        width: 38px;
+        height: 38px;
+      }
+      .dial-card {
+        width: calc(33.333% - 7px);
+        min-width: 88px;
+        padding: 8px 6px;
+      }
+    }
   </style>
 </head>
 <body>

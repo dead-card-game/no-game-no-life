@@ -23,8 +23,8 @@ const petDir = path.resolve(__dirname, '../../public/pet');
 const ldtkPath = path.join(petDir, 'Pet.ldtk');
 const p = JSON.parse(fs.readFileSync(ldtkPath, 'utf8'));
 
-const W = 53,
-  H = 19,
+const W = 45,
+  H = 17,
   S = 48,
   A = W * S,
   B = H * S,
@@ -69,6 +69,7 @@ const kinds = {
   Beacon: 42,
   Exit: 58,
   Skylight: 48,
+  VaultVent: 48,
   SanctumVent: 48,
   SanctumDrop: 43,
   Fixed: 30,
@@ -80,6 +81,15 @@ const kinds = {
   CellSign2: 30,
   CellSign3: 30,
   CellSign4: 30,
+  FridgeNote: 30,
+  MicrowaveNote: 30,
+  MessyBedL: 16,
+  MessyBedR: 16,
+  Elf: 56,
+  Orc: 56,
+  Skeleton: 56,
+  Naga: 56,
+  Demon: 56,
 };
 
 D.entities = Object.entries(kinds).map(([identifier, t], i) => ({
@@ -212,17 +222,17 @@ function level(u) {
   const [E, C, P, G] = layers,
     c = C.intGridCsv;
   const id = (x, y) => x + lw * y;
-  function put(l, x, y, t) {
+  function put(l, x, y, t, f = 0) {
     const k = id(x, y);
     l.gridTiles = l.gridTiles.filter((v) => v.d[0] !== k);
-    l.gridTiles.push({ px: [x * S, y * S], src: src(t), f: 0, t, d: [k], a: 1 });
+    l.gridTiles.push({ px: [x * S, y * S], src: src(t), f, t, d: [k], a: 1 });
   }
   function fl(x, y, t = u === 1 ? 8 : 0) {
     put(G, x, y, t + (t < 12 ? Math.floor(r() * 4) : 0));
     c[id(x, y)] = 0;
   }
-  function prop(x, y, t, b = true) {
-    put(P, x, y, t);
+  function prop(x, y, t, b = true, f = 0) {
+    put(P, x, y, t, f);
     if (b) c[id(x, y)] = 1;
   }
   function ev(x, y, n) {
@@ -248,91 +258,171 @@ function level(u) {
     for (let a = x; a < x + w; a++) for (let b = y; b < y + h; b++) fl(a, b, t);
   }
   if (u === 0) {
-    area(3, 9, 50, 1, 54);
-    area(2, 9, 4, 2);
-    ev(5, 8, 'Secret');
-    ev(2, 9, 'Exit');
-    ev(4, 10, 'Down');
-    ev(7, 9, 'Warden');
-    prop(7, 8, 25);
-    for (const [i, x] of [10, 20, 30, 40].entries())
+    area(2, 8, 43, 1, 54);
+    ev(2, 8, 'Exit');
+    ev(4, 7, 'Secret');
+    ev(7, 8, 'Warden');
+    prop(7, 7, 25);
+
+    // 左侧下方（x = 2..6, y = 10..14）：看守值班室（与上方隐藏密室 Vault 5x5 对称）
+    area(2, 10, 5, 5, 4);
+    fl(4, 9, 4);
+    prop(5, 9, 25);
+    prop(2, 10, 24); // 贴着便签的复古小冰箱
+    ev(2, 10, 'FridgeNote');
+    prop(3, 10, 51); // 贴着便签的复古微波炉
+    ev(3, 10, 'MicrowaveNote');
+    prop(2, 12, 17); // 放着羊皮纸文件的值班记录堆
+    prop(2, 13, 20); // 办公桌与摊开的文件
+    prop(2, 14, 23); // 木质值班靠背椅（朝向办公桌，看守离开后坐回此处）
+    prop(6, 10, 34, true, 1); // 值班单人床（靠右墙）
+    prop(6, 11, 36); // 床旁书架/文件柜
+    ev(6, 14, 'Down'); // 值班室最里侧坏井盖，通往下水道 Stair@(6, 14)
+    for (const [i, x] of [10, 18, 26, 34].entries())
       for (let j = 0; j < 2; j++) {
-        const y = j ? 11 : 2,
-          h = j ? 10 : 8,
-          d = j ? 15 : 3,
+        const y = j ? 10 : 2,
+          h = j ? 9 : 7,
+          d = j ? 14 : 2,
           b = i < 2;
-        area(x, y, 7, 6, b ? 4 : 0);
-        fl(x + 3, h, b ? 4 : 0);
+        area(x, y, 5, 5, b ? 4 : 0);
+        fl(x + 2, h, b ? 4 : 0);
         if (b) {
-          for (let a = 0; a < 5; a++) if (!j || a !== 3) prop(x + a, y, 36);
-          prop(x, y + 3, 19);
-          prop(x + 6, y + 4, 36);
-          prop(x + 1, y + 5, 20);
-          for (let a = -1; a <= 1; a++) for (let z = 2; z <= 4; z++) fl(x + 3 + a, y + z, 54);
-          prop(x + 3, y + 3, 37 + i + j * 2, false);
-          ev(x + 3, y + 2, ['Add', 'Subtract', 'Multiply', 'Divide'][i + j * 2]);
-          c[id(x + 3, y + 2)] = 1;
-          ev(x + 5, d, 'Fixed');
-          prop(x + 5, h, 25);
-          ev(x + 2, h, ['StudySign1', 'StudySign2', 'StudySign3', 'StudySign4'][i + j * 2]);
+          // 错落混摆三种书架（36满书 / 33缺两本 / 28夹羊皮纸）与两种书堆（19普通 / 17带羊皮纸），原木箱也改为书堆
+          const shelves = [
+            [36, 33, 28],
+            [28, 36, 33],
+            [33, 28, 36],
+            [36, 28, 33],
+          ][i + j * 2];
+          const books = [
+            [19, 17],
+            [17, 19],
+            [19, 19],
+            [17, 19],
+          ][i + j * 2];
+          if (!j) {
+            prop(x, y, shelves[0]);
+            prop(x + 1, y, shelves[1]);
+            prop(x + 2, y, shelves[2]);
+            prop(x, y + 3, books[0]);
+            prop(x + 4, y + 4, books[1]);
+          } else {
+            prop(x, y, shelves[0]);
+            prop(x + 1, y, shelves[1]);
+            prop(x + 4, y, shelves[2]);
+            prop(x, y + 4, books[0]);
+            prop(x + 1, y + 4, books[1]);
+          }
+          for (let a = 1; a <= 3; a++) for (let z = 1; z <= 3; z++) fl(x + a, y + z, 54);
+          prop(x + 2, y + (j ? 1 : 3), 37 + i + j * 2, false);
+          ev(x + 2, y + 2, ['Add', 'Subtract', 'Multiply', 'Divide'][i + j * 2]);
+          c[id(x + 2, y + 2)] = 1;
+          ev(x + 4, d, 'Fixed');
+          prop(x + 3, h, 25);
+          ev(x + 1, h, ['StudySign1', 'StudySign2', 'StudySign3', 'StudySign4'][i + j * 2]);
         } else {
-          for (let a = 0; a < 7; a++) if (a !== 3) prop(x + a, h, 46);
-          if (i === 3) ev(x + 3, h, 'Locked');
-          else if (!j) ev(x + 3, h, 'Opposite');
-          ev(x + 2, h, ['CellSign1', 'CellSign2', 'CellSign3', 'CellSign4'][(i - 2) + j * 2]);
-          prop(x, y, 16);
-          prop(x + 1, y, 17);
-          prop(x + 3, y + (j ? 6 : -1), 32);
-          prop(x + 6, y, 28);
-          prop(x, y + 4, 18);
-          prop(x + 1, y + 4, 34, false);
-          prop(x + 5, y + 3, j ? 33 : 23, false);
-          ev(x + 2, y + 2, [['Witness', 'Origin'], ['Archive', 'Escape']][i - 2][j]);
-          ev(x + 5, d, j ? (i === 2 ? 'GrateC' : 'GrateB') : 'Fixed');
+          for (let a = 0; a < 5; a++) if (a !== 2) prop(x + a, h, 46);
+          if (i === 3) ev(x + 2, h, 'Locked');
+          else if (!j) ev(x + 2, h, 'Opposite');
+          ev(x + 1, h, ['CellSign1', 'CellSign2', 'CellSign3', 'CellSign4'][(i - 2) + j * 2]);
+          prop(x + 2, y + (j ? 5 : -1), 32);
+          // 左边 5 张床（靠左墙）
+          for (let dy = 0; dy < 5; dy++) prop(x, y + dy, 16);
+          // 右边 3 张床（靠右墙水平翻转，上下牢房镜像）
+          for (const dy of j ? [0, 1, 2] : [2, 3, 4]) prop(x + 4, y + dy, 16, true, 1);
+          // 第三张床与最里面排水口之间放两个半高墙壁：
+          // 上方牢房（j=0）半墙在格子下半部分、水桶在墙后（55/59）；
+          // 下方牢房（j=1）半墙在格子上半部分、水桶在墙前（52/53）。
+          const halfWallY = y + (j ? 3 : 1);
+          prop(x + 3, halfWallY, j ? 52 : 55);
+          prop(x + 4, halfWallY, j ? 53 : 59);
+          // 靠近门口的地板绘制「牢房」石刻图案（上下牢房镜像对称，可踩踏）
+          prop(x + 2, y + (j ? 1 : 3), 35, false);
+          ev(x + 4, d, j ? (i === 2 ? 'GrateC' : 'GrateB') : 'Fixed');
         }
       }
-    ev(33, 14, 'Spawn');
-    ev(48, 9, 'GreenDoor');
-    ev(52, 9, 'EastExit');
-    for (const a of [9, 17, 19, 27, 29, 37, 39, 47, 50])
-      for (const y of [8, 10]) prop(a, y, 26);
+    ev(28, 13, 'Spawn');
+    // 各牢房囚犯与使用过的凌乱铺位（每间牢房凌乱铺位数量与角色个数严格一致）：
+    // - 玩家牢房（左下 x=26..30, y=10..14）：玩家 + 精灵 = 2 人 -> 2 个凌乱铺位
+    ev(27, 11, 'Elf');
+    ev(26, 11, 'MessyBedL');
+    ev(30, 12, 'MessyBedR');
+    // - 上方牢房（左上 x=26..30, y=2..6）：娜迦 = 1 人 -> 1 个凌乱铺位
+    ev(27, 4, 'Naga');
+    ev(26, 4, 'MessyBedL');
+    // - 右上牢房（右上 x=34..38, y=2..6）：兽人 = 1 人 -> 1 个凌乱铺位
+    ev(35, 4, 'Orc');
+    ev(34, 4, 'MessyBedL');
+    // - 右下牢房（右下 x=34..38, y=10..14）：恶魔 + 骷髅 = 2 人 -> 2 个凌乱铺位
+    ev(35, 11, 'Demon');
+    ev(37, 12, 'Skeleton');
+    ev(34, 11, 'MessyBedL');
+    ev(38, 12, 'MessyBedR');
+    ev(40, 8, 'GreenDoor');
+    ev(44, 8, 'EastExit');
+    for (const a of [9, 15, 17, 23, 25, 31, 33, 39, 42])
+      for (const y of [7, 9]) prop(a, y, 26);
   } else if (u === 1) {
-    area(3, 9, 43, 1);
-    for (const x of [15, 25, 35, 45]) {
-      area(x, 3, 1, 13);
-      for (const y of [3, 15])
-        ev(x, y, y === 15 && x === 45 ? 'UpB' : y === 15 && x === 35 ? 'UpC' : 'Skylight');
+    // 下水道与上方 5 列房间（x=6, 14, 22, 30, 38）完全整齐对齐：3 条横向主干道 + 5 条纵向支道
+    for (const y of [2, 8, 14]) {
+      // 左侧上游进水暗渠延伸 + 尽头铁栅栏（水从左往右涌入）
+      area(2, y, 4, 1);
+      prop(4, y, 46);
+      // 主干道
+      area(6, y, 33, 1);
     }
-    for (const y of [3, 15]) area(15, y, 31, 1);
-    // 通往东侧翡翠圣殿底下的排水管道通路与排水口
-    area(46, 9, 5, 1);
-    area(50, 8, 1, 3);
-    ev(50, 8, 'SanctumVent');
-    ev(50, 10, 'SanctumDrop');
-    prop(48, 8, 26);
-    prop(48, 10, 26);
-    fl(4, 10);
-    ev(4, 10, 'Stair');
+    // 右侧上下两条主干道下游排水延伸 + 尽头铁栅栏
+    for (const y of [2, 14]) {
+      area(39, y, 3, 1);
+      prop(40, y, 46);
+    }
+    for (const x of [6, 14, 22, 30, 38]) {
+      area(x, 2, 1, 13);
+      for (const y of [2, 14]) {
+        const name =
+          x === 6 && y === 14
+            ? 'Stair'
+            : x === 6 && y === 2
+              ? 'VaultVent'
+              : y === 14 && x === 38
+                ? 'UpB'
+                : y === 14 && x === 30
+                  ? 'UpC'
+                  : 'Skylight';
+        ev(x, y, name);
+      }
+    }
+    // 通往东侧翡翠圣殿底下的排水管道通路与排水口 + 最右侧尽头铁栅栏
+    area(39, 8, 5, 1);
+    prop(43, 8, 46);
+    area(42, 7, 1, 3);
+    ev(42, 7, 'SanctumVent');
+    ev(42, 9, 'SanctumDrop');
+    prop(40, 7, 26);
+    prop(40, 9, 26);
     for (const [x, y] of [
-      [40, 15],
-      [40, 3],
-      [30, 9],
-      [25, 12],
-      [20, 9],
-      [15, 6],
-      [15, 7],
+      [34, 14],
+      [34, 2],
+      [26, 8],
+      [22, 11],
+      [18, 8],
+      [14, 5],
+      [14, 6],
+      [10, 2],
     ])
       prop(x, y, 27);
-    ev(15, 6, 'GreenKey');
-    for (const x of [15, 25, 35, 45]) for (const y of [6, 12]) prop(x - 1, y, 26);
+    ev(14, 5, 'GreenKey');
+    for (const x of [6, 14, 22, 30, 38]) for (const y of [5, 11]) prop(x - 1, y, 26);
   } else if (u === 2) {
     area(8, 3, 5, 5, 4);
+    fl(10, 8, 4);
     for (let y = 4; y <= 6; y++) fl(10, y, 54);
     prop(10, 2, 25);
-    prop(12, 3, 19);
+    prop(8, 3, 17);
     prop(8, 6, 21);
     prop(12, 6, 22);
     ev(10, 4, 'Cache');
+    ev(12, 3, 'Fixed');
     ev(10, 8, 'Out');
   } else {
     area(7, 3, 8, 5, 4);
@@ -340,8 +430,8 @@ function level(u) {
     prop(3, 4, 26);
     prop(3, 6, 26);
     prop(11, 2, 25);
-    prop(14, 3, 36);
-    prop(14, 7, 19);
+    prop(14, 3, 28);
+    prop(14, 7, 17);
     prop(8, 7, 19);
     ev(12, 5, 'Beacon');
     ev(6, 5, 'GreenOut');
@@ -367,7 +457,13 @@ function level(u) {
           put(G, x, y, 12 + Math.floor(r() * 4));
       }
   if (u === 0) {
-    put(G, 5, 8, 12);
+    put(G, 4, 7, 12);
+  }
+  if (u === 2) {
+    // 去掉密室入口 (10, 8) 正下方自动生成的三格多余石墙 (9..11, 9)
+    G.gridTiles = G.gridTiles.filter(
+      (t) => !(t.px[1] === 9 * S && t.px[0] >= 9 * S && t.px[0] <= 11 * S),
+    );
   }
 }
 

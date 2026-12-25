@@ -6,6 +6,7 @@ import type { PetSettings } from '../pet/storage';
 
 interface SettingsModalProps {
   inGame: boolean;
+  canToggleTouchControls?: boolean;
   settings: PetSettings;
   onChangeSettings: (next: PetSettings) => void;
   onReturnHome?: () => void;
@@ -14,6 +15,7 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   inGame,
+  canToggleTouchControls = false,
   settings,
   onChangeSettings,
   onReturnHome,
@@ -234,6 +236,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
           </div>
+
+          {canToggleTouchControls && (
+            <div className="tablet-card settings-toggle-row">
+              <span className="settings-badge" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2a211d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" />
+                </svg>
+              </span>
+              <button
+                type="button"
+                className={`btn-storybook settings-audio-chip settings-touch-chip ${
+                  settings.showControls ? 'btn-sage' : 'settings-chip-off'
+                }`}
+                aria-label="触控方向键开关"
+                aria-pressed={settings.showControls}
+                onClick={() => {
+                  sfx.playClick();
+                  onChangeSettings({
+                    ...settings,
+                    showControls: !settings.showControls,
+                  });
+                }}
+              >
+                {!settings.showControls && (
+                  <OntoGlyph id="negation" size={18} color="#2a211d" />
+                )}
+                <UIGlyph
+                  id="hand"
+                  size={20}
+                  color={settings.showControls ? '#fffaf0' : '#2a211d'}
+                />
+              </button>
+            </div>
+          )}
 
           {inGame && onReturnHome && (
             <button

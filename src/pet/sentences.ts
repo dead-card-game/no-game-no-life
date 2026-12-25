@@ -264,6 +264,30 @@ export const SENTENCE_DEFS: Record<string, SentenceDef> = {
       { kind: 'symbol', glyphId: 'sym:wave', name: 'wave', tone: 'jade' },
     ],
   },
+
+  MicrowaveNote: {
+    id: 'MicrowaveNote',
+    category: 'passage',
+    meaning: '不要加热金属',
+    literal: '不要 · 加热 · 金属',
+    tokens: [
+      { kind: 'onto', glyphId: 'onto:negation', id: 'negation', color: '#c4573b', size: 36 },
+      { kind: 'onto', glyphId: 'onto:heat', id: 'heat', color: '#c85a32', size: 38 },
+      { kind: 'onto', glyphId: 'onto:metal', id: 'metal', color: '#46585c', size: 38 },
+    ],
+  },
+
+  FridgeNote: {
+    id: 'FridgeNote',
+    category: 'passage',
+    meaning: '不要食物腐败',
+    literal: '不要 · 食物 · 腐败',
+    tokens: [
+      { kind: 'onto', glyphId: 'onto:negation', id: 'negation', color: '#c4573b', size: 36 },
+      { kind: 'onto', glyphId: 'onto:food', id: 'food', color: '#8f6224', size: 38 },
+      { kind: 'onto', glyphId: 'onto:rot', id: 'rot', color: '#6b4f78', size: 38 },
+    ],
+  },
 };
 
 const SCENE_ALIASES: Record<string, string> = {
@@ -487,6 +511,33 @@ export const ANSWER_CODEX_PAGES: AnswerCodexPage[] = [
         token: { kind: 'ui', glyphId: 'ui:check', id: 'check', color: '#52784e', size: 30 },
         answer: '完成 / 允许 / 确认',
         hint: '条件已满足或门扉已开启',
+      },
+    ],
+  },
+  {
+    id: 'guardroom',
+    title: '值班室便签',
+    subtitle: '贴在看守值班室微波炉与冰箱上的日常提醒字',
+    entries: [
+      {
+        token: { kind: 'onto', glyphId: 'onto:heat', id: 'heat', color: '#c85a32', size: 36 },
+        answer: '加热',
+        hint: '贴在微波炉便签上，底部微火与上升热浪',
+      },
+      {
+        token: { kind: 'onto', glyphId: 'onto:metal', id: 'metal', color: '#46585c', size: 36 },
+        answer: '金属',
+        hint: '锻造金属锭与冷光棱面，不可放入微波炉加热',
+      },
+      {
+        token: { kind: 'onto', glyphId: 'onto:food', id: 'food', color: '#8f6224', size: 36 },
+        answer: '食物',
+        hint: '盛满谷果的食器碗钵，存放于冰箱中',
+      },
+      {
+        token: { kind: 'onto', glyphId: 'onto:rot', id: 'rot', color: '#6b4f78', size: 36 },
+        answer: '腐败',
+        hint: '干瘪开裂的有机形体与腐气，提醒防食物腐败',
       },
     ],
   },

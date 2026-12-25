@@ -311,6 +311,7 @@ export const InteractiveGlyph: React.FC<InteractiveGlyphProps> = ({
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
   const [revealed, setRevealed] = useState(false);
   const rafRef = useRef<number | null>(null);
+  const tokenRef = useRef<HTMLSpanElement | null>(null);
 
   const stopHoverTimer = () => {
     if (rafRef.current !== null) {
@@ -329,6 +330,17 @@ export const InteractiveGlyph: React.FC<InteractiveGlyphProps> = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (editable || !revealed) return;
+    const onOutsidePointer = (e: PointerEvent) => {
+      if (tokenRef.current && e.target instanceof Node && !tokenRef.current.contains(e.target)) {
+        setRevealed(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsidePointer, true);
+    return () => document.removeEventListener('pointerdown', onOutsidePointer, true);
+  }, [editable, revealed]);
 
   if (editable) {
     return (
@@ -356,8 +368,9 @@ export const InteractiveGlyph: React.FC<InteractiveGlyphProps> = ({
     );
   }
 
-  // 普通页面：只读不可编辑，悬停时鼠标旁显示进度条，读满后展示注释悬浮窗
+  // 普通页面：桌面端鼠标悬停读条展示注释；移动端/触控直接轻点切换展示注释
   const startHoverTimer = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (e.pointerType !== 'mouse') return;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -381,20 +394,50 @@ export const InteractiveGlyph: React.FC<InteractiveGlyphProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (e.pointerType !== 'mouse') return;
     if (hoverPos && !revealed) {
       setHoverPos({ x: e.clientX, y: e.clientY });
     }
   };
 
+  const handlePointerLeave = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    stopHoverTimer();
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (e.pointerType === 'mouse') return;
+    e.stopPropagation();
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    setHoverProgress(0);
+    setHoverPos(null);
+    sfx.playClick();
+    setRevealed((prev) => !prev);
+  };
+
   return (
     <span
+      ref={tokenRef}
+      role="button"
+      tabIndex={0}
       className={`glyph-token-readonly ${hasNote ? 'glyph-token-noted' : ''} ${
         revealed ? 'glyph-token-revealed' : ''
       }`}
       onPointerEnter={startHoverTimer}
       onPointerMove={handlePointerMove}
-      onPointerLeave={stopHoverTimer}
-      aria-label={hasNote ? `注释：${trimmed}` : undefined}
+      onPointerLeave={handlePointerLeave}
+      onPointerDown={handlePointerDown}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          setRevealed((prev) => !prev);
+        }
+      }}
+      aria-label={hasNote ? `注释：${trimmed}` : '未记录释义'}
     >
       <span className="glyph-token-visual">
         <GlyphVisual token={token} />
