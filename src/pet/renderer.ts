@@ -1191,7 +1191,7 @@ export class View {
     const top = Math.min((l.h - h) * S, Math.max(0, y - (h >> 1) * S));
     this.app.stage.position.set(-left, -top);
 
-    // 下水道水面从左往右的轻柔流动波纹效果
+    // 下水道水面从右往左的轻柔流动波纹效果
     this.waterRipples.clear();
     if (this.waterTiles.length > 0) {
       const tSec = nowMs / 1000;
@@ -1200,14 +1200,14 @@ export class View {
       for (const [wx, wy] of this.waterTiles) {
         if (wx + S < left || wx > viewR || wy + S < top || wy > viewB) continue;
         const hash = ((wx * 73 + wy * 151) >>> 0) % 97;
-        // 每格绘制 2 条浅色流动水光 + 1 条深色暗流细纹，自左向右循环漂移
+        // 每格绘制 2 条浅色流动水光 + 1 条深色暗流细纹，自右向左循环漂移
         for (let i = 0; i < 3; i++) {
           const speed = i === 2 ? 16 : 22 + i * 4;
-          const phase = ((tSec * speed + hash * 1.9 + i * 17) % S) / S; // 0..1 从左向右
+          const phase = ((tSec * speed + hash * 1.9 + i * 17) % S) / S; // 0..1 自右向左
           const fade = Math.sin(phase * Math.PI);
           if (fade < 0.05) continue;
           const len = i === 2 ? 11 : 13;
-          const rx = wx + 3 + phase * (S - len - 6);
+          const rx = wx + S - len - 3 - phase * (S - len - 6);
           const ry =
             wy +
             9 +
@@ -1216,8 +1216,8 @@ export class View {
             Math.sin(tSec * 2.4 + hash + i * 2.1) * 1.1;
           const isHighlight = i < 2;
           this.waterRipples
-            .moveTo(rx, ry)
-            .quadraticCurveTo(rx + len * 0.5, ry - 1.2, rx + len, ry + 0.4)
+            .moveTo(rx, ry + 0.4)
+            .quadraticCurveTo(rx + len * 0.5, ry - 1.2, rx + len, ry)
             .stroke({
               color: isHighlight ? 0xa9e0ce : 0x2a5f63,
               alpha: (isHighlight ? 0.36 : 0.28) * fade,
