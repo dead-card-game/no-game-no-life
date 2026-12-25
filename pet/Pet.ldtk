@@ -8,7 +8,7 @@
     "appVersion": "1.5.3",
     "url": "https://ldtk.io"
   },
-  "iid": "c3575fbc-94ef-4775-89de-6aa0fbd4cacf",
+  "iid": "a1ebcda4-ad3a-4d4f-9b4f-3a1a36be4080",
   "jsonVersion": "1.5.3",
   "appBuildId": 473702,
   "nextUid": 500,
@@ -1874,49 +1874,8 @@
         "fieldDefs": []
       },
       {
-        "identifier": "ExecBlock",
-        "uid": 141,
-        "tags": [],
-        "exportToToc": false,
-        "allowOutOfBounds": false,
-        "doc": null,
-        "width": 48,
-        "height": 48,
-        "resizableX": false,
-        "resizableY": false,
-        "minWidth": null,
-        "maxWidth": null,
-        "minHeight": null,
-        "maxHeight": null,
-        "keepAspectRatio": false,
-        "tileOpacity": 1,
-        "fillOpacity": 0.08,
-        "lineOpacity": 0,
-        "hollow": false,
-        "color": "#03CB7C",
-        "renderMode": "Tile",
-        "showName": false,
-        "tilesetId": 1,
-        "tileRenderMode": "Stretch",
-        "tileRect": {
-          "tilesetUid": 1,
-          "x": 384,
-          "y": 48,
-          "w": 48,
-          "h": 48
-        },
-        "uiTileRect": null,
-        "nineSliceBorders": [],
-        "maxCount": 0,
-        "limitScope": "PerWorld",
-        "limitBehavior": "MoveLastOne",
-        "pivotX": 0,
-        "pivotY": 0,
-        "fieldDefs": []
-      },
-      {
         "identifier": "ExecRack",
-        "uid": 142,
+        "uid": 141,
         "tags": [],
         "exportToToc": false,
         "allowOutOfBounds": false,
@@ -1956,7 +1915,48 @@
         "fieldDefs": []
       },
       {
-        "identifier": "Fixed",
+        "identifier": "BloodMopBucket",
+        "uid": 142,
+        "tags": [],
+        "exportToToc": false,
+        "allowOutOfBounds": false,
+        "doc": null,
+        "width": 48,
+        "height": 48,
+        "resizableX": false,
+        "resizableY": false,
+        "minWidth": null,
+        "maxWidth": null,
+        "minHeight": null,
+        "maxHeight": null,
+        "keepAspectRatio": false,
+        "tileOpacity": 1,
+        "fillOpacity": 0.08,
+        "lineOpacity": 0,
+        "hollow": false,
+        "color": "#03CB7C",
+        "renderMode": "Tile",
+        "showName": false,
+        "tilesetId": 1,
+        "tileRenderMode": "Stretch",
+        "tileRect": {
+          "tilesetUid": 1,
+          "x": 480,
+          "y": 48,
+          "w": 48,
+          "h": 48
+        },
+        "uiTileRect": null,
+        "nineSliceBorders": [],
+        "maxCount": 0,
+        "limitScope": "PerWorld",
+        "limitBehavior": "MoveLastOne",
+        "pivotX": 0,
+        "pivotY": 0,
+        "fieldDefs": []
+      },
+      {
+        "identifier": "WallFaucet",
         "uid": 143,
         "tags": [],
         "exportToToc": false,
@@ -1982,8 +1982,8 @@
         "tileRenderMode": "Stretch",
         "tileRect": {
           "tilesetUid": 1,
-          "x": 288,
-          "y": 96,
+          "x": 528,
+          "y": 48,
           "w": 48,
           "h": 48
         },
@@ -1997,7 +1997,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "StudySign1",
+        "identifier": "Fixed",
         "uid": 144,
         "tags": [],
         "exportToToc": false,
@@ -2038,7 +2038,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "StudySign2",
+        "identifier": "StudySign1",
         "uid": 145,
         "tags": [],
         "exportToToc": false,
@@ -2079,7 +2079,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "StudySign3",
+        "identifier": "StudySign2",
         "uid": 146,
         "tags": [],
         "exportToToc": false,
@@ -2120,7 +2120,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "StudySign4",
+        "identifier": "StudySign3",
         "uid": 147,
         "tags": [],
         "exportToToc": false,
@@ -2161,7 +2161,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "CellSign1",
+        "identifier": "StudySign4",
         "uid": 148,
         "tags": [],
         "exportToToc": false,
@@ -2202,7 +2202,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "CellSign2",
+        "identifier": "CellSign1",
         "uid": 149,
         "tags": [],
         "exportToToc": false,
@@ -2243,7 +2243,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "CellSign3",
+        "identifier": "CellSign2",
         "uid": 150,
         "tags": [],
         "exportToToc": false,
@@ -2284,7 +2284,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "CellSign4",
+        "identifier": "CellSign3",
         "uid": 151,
         "tags": [],
         "exportToToc": false,
@@ -2325,7 +2325,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "FridgeNote",
+        "identifier": "CellSign4",
         "uid": 152,
         "tags": [],
         "exportToToc": false,
@@ -2366,7 +2366,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "MicrowaveNote",
+        "identifier": "FridgeNote",
         "uid": 153,
         "tags": [],
         "exportToToc": false,
@@ -2407,7 +2407,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "MessyBedL",
+        "identifier": "MicrowaveNote",
         "uid": 154,
         "tags": [],
         "exportToToc": false,
@@ -2433,8 +2433,8 @@
         "tileRenderMode": "Stretch",
         "tileRect": {
           "tilesetUid": 1,
-          "x": 192,
-          "y": 48,
+          "x": 288,
+          "y": 96,
           "w": 48,
           "h": 48
         },
@@ -2448,7 +2448,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "MessyBedR",
+        "identifier": "MessyBedL",
         "uid": 155,
         "tags": [],
         "exportToToc": false,
@@ -2489,7 +2489,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "Elf",
+        "identifier": "MessyBedR",
         "uid": 156,
         "tags": [],
         "exportToToc": false,
@@ -2515,8 +2515,8 @@
         "tileRenderMode": "Stretch",
         "tileRect": {
           "tilesetUid": 1,
-          "x": 384,
-          "y": 192,
+          "x": 192,
+          "y": 48,
           "w": 48,
           "h": 48
         },
@@ -2530,7 +2530,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "Orc",
+        "identifier": "Elf",
         "uid": 157,
         "tags": [],
         "exportToToc": false,
@@ -2571,7 +2571,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "Skeleton",
+        "identifier": "Orc",
         "uid": 158,
         "tags": [],
         "exportToToc": false,
@@ -2612,7 +2612,7 @@
         "fieldDefs": []
       },
       {
-        "identifier": "Naga",
+        "identifier": "Skeleton",
         "uid": 159,
         "tags": [],
         "exportToToc": false,
@@ -2653,8 +2653,49 @@
         "fieldDefs": []
       },
       {
-        "identifier": "Demon",
+        "identifier": "Naga",
         "uid": 160,
+        "tags": [],
+        "exportToToc": false,
+        "allowOutOfBounds": false,
+        "doc": null,
+        "width": 48,
+        "height": 48,
+        "resizableX": false,
+        "resizableY": false,
+        "minWidth": null,
+        "maxWidth": null,
+        "minHeight": null,
+        "maxHeight": null,
+        "keepAspectRatio": false,
+        "tileOpacity": 1,
+        "fillOpacity": 0.08,
+        "lineOpacity": 0,
+        "hollow": false,
+        "color": "#03CB7C",
+        "renderMode": "Tile",
+        "showName": false,
+        "tilesetId": 1,
+        "tileRenderMode": "Stretch",
+        "tileRect": {
+          "tilesetUid": 1,
+          "x": 384,
+          "y": 192,
+          "w": 48,
+          "h": 48
+        },
+        "uiTileRect": null,
+        "nineSliceBorders": [],
+        "maxCount": 0,
+        "limitScope": "PerWorld",
+        "limitBehavior": "MoveLastOne",
+        "pivotX": 0,
+        "pivotY": 0,
+        "fieldDefs": []
+      },
+      {
+        "identifier": "Demon",
+        "uid": 161,
         "tags": [],
         "exportToToc": false,
         "allowOutOfBounds": false,
@@ -2722,7 +2763,7 @@
   "levels": [
     {
       "identifier": "Kennel",
-      "iid": "9e82831b-098c-4fd4-b14c-b639c8f5b251",
+      "iid": "de89d03d-52a4-4ab9-b1f8-9381f405fa50",
       "uid": 20,
       "worldX": 0,
       "worldY": 0,
@@ -2752,7 +2793,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "8c30d3a3-bba1-408c-a84b-cd335ea18afd",
+          "iid": "e6e838ae-d4f4-435f-be82-499f8e6ab804",
           "levelId": 20,
           "layerDefUid": 2,
           "pxOffsetX": 0,
@@ -2784,7 +2825,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "04dce900-4a46-4cdb-8c78-42d3630b1828",
+              "iid": "4da1eed6-8c37-468e-aded-4e1f7c45cfbb",
               "width": 48,
               "height": 48,
               "defUid": 133,
@@ -2815,7 +2856,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "82fdd022-041f-483e-93a3-125ba3a530c7",
+              "iid": "44d2948c-2082-4473-9288-d425d1c9d601",
               "width": 48,
               "height": 48,
               "defUid": 123,
@@ -2846,7 +2887,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "69802bad-cb36-4b80-bd2b-caf3a6b96c5f",
+              "iid": "e4716406-b79b-48f6-82ea-271d66da322c",
               "width": 48,
               "height": 48,
               "defUid": 101,
@@ -2877,10 +2918,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "26f32e1e-25a8-4922-af6d-47ff74dbf464",
+              "iid": "ad046088-62cb-4549-9e77-f9d5baf39470",
               "width": 48,
               "height": 48,
-              "defUid": 152,
+              "defUid": 153,
               "px": [
                 96,
                 480
@@ -2908,10 +2949,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "8fec063e-87de-4982-a250-ab6eb8f63ea4",
+              "iid": "74e845cf-a86f-41d6-8b76-b1570b165eb2",
               "width": 48,
               "height": 48,
-              "defUid": 153,
+              "defUid": 154,
               "px": [
                 144,
                 480
@@ -2939,7 +2980,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "135b86cc-e2c8-4ad8-bc15-414056b76acd",
+              "iid": "c60485d3-cb52-4404-b3a1-71fb8fc7e8ac",
               "width": 48,
               "height": 48,
               "defUid": 121,
@@ -2970,7 +3011,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "fd485e5c-7d7b-41c7-a39c-c624495fd422",
+              "iid": "6f48ad22-09c0-4ac3-b222-d9fe917a32c6",
               "width": 48,
               "height": 48,
               "defUid": 106,
@@ -3001,10 +3042,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "8f2d0e97-1627-42fd-9f45-aa7bea1146f8",
+              "iid": "601546f9-7730-4a89-b4ba-207b9bbf7c97",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 672,
                 96
@@ -3032,10 +3073,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "f41bb461-0358-4815-87db-e2cb847a665f",
+              "iid": "816fe57d-bcd9-4a5d-8be0-75950094e56a",
               "width": 48,
               "height": 48,
-              "defUid": 144,
+              "defUid": 145,
               "px": [
                 528,
                 336
@@ -3063,7 +3104,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "b3c2292b-f8aa-464c-92b7-baa12da066be",
+              "iid": "cb8d1226-30e3-4228-999c-f1cb7b7645e0",
               "width": 48,
               "height": 48,
               "defUid": 108,
@@ -3094,10 +3135,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "55c3552f-3597-4f74-ad7d-cfac1f939b0d",
+              "iid": "d159e22d-3d51-46f6-94f5-d41b6943399f",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 672,
                 672
@@ -3125,10 +3166,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "be63f464-a576-424d-b2a3-7dc30420efad",
+              "iid": "67115cdc-52da-46e1-a2d2-9bf36c38c756",
               "width": 48,
               "height": 48,
-              "defUid": 146,
+              "defUid": 147,
               "px": [
                 528,
                 432
@@ -3156,7 +3197,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "3423e49b-373e-4e4f-9606-b1c00d9bb72d",
+              "iid": "c8511a23-b7fc-4e00-9b78-3a2e78f06bde",
               "width": 48,
               "height": 48,
               "defUid": 107,
@@ -3187,10 +3228,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "888424c1-2725-4be6-afd5-e50d783599aa",
+              "iid": "d5dda57f-ba4b-46f6-89d6-d032b40ee218",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 1056,
                 96
@@ -3218,10 +3259,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "f34ee180-85e1-4bfd-af99-b8b17d6ecd67",
+              "iid": "abfdd1db-d15b-4fa7-a2c7-ecaf7e5ae9fa",
               "width": 48,
               "height": 48,
-              "defUid": 145,
+              "defUid": 146,
               "px": [
                 912,
                 336
@@ -3249,7 +3290,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "31e4972f-dc29-4b9c-aafd-af07db8085ad",
+              "iid": "6014a8e1-65b5-41cc-905f-8772a0f32371",
               "width": 48,
               "height": 48,
               "defUid": 109,
@@ -3280,10 +3321,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "41d8dc75-0aa2-48b8-b281-fd4e6575d94b",
+              "iid": "99cd66e4-d1bd-48f8-844c-9d0a23f02db8",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 1056,
                 672
@@ -3311,10 +3352,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "3dd2589d-9ea2-4624-ba78-17fda8cf2c0c",
+              "iid": "20795e16-ac6f-4417-ade1-2da1bf2bfd18",
               "width": 48,
               "height": 48,
-              "defUid": 147,
+              "defUid": 148,
               "px": [
                 912,
                 432
@@ -3342,7 +3383,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "eabea2fc-8af4-4f31-babe-d232c60b7b6c",
+              "iid": "f1283825-f84b-4b70-9b7b-bad352b08377",
               "width": 48,
               "height": 48,
               "defUid": 111,
@@ -3373,10 +3414,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "ac833498-1c56-4311-8a00-09d182cdb0f5",
+              "iid": "3a467523-ad6f-4904-9d64-4dc0aaba9841",
               "width": 48,
               "height": 48,
-              "defUid": 148,
+              "defUid": 149,
               "px": [
                 1296,
                 336
@@ -3404,10 +3445,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "505f0326-1550-40aa-a24a-1ac4f3539ca0",
+              "iid": "f87b3998-e326-4530-a3aa-5ad4fb6d949f",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 1440,
                 96
@@ -3435,10 +3476,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "9ce3bde0-4238-49b3-bde4-e52dda3902d9",
+              "iid": "3d0596d2-5613-4e54-974d-fdf317343047",
               "width": 48,
               "height": 48,
-              "defUid": 150,
+              "defUid": 151,
               "px": [
                 1296,
                 432
@@ -3466,7 +3507,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "b873e937-d966-4af7-9903-375d86e5818b",
+              "iid": "c4aaaae4-ac56-4b41-ab98-8b50b72812c6",
               "width": 48,
               "height": 48,
               "defUid": 116,
@@ -3497,7 +3538,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "3b1928b8-78f9-4f22-804e-9f513e60a192",
+              "iid": "72f3f63a-b8ac-407b-8458-99772b4d46af",
               "width": 48,
               "height": 48,
               "defUid": 110,
@@ -3528,10 +3569,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "1dfe8515-4176-474e-bce8-fe433a6797fc",
+              "iid": "7e81ccc1-d893-4c36-b4e2-384860bce0db",
               "width": 48,
               "height": 48,
-              "defUid": 149,
+              "defUid": 150,
               "px": [
                 1680,
                 336
@@ -3559,10 +3600,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "0ce01f42-9d97-4530-8478-5c0a154afabe",
+              "iid": "205013ee-7da7-4030-89d4-45755260036e",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 1824,
                 96
@@ -3590,7 +3631,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "a9eded7d-cf56-4882-b73a-715e112a947b",
+              "iid": "385344d1-7538-4e9c-8020-dae9826e0250",
               "width": 48,
               "height": 48,
               "defUid": 110,
@@ -3621,10 +3662,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "113d8c32-e9d0-4fcd-951f-79e4f72e59f7",
+              "iid": "d68e3d32-b979-42ed-a2a3-b29544b55f9c",
               "width": 48,
               "height": 48,
-              "defUid": 151,
+              "defUid": 152,
               "px": [
                 1680,
                 432
@@ -3652,7 +3693,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "a48355ac-e582-4a24-ac54-89b400bfb7f0",
+              "iid": "9ff7f21f-66a4-42be-82a5-a455a137815b",
               "width": 48,
               "height": 48,
               "defUid": 115,
@@ -3683,7 +3724,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "4376da0e-1ef3-431f-bce4-3af252e6a441",
+              "iid": "05f0f429-dadc-4986-a2bb-a2dea0ae8e0f",
               "width": 48,
               "height": 48,
               "defUid": 100,
@@ -3714,10 +3755,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "2dcf4b8b-19f3-4463-ba84-ee24cc2b2896",
+              "iid": "83328ee0-e5f9-4776-97e5-d256f23a1eb7",
               "width": 48,
               "height": 48,
-              "defUid": 156,
+              "defUid": 157,
               "px": [
                 1296,
                 528
@@ -3745,10 +3786,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "e86d54c0-6ac2-4dc0-ad7b-fa15e8677c20",
+              "iid": "1660339c-a669-4df8-a1ca-77427cb36abd",
               "width": 48,
               "height": 48,
-              "defUid": 154,
+              "defUid": 155,
               "px": [
                 1248,
                 528
@@ -3776,10 +3817,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "17183764-cb7a-48df-a9f0-2607a65c5260",
+              "iid": "3361acbf-69e5-4349-8b11-025e56b64ac7",
               "width": 48,
               "height": 48,
-              "defUid": 155,
+              "defUid": 156,
               "px": [
                 1440,
                 576
@@ -3807,10 +3848,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "0e9e51a2-db79-4ef3-b91f-8754b0d2310b",
+              "iid": "ec2dccf4-0d38-4226-b3bb-f7649ce2cbd2",
               "width": 48,
               "height": 48,
-              "defUid": 159,
+              "defUid": 160,
               "px": [
                 1296,
                 192
@@ -3838,10 +3879,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "e726c937-91aa-4170-aefc-ad127a1e5a6b",
+              "iid": "49449537-13f5-4fb8-b0a6-760c822b825a",
               "width": 48,
               "height": 48,
-              "defUid": 154,
+              "defUid": 155,
               "px": [
                 1248,
                 192
@@ -3869,10 +3910,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "75ed1c5a-296e-455d-b9bd-1fd9e9c43ad9",
+              "iid": "be177937-9f72-4270-b65d-ba244b3ddcb9",
               "width": 48,
               "height": 48,
-              "defUid": 157,
+              "defUid": 158,
               "px": [
                 1680,
                 192
@@ -3900,10 +3941,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "25e5cd21-1575-415a-97e4-bba9fc1ad130",
+              "iid": "34c03d9e-7e4c-4f51-8b13-f2e177c7fc80",
               "width": 48,
               "height": 48,
-              "defUid": 154,
+              "defUid": 155,
               "px": [
                 1632,
                 192
@@ -3931,10 +3972,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "dcf461d6-d083-496f-b191-5bc48a045164",
+              "iid": "73cbc97e-bb99-4a66-91fe-ffd068f710cc",
               "width": 48,
               "height": 48,
-              "defUid": 160,
+              "defUid": 161,
               "px": [
                 1680,
                 528
@@ -3962,10 +4003,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "123f4215-8127-427b-ae71-73d82376148b",
+              "iid": "38937245-39ab-4414-9eab-bebbb0455a6a",
               "width": 48,
               "height": 48,
-              "defUid": 158,
+              "defUid": 159,
               "px": [
                 1776,
                 576
@@ -3993,10 +4034,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "1497800a-de09-4cbb-bae0-a3bda016d017",
+              "iid": "3bc24786-56d4-4522-9654-51315ec453b4",
               "width": 48,
               "height": 48,
-              "defUid": 154,
+              "defUid": 155,
               "px": [
                 1632,
                 528
@@ -4024,10 +4065,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "7204c125-db68-484c-b8d5-edb404a34d7a",
+              "iid": "d59c7abe-68e8-4286-8077-48ff331b3d52",
               "width": 48,
               "height": 48,
-              "defUid": 155,
+              "defUid": 156,
               "px": [
                 1824,
                 576
@@ -4055,7 +4096,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "32b07575-6a29-4adb-91ab-dcc8dd08cb4a",
+              "iid": "af19cbdc-9730-47de-b2c2-fa8137a4c0cf",
               "width": 48,
               "height": 48,
               "defUid": 128,
@@ -4086,7 +4127,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "c56c3f65-e7db-42cc-84b7-52fd3c3895ea",
+              "iid": "5ba5e41e-5e93-45ad-a998-d3359f1a5bd0",
               "width": 48,
               "height": 48,
               "defUid": 129,
@@ -4111,7 +4152,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "f472bd07-9146-4ffe-8a45-bd46a4ee7f13",
+          "iid": "1f6936a0-4458-435c-8e04-394646f7e028",
           "levelId": 20,
           "layerDefUid": 3,
           "pxOffsetX": 0,
@@ -4902,7 +4943,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "f9e00b09-5da9-446c-b84b-8c2c791195a2",
+          "iid": "f1fbc35f-9a0a-439a-a2c0-de233d2b7a52",
           "levelId": 20,
           "layerDefUid": 4,
           "pxOffsetX": 0,
@@ -6800,7 +6841,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "820f35a8-f1d3-4926-8ad8-9283a2baf41e",
+          "iid": "0e1044eb-9a29-4be7-84be-fade6de70c2f",
           "levelId": 20,
           "layerDefUid": 5,
           "pxOffsetX": 0,
@@ -14884,7 +14925,7 @@
     },
     {
       "identifier": "Drains",
-      "iid": "e93d7efe-7dfb-48f2-bdda-b9568491d1a6",
+      "iid": "74f820b2-478c-4893-8baa-ee16f04be9fc",
       "uid": 21,
       "worldX": 0,
       "worldY": 912,
@@ -14914,7 +14955,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "c8d211dd-5fc3-446e-b771-11cbeca45f63",
+          "iid": "fcbfdae3-dabc-4801-9360-b8b9699352e8",
           "levelId": 21,
           "layerDefUid": 2,
           "pxOffsetX": 0,
@@ -14946,7 +14987,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "28c1f527-73c3-4097-bd6c-c7da9eba7979",
+              "iid": "6b0ad40c-0749-45ec-ace1-9ea3356f261f",
               "width": 48,
               "height": 48,
               "defUid": 135,
@@ -14977,7 +15018,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "9f47c502-8c13-45f5-9376-cfb991731d28",
+              "iid": "7f4c292b-6f2e-43bb-8a5b-382f42eabc3e",
               "width": 48,
               "height": 48,
               "defUid": 120,
@@ -15008,7 +15049,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "3a637ead-b161-4bb7-b46f-69946bd879b4",
+              "iid": "807a2c4e-2a31-4e6c-a532-d29e29ab4f82",
               "width": 48,
               "height": 48,
               "defUid": 134,
@@ -15039,7 +15080,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "2b47f061-357e-46a7-9bac-ced15ffd6a87",
+              "iid": "9286b837-df0c-424b-9fa3-2be99f27d5a2",
               "width": 48,
               "height": 48,
               "defUid": 134,
@@ -15070,7 +15111,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "b88de8d9-9f5c-4f30-b10b-bae187a5a007",
+              "iid": "96a69e4b-795b-4418-9132-a6bbc0383362",
               "width": 48,
               "height": 48,
               "defUid": 134,
@@ -15101,7 +15142,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "e68b5605-14c9-4458-bbe5-9d42d31be7d8",
+              "iid": "44aacab7-5de4-41a7-9adc-942ac61ce0eb",
               "width": 48,
               "height": 48,
               "defUid": 134,
@@ -15132,7 +15173,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "5bc9e954-5c17-4888-ae36-81b9209bf827",
+              "iid": "18f2c3dd-f1f1-4d63-bdb1-e9c4d57941ef",
               "width": 48,
               "height": 48,
               "defUid": 134,
@@ -15163,7 +15204,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "58c6bd47-ec58-40fd-a834-7d5fe5bb859c",
+              "iid": "94908b63-4559-4d0c-bb8b-9b8a9a3c3a3a",
               "width": 48,
               "height": 48,
               "defUid": 119,
@@ -15194,7 +15235,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "11aa517a-e685-4380-a0b6-ce5f2e95380c",
+              "iid": "46e08232-9cfb-4d57-a180-e1a08356559b",
               "width": 48,
               "height": 48,
               "defUid": 134,
@@ -15225,7 +15266,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "e28900db-b699-419f-956d-ebebf685469e",
+              "iid": "f39590ab-9f41-47b2-aef9-f41020fa7748",
               "width": 48,
               "height": 48,
               "defUid": 118,
@@ -15256,7 +15297,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "d58c968c-abce-4d15-b98a-61adbda96e91",
+              "iid": "9c39f529-3862-4af4-8ca2-2e87a005b3b0",
               "width": 48,
               "height": 48,
               "defUid": 138,
@@ -15287,7 +15328,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "237959fb-8adc-48c3-ab9f-37aa83d6374a",
+              "iid": "7535fded-1979-475b-9f2f-a6767d03635f",
               "width": 48,
               "height": 48,
               "defUid": 140,
@@ -15318,7 +15359,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "85e3ed8f-b6c9-43ef-a21c-2390656cdaa6",
+              "iid": "94f93b56-c8ba-4ccf-8b27-d2d4743e34ef",
               "width": 48,
               "height": 48,
               "defUid": 140,
@@ -15349,7 +15390,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "f255ef32-6ac5-4d38-a18c-47292d0033d2",
+              "iid": "3d188fb8-02c6-49bd-8e99-d571bcb1d0d5",
               "width": 48,
               "height": 48,
               "defUid": 140,
@@ -15380,7 +15421,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "c5c43a11-fa2e-40c7-83e4-d8dde85eca76",
+              "iid": "2721889f-9e2b-4736-b382-bf81f10060a9",
               "width": 48,
               "height": 48,
               "defUid": 131,
@@ -15405,7 +15446,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "20a74fec-184f-4416-884e-b96c1a2981fc",
+          "iid": "c42e98c9-1428-456e-9e7b-2c21743dfbc0",
           "levelId": 21,
           "layerDefUid": 3,
           "pxOffsetX": 0,
@@ -16196,7 +16237,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "33cc2068-c4e3-4dd3-ab31-b3bb8e6df079",
+          "iid": "3c166af1-13a5-4fca-996f-8046b6a98c8e",
           "levelId": 21,
           "layerDefUid": 4,
           "pxOffsetX": 0,
@@ -16622,7 +16663,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "6f5e4515-f4de-4c53-90e5-5948a562c9ef",
+          "iid": "019ef486-2f29-4c58-a9c5-9c0af04dcce1",
           "levelId": 21,
           "layerDefUid": 5,
           "pxOffsetX": 0,
@@ -24562,7 +24603,7 @@
     },
     {
       "identifier": "Vault",
-      "iid": "9de5f2af-3f8f-4565-8324-aa569a076122",
+      "iid": "cdffa172-a822-42e8-bf20-a6c602595522",
       "uid": 22,
       "worldX": 0,
       "worldY": 1824,
@@ -24592,7 +24633,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "0d8055bb-c494-4a81-8d39-cae2f2587479",
+          "iid": "3c4e0c36-481a-4c63-8d2e-d5454045f53e",
           "levelId": 22,
           "layerDefUid": 2,
           "pxOffsetX": 0,
@@ -24624,7 +24665,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "b790821d-361a-4d64-916b-43bf009d3809",
+              "iid": "7f998a64-650b-4511-80eb-b6c5d914ff4a",
               "width": 48,
               "height": 48,
               "defUid": 122,
@@ -24655,10 +24696,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "eaa82f3e-eb1d-4e5f-8268-a1d476a88734",
+              "iid": "6bdbdfb8-5766-47c8-aead-a5577282af38",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 576,
                 144
@@ -24686,7 +24727,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "d16a5b5d-6fd6-443b-b432-607731230b82",
+              "iid": "7b53ddaa-5f6b-463c-8283-a1e9277618e6",
               "width": 48,
               "height": 48,
               "defUid": 124,
@@ -24711,7 +24752,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "32aac19f-8dc1-458e-acce-143a3839dfc3",
+          "iid": "e5f0e33e-4839-43bc-a868-87291813da11",
           "levelId": 22,
           "layerDefUid": 3,
           "pxOffsetX": 0,
@@ -24968,7 +25009,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "395cf876-9f74-4824-9da2-bbd2ecd6af08",
+          "iid": "7fef4a8d-877b-40f4-b99f-cf351472031f",
           "levelId": 22,
           "layerDefUid": 4,
           "pxOffsetX": 0,
@@ -25058,7 +25099,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "cafec34a-b736-4a03-8e57-0cf3d0aabc18",
+          "iid": "93dfa000-e9b7-4b2e-a53f-f0edc225c6ee",
           "levelId": 22,
           "layerDefUid": 5,
           "pxOffsetX": 0,
@@ -25862,7 +25903,7 @@
     },
     {
       "identifier": "Sanctum",
-      "iid": "e6a991c2-7073-4925-8328-b19b8b3f4090",
+      "iid": "5e37299e-2050-44bf-8b4c-293b14e033e5",
       "uid": 23,
       "worldX": 0,
       "worldY": 2736,
@@ -25892,7 +25933,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "8761d30d-378b-4586-b303-8c3efb622b84",
+          "iid": "e345b4a1-34d5-4caf-a1ae-749e3c5cb167",
           "levelId": 23,
           "layerDefUid": 2,
           "pxOffsetX": 0,
@@ -25924,7 +25965,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "6bcf445d-d22c-4093-a1a5-e42a1d3452ef",
+              "iid": "3d5a0ae8-6460-45de-a553-6bc267142efa",
               "width": 48,
               "height": 48,
               "defUid": 130,
@@ -25955,7 +25996,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "c9b134ed-cce1-45c2-99c9-07a71144282a",
+              "iid": "afa39c97-55b4-4224-a12a-a7c5fb103b8c",
               "width": 48,
               "height": 48,
               "defUid": 132,
@@ -25986,10 +26027,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "c3893079-5914-49dd-838a-64fb47c0fd06",
+              "iid": "591edc02-b64f-4fde-a845-4de1d50a7ee0",
               "width": 48,
               "height": 48,
-              "defUid": 143,
+              "defUid": 144,
               "px": [
                 528,
                 96
@@ -26017,7 +26058,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "8fdebe1f-3c01-4d38-801b-24310445087e",
+              "iid": "441bc06f-91b4-43b7-8624-da2a45d44a69",
               "width": 48,
               "height": 48,
               "defUid": 125,
@@ -26042,7 +26083,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "0f44d936-b931-4bfe-bce2-e4c3210c4f77",
+          "iid": "5c5674ee-3433-4605-8995-1690d7a5b5d3",
           "levelId": 23,
           "layerDefUid": 3,
           "pxOffsetX": 0,
@@ -26299,7 +26340,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "6fe00a9c-a6ed-4d72-a179-27b31cfd8fd6",
+          "iid": "7a9b19e4-4beb-4a9e-8284-e08a849590a2",
           "levelId": 23,
           "layerDefUid": 4,
           "pxOffsetX": 0,
@@ -26517,7 +26558,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "5bbbb7f5-b64a-4396-834a-589ce46b73cd",
+          "iid": "de121627-5752-405e-a5d4-e35f0310f19f",
           "levelId": 23,
           "layerDefUid": 5,
           "pxOffsetX": 0,
@@ -28169,7 +28210,7 @@
     },
     {
       "identifier": "Execution",
-      "iid": "bba956d7-e0e3-42a2-8c67-651f8cce062b",
+      "iid": "0cf35260-acbf-4d7d-8802-fdedff03d489",
       "uid": 24,
       "worldX": 0,
       "worldY": 3648,
@@ -28199,7 +28240,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "6c9fbfab-6199-40a4-bfb0-c165b9f25778",
+          "iid": "6e584f09-9e26-4eb3-ae42-212f17afdccf",
           "levelId": 24,
           "layerDefUid": 2,
           "pxOffsetX": 0,
@@ -28231,7 +28272,7 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "8bf487ef-d280-4005-b3fb-c7044cbe700c",
+              "iid": "bc90270c-08bf-4915-ac1b-627c370f8fb0",
               "width": 48,
               "height": 48,
               "defUid": 126,
@@ -28242,37 +28283,6 @@
               "fieldInstances": [],
               "__worldX": 480,
               "__worldY": 3744
-            },
-            {
-              "__identifier": "ExecBlock",
-              "__grid": [
-                9,
-                5
-              ],
-              "__pivot": [
-                0,
-                0
-              ],
-              "__tags": [],
-              "__tile": {
-                "tilesetUid": 1,
-                "x": 384,
-                "y": 48,
-                "w": 48,
-                "h": 48
-              },
-              "__smartColor": "#03CB7C",
-              "iid": "d8523e52-2441-443c-8999-a89bcc149736",
-              "width": 48,
-              "height": 48,
-              "defUid": 141,
-              "px": [
-                432,
-                240
-              ],
-              "fieldInstances": [],
-              "__worldX": 432,
-              "__worldY": 3888
             },
             {
               "__identifier": "ExecRack",
@@ -28293,10 +28303,10 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "dbd16fbb-106c-4f5b-98b1-9c4d76db4ad1",
+              "iid": "818473a8-1e9c-4dbb-ade6-075f05be458a",
               "width": 48,
               "height": 48,
-              "defUid": 142,
+              "defUid": 141,
               "px": [
                 336,
                 144
@@ -28308,8 +28318,8 @@
             {
               "__identifier": "ExecRack",
               "__grid": [
-                7,
-                7
+                13,
+                3
               ],
               "__pivot": [
                 0,
@@ -28324,7 +28334,38 @@
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "76ae4a16-713f-4dd3-b7bf-4fd438ce78ad",
+              "iid": "a55bd46d-0878-4797-9e71-6bcf79952f9e",
+              "width": 48,
+              "height": 48,
+              "defUid": 141,
+              "px": [
+                624,
+                144
+              ],
+              "fieldInstances": [],
+              "__worldX": 624,
+              "__worldY": 3792
+            },
+            {
+              "__identifier": "BloodMopBucket",
+              "__grid": [
+                7,
+                7
+              ],
+              "__pivot": [
+                0,
+                0
+              ],
+              "__tags": [],
+              "__tile": {
+                "tilesetUid": 1,
+                "x": 480,
+                "y": 48,
+                "w": 48,
+                "h": 48
+              },
+              "__smartColor": "#03CB7C",
+              "iid": "2a741066-347d-4d9e-ae59-5ceacb3e259c",
               "width": 48,
               "height": 48,
               "defUid": 142,
@@ -28337,9 +28378,9 @@
               "__worldY": 3984
             },
             {
-              "__identifier": "GorePile",
+              "__identifier": "WallFaucet",
               "__grid": [
-                8,
+                13,
                 7
               ],
               "__pivot": [
@@ -28349,22 +28390,22 @@
               "__tags": [],
               "__tile": {
                 "tilesetUid": 1,
-                "x": 144,
-                "y": 96,
+                "x": 528,
+                "y": 48,
                 "w": 48,
                 "h": 48
               },
               "__smartColor": "#03CB7C",
-              "iid": "2223a314-66c8-4505-8595-5cafb85068c6",
+              "iid": "935dfbe7-1d8e-4cb8-bf07-3099310dcea6",
               "width": 48,
               "height": 48,
-              "defUid": 140,
+              "defUid": 143,
               "px": [
-                384,
+                624,
                 336
               ],
               "fieldInstances": [],
-              "__worldX": 384,
+              "__worldX": 624,
               "__worldY": 3984
             }
           ]
@@ -28380,7 +28421,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": null,
           "__tilesetRelPath": null,
-          "iid": "4b589cf1-d881-4cd9-99f0-351da205d7b7",
+          "iid": "6b67ea30-33c2-4dfa-b4b3-4c77b7ea4170",
           "levelId": 24,
           "layerDefUid": 3,
           "pxOffsetX": 0,
@@ -28464,48 +28505,6 @@
             0,
             0,
             0,
-            0,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
             1,
             1,
             1,
@@ -28527,9 +28526,7 @@
             0,
             0,
             0,
-            1,
-            1,
-            1,
+            0,
             1,
             1,
             1,
@@ -28549,6 +28546,50 @@
             0,
             0,
             0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
             1,
             1,
             1,
@@ -28637,7 +28678,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "7867d49b-769d-4f9e-975d-dc4b831ecce5",
+          "iid": "bde2c362-afa2-4fb2-9031-5fefb3b04ab2",
           "levelId": 24,
           "layerDefUid": 4,
           "pxOffsetX": 0,
@@ -28695,7 +28736,7 @@
           "__pxTotalOffsetY": 0,
           "__tilesetDefUid": 1,
           "__tilesetRelPath": "Deck.png",
-          "iid": "73582334-339d-40b5-9318-d0389e7a5c55",
+          "iid": "db235b99-02af-427d-b7dd-f27f28b70529",
           "levelId": 24,
           "layerDefUid": 5,
           "pxOffsetX": 0,
@@ -29723,5 +29764,5 @@
     }
   ],
   "worlds": [],
-  "dummyWorldIid": "fd34d9fc-f3ef-4d47-8de4-de4544659059"
+  "dummyWorldIid": "76182713-b582-42d0-b4ad-83a68b102d73"
 }
